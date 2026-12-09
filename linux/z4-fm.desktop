@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Z4 FM
+GenericName=Music Player
+Comment=Native YouTube Music client
+Exec=z4-fm %u
+Icon=z4-fm
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=youtube;music;player;
+StartupWMClass=z4-fm
+MimeType=x-scheme-handler/ytm-rs;
