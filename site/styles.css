@@ -107,8 +107,7 @@ button { font: inherit; color: inherit; }
 @media (min-width: 926px) and (max-width: 1040px) { .nav__actions .gh-pill__label { display: none; } }
 .gh-pill__count:empty { display: none; }
 .nav__brand, .nav__actions > * { flex-shrink: 0; }
-/* The bar collapses step by step as room runs out (widths leave room for larger system text):
-   the Star label, then the Discord label, then the brand name, then the Discord pill. */
+/* The navigation labels give way to the brand as space runs out. */
 @media (max-width: 640px) {
   .nav { gap: 8px; padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right)); }
   .nav__actions { gap: 6px; }
@@ -116,11 +115,9 @@ button { font: inherit; color: inherit; }
   .gh-pill { gap: 6px; padding: 0 10px; }
   .gh-pill__count { padding-left: 6px; }
   .nav .btn--sm { padding: 0 12px; }
-  .nav__actions .gh-pill:not(.nav__discord) .gh-pill__label { display: none; }
+  .nav__actions .gh-pill__label { display: none; }
 }
-@media (max-width: 520px) { .nav__discord .gh-pill__label { display: none; } }
 @media (max-width: 420px) { .nav__brand span { display: none; } }
-@media (max-width: 319px) { .nav__discord { display: none; } }
 
 /* ---------- hero ---------- */
 .hero { position: relative; padding: 140px var(--gutter) 0; isolation: isolate; overflow-x: clip; }
