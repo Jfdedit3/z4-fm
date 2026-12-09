@@ -1,7 +1,7 @@
 name: Release
 
 # Builds Windows and Linux packages from the tagged source:
-# Windows (setup exe and portable zip, x64 and ARM64), Linux (install.sh tarball, .deb, .rpm, AppImage,
+# Windows (setup exe, MSI and portable zip, x64 and ARM64), Linux (install.sh tarball, .deb, .rpm, AppImage,
 # portable tarball, and an Arch .pkg.tar.zst when it builds), then attaches them to the GitHub release for that tag.
 # Releases are published once the Windows and Linux builds are attached. A published release becomes GitHub's latest.
 #
@@ -105,7 +105,7 @@ jobs:
       # x64 builds for the runner itself, into target\release, where the installer
       # script looks for it.
       - name: Build
-        run: cargo build --release --locked --bin z4-fm --bin z4-fm ${{ matrix.target && format('--target {0}', matrix.target) }}
+        run: cargo build --release --locked --bin z4-fm ${{ matrix.target && format('--target {0}', matrix.target) }}
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
@@ -113,6 +113,19 @@ jobs:
       - name: Build installer
         run: |
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q ${{ matrix.iscc }} "/DAppVersion=$env:VERSION" installer\z4-fm.iss
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Install WiX Toolset
+        run: choco install wixtoolset --version=3.14.1.20250415 --no-progress -y
+
+      - name: Build MSI
+        run: |
+          $wix = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin"
+          $wixobj = "installer\Output\z4-fm-${{ matrix.name }}.wixobj"
+          $msi = "installer\Output\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.msi"
+          & "$wix\candle.exe" -nologo -arch "${{ matrix.name }}" "-dAppVersion=$env:VERSION" "-dBinDir=${{ matrix.bin }}" -out $wixobj installer\z4-fm.wxs
+          if ($LASTEXITCODE) { exit 1 }
+          & "$wix\light.exe" -nologo -out $msi $wixobj
           if ($LASTEXITCODE) { exit 1 }
 
       # The portable zip: the exe, the marker that makes it portable, README and LICENSE.
@@ -129,6 +142,7 @@ jobs:
           name: windows-${{ matrix.name }}
           path: |
             installer/Output/z4-fm-setup-${{ env.VERSION }}${{ matrix.suffix }}.exe
+            installer/Output/z4-fm-setup-${{ env.VERSION }}${{ matrix.suffix }}.msi
             installer/Output/z4-fm-portable-${{ env.VERSION }}${{ matrix.suffix }}.zip
           if-no-files-found: error
 

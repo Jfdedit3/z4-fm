@@ -113,7 +113,7 @@ z4-fm collects nothing about you; see [Privacy](PRIVACY.md) for every service it
 <details open>
 <summary><b>Windows</b></summary>
 
-Download `z4-fm-setup-<version>.exe` and run it. Most PCs (Intel or AMD) need this one. The `-arm64` files are only for Windows on ARM PCs, such as Snapdragon laptops, and won't run on any other PC. It installs for the current user without administrator access, and adds a Start menu shortcut and an uninstall entry in Windows Settings.
+Download `z4-fm-setup-<version>.exe` and run it for a per-user install. MSI installers are also available as `z4-fm-setup-<version>.msi` and `z4-fm-setup-<version>-arm64.msi`; they install for all users and may ask for administrator access. Both formats add a Start menu shortcut and can be removed in Windows Settings.
 
 </details>
 

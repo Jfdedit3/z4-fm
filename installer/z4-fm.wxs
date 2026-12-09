@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Z4 FM" Language="1033" Version="$(var.AppVersion)"
+           Manufacturer="Jfdedit3" UpgradeCode="B1995301-BFA5-4A2D-A31F-6F88B7B77A1C">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Z4 FM is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Feature Id="ProductFeature" Title="Z4 FM" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Z4 FM" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ProgramMenuDir" Name="Z4 FM" />
+      </Directory>
+    </Directory>
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Component Id="ApplicationFiles" Guid="*">
+        <File Id="Z4FMExecutable" Source="$(var.BinDir)\z4-fm.exe" KeyPath="yes" />
+        <File Id="Readme" Source="README.md" />
+        <File Id="License" Source="LICENSE" />
+      </Component>
+    </ComponentGroup>
+
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuDir" Guid="*">
+      <Shortcut Id="ApplicationShortcut" Name="Z4 FM" Description="Z4 FM music player"
+                Target="[INSTALLFOLDER]z4-fm.exe" WorkingDirectory="INSTALLFOLDER" />
+      <RemoveFolder Id="RemoveProgramMenuDir" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\Jfdedit3\Z4 FM" Name="Installed"
+                     Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+  </Product>
+</Wix>

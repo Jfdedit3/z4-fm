@@ -1,14 +1,14 @@
 ; Inno Setup script for Z4 FM.
 ; Build: cargo build --release, then
 ;   iscc installer\z4-fm.iss
-; Output: installer\Output\ytm-rs-setup-<version>.exe
+; Output: installer\Output\z4-fm-setup-<version>.exe
 ; ARM64: cargo build --release --target aarch64-pc-windows-msvc, then
 ;   iscc /DArm64 installer\z4-fm.iss  ->  z4-fm-setup-<version>-arm64.exe
 
 #define AppName "Z4 FM"
 ; A nightly build passes its own: iscc /DAppVersion=0.2.34-nightly.20261110
 #ifndef AppVersion
-  #define AppVersion "0.4.1"
+  #define AppVersion "0.4.2"
 #endif
 #define AppExe "z4-fm.exe"
 #ifdef Arm64
