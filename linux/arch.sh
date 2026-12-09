@@ -40,7 +40,7 @@ pacman -Syu --noconfirm --needed \
 repo_uid="$(stat -c %u /src)"
 useradd -m -u "$repo_uid" builder
 
-runuser -u builder -- cargo build --release --locked
+runuser -u builder -- cargo build --release --locked --bin z4-fm
 
 mkdir -p _archpkg out
 cat > _archpkg/PKGBUILD <<'PKGBUILD'
