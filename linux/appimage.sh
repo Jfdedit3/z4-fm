@@ -49,7 +49,7 @@ install -Dm644 "$root/linux/z4-fm.desktop" "$app/z4-fm.desktop"
 install -Dm644 "$root/assets/icon/icon.png" "$app/z4-fm.png"
 install -Dm644 "$root/assets/icon/icon.png" "$app/usr/share/icons/hicolor/256x256/apps/z4-fm.png"
 
-image="$out/ytm-rs-$version-linux-$arch.AppImage"
+image="$out/z4-fm-$version-linux-$arch.AppImage"
 # Unpacked rather than mounted: CI runners have no FUSE. Built aside, on the same disk,
 # and moved in, so a failed build leaves no half-written image to attach.
 APPIMAGE_EXTRACT_AND_RUN=1 ARCH=$arch "$APPIMAGETOOL" --no-appstream --runtime-file "$APPIMAGE_RUNTIME" "$app" "$work/image"

@@ -6,11 +6,11 @@
 #
 # Run it from the extracted download, or straight from the web, which fetches the
 # latest release first:
-#   curl -fsSL https://raw.githubusercontent.com/grapedjuice/ytm-rs/main/linux/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Jfdedit3/z4-fm/main/linux/install.sh | sh
 # `install.sh --uninstall` removes it again.
 set -e
 
-repo=grapedjuice/ytm-rs
+repo=Jfdedit3/z4-fm
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 lib=$HOME/.local/lib/ytm-rs
 bin=$HOME/.local/bin
@@ -39,7 +39,7 @@ if [ ! -f "$here/z4-fm" ]; then
     arch=$(uname -m)
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    url=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | grep -o "https://[^\"]*/ytm-rs-[0-9][^\"/]*-linux-$arch\.tar\.gz" | head -n 1)
+    url=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | grep -o "https://[^\"]*/z4-fm-[0-9][^\"/]*-linux-$arch\.tar\.gz" | head -n 1)
     [ -n "$url" ] || { echo "No Linux $arch download in the latest release."; exit 1; }
     echo "Downloading $(basename "$url")"
     curl -fL# "$url" | tar -xz -C "$tmp"

@@ -60,9 +60,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use sha2::{Digest, Sha256};
 
-const ALL_RELEASES: &str = "https://api.github.com/repos/grapedjuice/ytm-rs/releases";
-const BY_TAG: &str = "https://api.github.com/repos/grapedjuice/ytm-rs/releases/tags/v";
-pub const RELEASES: &str = "https://github.com/grapedjuice/ytm-rs/releases";
+const ALL_RELEASES: &str = "https://api.github.com/repos/Jfdedit3/z4-fm/releases";
+const BY_TAG: &str = "https://api.github.com/repos/Jfdedit3/z4-fm/releases/tags/v";
+pub const RELEASES: &str = "https://github.com/Jfdedit3/z4-fm/releases";
 
 /// The first argument of the staged helper (see [`apply_main`]).
 const APPLY_FLAG: &str = "--apply-update";
@@ -272,14 +272,14 @@ pub fn deb_version(version: &str) -> String {
 /// (`0.4.1-nightly.20261126`) as `0.4.1.nightly.20261126`, the name copies before 0.4.1
 /// look for. Inside, its pkgver is `0.4.1nightly.20261126`, which pacman puts before 0.4.1.
 fn pacman_package(version: &str, arch: &str) -> String {
-    format!("ytm-rs-{}-1-{arch}.pkg.tar.zst", version.replace('-', "."))
+    format!("z4-fm-{}-1-{arch}.pkg.tar.zst", version.replace('-', "."))
 }
 
 /// The .rpm's file, as linux/rpm.sh names it: a nightly (`0.4.1-nightly.20261126`) as
 /// `0.4.1.nightly.20261126`, as the Arch package's. Inside, its version is
 /// `0.4.1~nightly.20261126`, which rpm puts before 0.4.1.
 fn rpm_package(version: &str, arch: &str) -> String {
-    format!("ytm-rs-{}-1.{arch}.rpm", version.replace('-', "."))
+    format!("z4-fm-{}-1.{arch}.rpm", version.replace('-', "."))
 }
 
 /// The `.app` bundle a binary is in (`X.app/Contents/MacOS/ytm-rs`).
@@ -298,15 +298,15 @@ fn asset_name(version: &str) -> String {
         return rpm_package(version, arch);
     }
     if cfg!(target_os = "linux") && appimage() {
-        return format!("ytm-rs-{version}-linux-{arch}.AppImage");
+        return format!("z4-fm-{version}-linux-{arch}.AppImage");
     }
     if cfg!(target_os = "linux") && deb() {
         let arch = if arch == "x86_64" { "amd64" } else if arch == "aarch64" { "arm64" } else { arch };
-        return format!("ytm-rs_{}_{arch}.deb", deb_version(version));
+        return format!("z4-fm_{}_{arch}.deb", deb_version(version));
     }
     if cfg!(target_os = "linux") {
         let kind = if portable { "portable-" } else { "" };
-        return format!("ytm-rs-{kind}{version}-linux-{arch}.tar.gz");
+        return format!("z4-fm-{kind}{version}-linux-{arch}.tar.gz");
     }
     // ARM64 Windows builds have their own assets; x64 keeps the original names.
     let (suffix, setup) = if cfg!(target_os = "macos") {
@@ -314,7 +314,7 @@ fn asset_name(version: &str) -> String {
     } else {
         (if cfg!(target_arch = "aarch64") { "-arm64" } else { "" }.to_owned(), "exe")
     };
-    if portable { format!("ytm-rs-portable-{version}{suffix}.zip") } else { format!("ytm-rs-setup-{version}{suffix}.{setup}") }
+    if portable { format!("z4-fm-portable-{version}{suffix}.zip") } else { format!("z4-fm-setup-{version}{suffix}.{setup}") }
 }
 
 /// The portable build's folder: the download ships a `portable.txt` beside the exe
@@ -1144,18 +1144,18 @@ name=io.github.grapedjuice.ytm-rs
     /// copies before 0.4.1 (the pkgver in it, `0.4.1nightly.*`, is arch.sh's).
     #[test]
     fn pacman_packages() {
-        assert_eq!(pacman_package("0.4.1", "x86_64"), "ytm-rs-0.4.1-1-x86_64.pkg.tar.zst");
-        assert_eq!(pacman_package("0.4.1-nightly.20261126", "x86_64"), "ytm-rs-0.4.1.nightly.20261126-1-x86_64.pkg.tar.zst");
-        assert_eq!(pacman_package("0.4.1-nightly.20261126.2", "x86_64"), "ytm-rs-0.4.1.nightly.20261126.2-1-x86_64.pkg.tar.zst");
+        assert_eq!(pacman_package("0.4.1", "x86_64"), "z4-fm-0.4.1-1-x86_64.pkg.tar.zst");
+        assert_eq!(pacman_package("0.4.1-nightly.20261126", "x86_64"), "z4-fm-0.4.1.nightly.20261126-1-x86_64.pkg.tar.zst");
+        assert_eq!(pacman_package("0.4.1-nightly.20261126.2", "x86_64"), "z4-fm-0.4.1.nightly.20261126.2-1-x86_64.pkg.tar.zst");
     }
 
     /// The names linux/rpm.sh gives the .rpm, which the rpm copy looks for (the version
     /// in it, `0.4.1~nightly.*`, is rpm.sh's).
     #[test]
     fn rpm_packages() {
-        assert_eq!(rpm_package("0.4.1", "x86_64"), "ytm-rs-0.4.1-1.x86_64.rpm");
-        assert_eq!(rpm_package("0.4.1-nightly.20261126", "x86_64"), "ytm-rs-0.4.1.nightly.20261126-1.x86_64.rpm");
-        assert_eq!(rpm_package("0.4.1-nightly.20261126.2", "x86_64"), "ytm-rs-0.4.1.nightly.20261126.2-1.x86_64.rpm");
+        assert_eq!(rpm_package("0.4.1", "x86_64"), "z4-fm-0.4.1-1.x86_64.rpm");
+        assert_eq!(rpm_package("0.4.1-nightly.20261126", "x86_64"), "z4-fm-0.4.1.nightly.20261126-1.x86_64.rpm");
+        assert_eq!(rpm_package("0.4.1-nightly.20261126.2", "x86_64"), "z4-fm-0.4.1.nightly.20261126.2-1.x86_64.rpm");
     }
 
     #[test]

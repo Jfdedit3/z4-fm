@@ -71,7 +71,7 @@ fn theme_presets() {
     let mut out = String::from("&[\n");
     for p in entries {
         println!("cargo:rerun-if-changed={}", p.display());
-        let id = p.file_stem().unwrap().to_string_lossy();
+        let id = theme_id(p.file_stem().unwrap().to_string_lossy().as_ref());
         out += &format!("    ({id:?}, include_str!({:?})),\n", p.display().to_string());
     }
     out += "]\n";
@@ -89,9 +89,21 @@ fn theme_covers() {
     entries.sort();
     let mut out = String::from("&[\n");
     for p in entries {
-        let id = p.file_stem().unwrap().to_string_lossy();
+        println!("cargo:rerun-if-changed={}", p.display());
+        let id = theme_id(p.file_stem().unwrap().to_string_lossy().as_ref());
         out += &format!("    ({id:?}, include_bytes!({:?}).as_slice()),\n", p.display().to_string());
     }
     out += "]\n";
     std::fs::write(std::path::Path::new(&std::env::var("OUT_DIR").unwrap()).join("theme_covers.rs"), out).unwrap();
+}
+
+// Renamed the preset files for the Z4 FM branding while retaining their stored IDs,
+// so existing theme selections and thumbnails continue to resolve.
+fn theme_id(file_stem: &str) -> &str {
+    match file_stem {
+        "z4-fm" => "ytm-rs",
+        "spicy-for-z4-fm" => "spicy-for-ytm",
+        "wolfthee-theme-by-z4-fm" => "wolfthee-theme-bytm",
+        _ => file_stem,
+    }
 }

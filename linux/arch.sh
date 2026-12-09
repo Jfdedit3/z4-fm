@@ -89,7 +89,7 @@ chown -R builder:builder _archpkg
 runuser -u builder -- bash -c \
   'cd /src/_archpkg && makepkg --force --noconfirm --nodeps'
 
-pkg="ytm-rs-$file_version-1-x86_64.pkg.tar.zst"
+pkg="z4-fm-$file_version-1-x86_64.pkg.tar.zst"
 built="ytm-rs-${epoch:+$epoch:}$pkg_version-1-x86_64.pkg.tar.zst"
 cp "_archpkg/$built" "out/$pkg"
 ls -lh "out/$pkg"

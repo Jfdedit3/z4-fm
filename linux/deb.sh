@@ -78,6 +78,6 @@ Description: Native YouTube Music client
 EOF
 
 mkdir -p "$out"
-deb="$out/ytm-rs_${filever}_$arch.deb"
+deb="$out/z4-fm_${filever}_$arch.deb"
 dpkg-deb --build --root-owner-group "$pkg" "$deb"
 echo "Built $deb"

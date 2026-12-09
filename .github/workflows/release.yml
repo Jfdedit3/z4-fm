@@ -184,7 +184,7 @@ jobs:
       # have the license of the OpenSSL built into the binary.
       - name: Build tarballs
         run: |
-          dir="ytm-rs-$VERSION-linux-x86_64"
+          dir="z4-fm-$VERSION-linux-x86_64"
           mkdir -p "out/$dir"
           cp target/release/z4-fm linux/install.sh linux/z4-fm.desktop README.md LICENSE linux/LICENSE-openssl.txt "out/$dir/"
           cp assets/icon/icon.png "out/$dir/z4-fm.png"
@@ -196,14 +196,14 @@ jobs:
           chmod 755 "out/$dir/z4-fm"
           tar -czf "out/$dir.tar.gz" -C out "$dir"
 
-      # The .deb (ytm-rs_<version>_amd64.deb, a nightly's as <version>+nightly.<date>, the
+      # The .deb (z4-fm_<version>_amd64.deb, a nightly's as <version>+nightly.<date>, the
       # name copies before 0.4.1 look for; see linux/deb.sh),
       # which installs over the last one. It tells you about new versions rather than
       # updating itself.
       - name: Build the .deb
         run: sh linux/deb.sh target/release/z4-fm "$VERSION" out
 
-      # The AppImage (ytm-rs-<version>-linux-x86_64.AppImage): the same binary in one
+      # The AppImage (z4-fm-<version>-linux-x86_64.AppImage): the same binary in one
       # file, on the system's libraries as the tarballs are. It tells you about new
       # versions rather than updating itself. appimagetool and the runtime it puts in
       # front are pinned and checked. If this fails, the release goes ahead without it.
@@ -223,7 +223,7 @@ jobs:
           chmod 755 tools/appimagetool
           APPIMAGETOOL=$PWD/tools/appimagetool APPIMAGE_RUNTIME=$PWD/tools/runtime APPIMAGE_RUNTIME_LICENSE=$PWD/tools/runtime.LICENSE APPIMAGE_RUNTIME_TAG=$RUNTIME_TAG             sh linux/appimage.sh target/release/z4-fm "$VERSION" out
 
-      # The .rpm (ytm-rs-<version>-1.x86_64.rpm, a nightly's as <version>.nightly.<date>;
+      # The .rpm (z4-fm-<version>-1.x86_64.rpm, a nightly's as <version>.nightly.<date>;
       # see linux/rpm.sh) for Fedora, openSUSE and their derivatives: the same binary,
       # packaged in fedora:latest, then installed in a clean one to check that every
       # library it asks for is found; only then does it join the other files. It tells you
@@ -236,17 +236,17 @@ jobs:
             sh -c 'dnf install -yq rpm-build && sh linux/rpm.sh target/release/z4-fm "$0" rpm-out' "$VERSION"
           docker run --rm -v "$PWD/rpm-out:/out:ro" fedora:latest \
             sh -c 'dnf install -yq /out/*.rpm && libs=$(ldd /usr/lib/ytm-rs/z4-fm) && ! echo "$libs" | grep "not found"'
-          cp rpm-out/ytm-rs-*.x86_64.rpm out/
+          cp rpm-out/z4-fm-*.x86_64.rpm out/
 
       - uses: actions/upload-artifact@v5
         with:
           name: linux
           path: |
-            out/ytm-rs-${{ env.VERSION }}-linux-x86_64.tar.gz
-            out/ytm-rs-portable-${{ env.VERSION }}-linux-x86_64.tar.gz
-            out/ytm-rs_*_amd64.deb
-            out/ytm-rs-*.x86_64.rpm
-            out/ytm-rs-${{ env.VERSION }}-linux-x86_64.AppImage
+            out/z4-fm-${{ env.VERSION }}-linux-x86_64.tar.gz
+            out/z4-fm-portable-${{ env.VERSION }}-linux-x86_64.tar.gz
+            out/z4-fm_*_amd64.deb
+            out/z4-fm-*.x86_64.rpm
+            out/z4-fm-${{ env.VERSION }}-linux-x86_64.AppImage
           if-no-files-found: error
 
   # Built on archlinux:latest, which moves under it: if this fails, the release and the
@@ -267,7 +267,7 @@ jobs:
 
       # Build against Arch's current libraries, rather than repackaging the
       # Ubuntu binary. makepkg produces a pacman-installable .pkg.tar.zst
-      # (ytm-rs-<version>-1-x86_64.pkg.tar.zst, a nightly's as <version>.nightly.<date>, the
+      # (z4-fm-<version>-1-x86_64.pkg.tar.zst, a nightly's as <version>.nightly.<date>, the
       # name copies before 0.4.1 look for; see linux/arch.sh),
       # which tells you about new versions rather than updating itself.
       - name: Build the Arch package
@@ -281,7 +281,7 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: arch
-          path: out/ytm-rs-*-x86_64.pkg.tar.zst
+          path: out/z4-fm-*-x86_64.pkg.tar.zst
           if-no-files-found: error
           compression-level: 0
 
