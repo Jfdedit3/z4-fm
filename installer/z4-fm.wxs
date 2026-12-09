@@ -15,7 +15,7 @@
       <Directory Id="ProgramFiles64Folder">
         <Directory Id="INSTALLFOLDER" Name="Z4 FM" />
       </Directory>
-      <Directory Id="ProgramMenuFolder">
+      <Directory Id="CommonProgramMenuFolder">
         <Directory Id="ProgramMenuDir" Name="Z4 FM" />
       </Directory>
     </Directory>
