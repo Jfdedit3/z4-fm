@@ -78,6 +78,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+          targets: wasm32-unknown-unknown
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -89,3 +90,6 @@ jobs:
       - name: Clippy
         if: ${{ !cancelled() }}
         run: cargo clippy --locked --manifest-path lyrics-server/Cargo.toml --all-targets -- -D warnings
+
+      - name: Check Cloudflare WebAssembly build
+        run: cargo check --locked --manifest-path lyrics-server/Cargo.toml --target wasm32-unknown-unknown
