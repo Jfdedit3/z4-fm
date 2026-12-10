@@ -1923,6 +1923,7 @@ pub(super) enum SettingsTab {
     Downloads,
     Shortcuts,
     Advanced,
+    Updates,
     About,
 }
 
@@ -1949,7 +1950,7 @@ mod tab_icons {
 
 impl SettingsTab {
     /// In the order they're listed.
-    pub(super) const ALL: [Self; 18] = [
+    pub(super) const ALL: [Self; 19] = [
         Self::Playback,
         Self::Sound,
         Self::Equalizer,
@@ -1967,6 +1968,7 @@ impl SettingsTab {
         Self::Downloads,
         Self::Shortcuts,
         Self::Advanced,
+        Self::Updates,
         Self::About,
     ];
 
@@ -1977,7 +1979,7 @@ impl SettingsTab {
             (tr!("settings-group-listening"), &[Playback, Sound, Equalizer, Lyrics, Videos, Content]),
             (tr!("settings-group-look"), &[Themes, Appearance, Mini, AppIcon]),
             (tr!("settings-group-accounts"), &[Account, Connections, Discord]),
-            (tr!("settings-group-app"), &[General, Downloads, Shortcuts, Advanced, About]),
+            (tr!("settings-group-app"), &[General, Downloads, Shortcuts, Advanced, Updates, About]),
         ]
     }
 
@@ -2001,6 +2003,7 @@ impl SettingsTab {
             Self::Downloads => tr!("settings-downloads"),
             Self::Shortcuts => tr!("settings-keyboard-shortcuts"),
             Self::Advanced => tr!("settings-advanced"),
+            Self::Updates => tr!("settings-updates"),
             Self::About => tr!("settings-about"),
         }
     }
@@ -2025,6 +2028,7 @@ impl SettingsTab {
             Self::Downloads => Glyph(icon::DOWNLOAD),
             Self::Shortcuts => Path(tab_icons::KEYBOARD),
             Self::Advanced => Path(tab_icons::WRENCH),
+            Self::Updates => Glyph(icon::DOWNLOAD),
             Self::About => Path(tab_icons::INFO),
         }
     }
@@ -2413,6 +2417,7 @@ fn settings_tab(app: &mut App, ui: &mut Ui, tab: SettingsTab) {
             // Last, as most apps keep it.
             settings_storage(app, ui);
         }
+        SettingsTab::Updates => settings_updates(app, ui),
         SettingsTab::About => {
             settings_about(app, ui);
             if !filtering() {
@@ -2753,6 +2758,12 @@ fn settings_playback(app: &mut App, ui: &mut Ui) {
         divider(ui);
         setting_row(ui, tr!("settings-keep-screen-on"), Some(tr!("settings-keep-screen-on-desc")), |ui| {
             toggle(ui, &mut app.keep_screen_on, tr!("settings-keep-screen-on"));
+        });
+        divider(ui);
+        setting_row(ui, tr!("settings-low-power"), Some(tr!("settings-low-power-desc")), |ui| {
+            if toggle(ui, &mut app.low_power, tr!("settings-low-power")).changed() {
+                ui.ctx().request_repaint();
+            }
         });
     });
 }
@@ -3475,12 +3486,15 @@ fn settings_zoom(ui: &mut Ui) {
 }
 
 /// Settings › General › Language: the app's own text. It changes from the next start.
-fn settings_language(_app: &mut App, ui: &mut Ui) {
+fn settings_language(app: &mut App, ui: &mut Ui) {
     use crate::i18n;
+    let system = tr!("settings-language-system", language = i18n::name(i18n::resolve(None)));
     settings_section(ui, tr!("settings-language"), None, None, |ui| {
         setting_row(ui, tr!("settings-language"), Some(tr!("settings-language-desc")), |ui| {
-            let mut fixed_language = i18n::name("fr-FR");
-            ui.add_enabled(false, egui::TextEdit::singleline(&mut fixed_language).desired_width(210.0));
+            let current = app.language.as_deref().map_or_else(|| system.clone(), i18n::name);
+            if let Some(pick) = language_picker(ui, &current, tr!("settings-language"), app.language.as_deref(), Some(&system), |lang| lang.locale) {
+                app.language = pick.map(str::to_owned);
+            }
         });
     });
 }
@@ -3940,6 +3954,106 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
     app.remote_enabled = remote_enabled;
 }
 
+/// Settings › Updates.
+fn settings_updates(app: &mut App, ui: &mut Ui) {
+    let state = app.updater.as_ref().map(|u| u.state());
+    let installed = super::updatable();
+    let (mut check, mut restart, mut channel) = (false, false, None);
+    settings_section(ui, tr!("settings-updates"), None, None, |ui| {
+        use crate::update::State;
+        let status = if !installed {
+            tr!("settings-updates-dev-build").to_owned()
+        } else {
+            match &state {
+                Some(State::Checking) => tr!("settings-checking-for-updates").to_owned(),
+                Some(State::UpToDate) => tr!("settings-up-to-date", version = crate::update::current_version()),
+                Some(State::Downloading { version, percent }) => tr!("settings-update-downloading", version = version.as_str(), percent = *percent),
+                Some(State::Ready { version, .. }) => tr!("settings-update-ready", version = version.as_str()),
+                Some(State::Available { version, .. }) => tr!("settings-update-available", version = version.as_str(), step = crate::update::package_step()),
+                Some(State::RateLimited { until }) => {
+                    let secs = until.saturating_duration_since(std::time::Instant::now()).as_secs();
+                    tr!("settings-update-rate-limited", minutes = secs.div_ceil(60).max(1))
+                }
+                Some(State::Failed(error)) => tr!("settings-update-failed", error = error.to_string()),
+                _ => tr!("settings-version", version = crate::update::current_version()),
+            }
+        };
+        let auto_desc = if crate::update::packaged() { tr!("settings-automatic-updates-desc-packaged") } else { tr!("settings-automatic-updates-desc") };
+        setting_row(ui, tr!("settings-automatic-updates"), Some(auto_desc), |ui| {
+            ui.add_enabled_ui(installed, |ui| toggle(ui, &mut app.auto_update, tr!("settings-automatic-updates")));
+        });
+        divider(ui);
+        if !crate::update::flatpak() {
+            setting_row(ui, tr!("settings-update-channel"), Some(tr!("extra-channel-release-desc")), |ui| {
+                ui.add_enabled_ui(installed, |ui| {
+                    let label = if app.update_nightly { tr!("settings-nightly") } else { tr!("settings-stable") };
+                    let button = dropdown_button(ui, label, 140.0, tr!("settings-update-channel"));
+                    widgets::menu_popup(&button).show(|ui| {
+                        widgets::menu_body(ui, 140.0);
+                        for (label, nightly) in [(tr!("settings-stable"), false), (tr!("settings-nightly"), true)] {
+                            if option_row(ui, label, nightly == app.update_nightly).clicked() {
+                                channel = Some(nightly);
+                                ui.close();
+                            }
+                        }
+                    });
+                });
+            });
+            divider(ui);
+        }
+        setting_row(ui, tr!("settings-status"), Some(&status), |ui| {
+            if !installed { return; }
+            match &state {
+                Some(State::Ready { .. }) => restart = pill(ui, tr!("settings-restart-to-update"), Some(icon::SPARKLES), true).clicked(),
+                Some(State::Available { url, .. }) if !crate::update::flatpak() => {
+                    if pill(ui, tr!("settings-download"), Some(icon::SPARKLES), true).clicked() {
+                        ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+                    }
+                }
+                Some(State::Checking | State::Downloading { .. }) => widgets::loader(ui),
+                _ => check = pill(ui, tr!("settings-check-now"), None, false).clicked(),
+            }
+        });
+        if let Some((kind, cmd)) = crate::update::other_copy() {
+            divider(ui);
+            setting_row(ui, tr!("settings-another-copy"), Some(&tr!("settings-another-copy-desc", kind = kind.to_string(), cmd = cmd.to_string())), |_| {});
+        }
+        let (notes_version, ready) = match &state {
+            Some(State::Ready { version, .. } | State::Available { version, .. }) => (version.clone(), true),
+            _ => (crate::update::current_version(), false),
+        };
+        if let Some(notes) = app.updater.as_ref().and_then(|u| u.notes(&notes_version)).filter(|_| !filtering()) {
+            divider(ui);
+            let id = egui::Id::unique(("whats-new-open", &notes_version));
+            let mut open = ui.data(|d| d.get_temp(id)).unwrap_or(ready);
+            ui.add_space(12.0);
+            let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 26.0), Sense::click());
+            let response = widgets::named(response, tr!("settings-whats-new")).on_hover_cursor(egui::CursorIcon::PointingHand);
+            widgets::icon_at(ui, pos2(rect.left() + 8.0, rect.center().y), if open { icon::CHEVRON_DOWN } else { icon::CHEVRON_RIGHT }, 16.0, theme::text());
+            ui.painter().text(pos2(rect.left() + 24.0, rect.center().y), Align2::LEFT_CENTER, tr!("settings-whats-new-in", version = notes_version.to_string()), theme::semibold(14.0), theme::text());
+            if response.clicked() {
+                open = !open;
+                ui.data_mut(|d| d.insert_temp(id, open));
+            }
+            if open {
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    ui.add_space(24.0);
+                    ui.vertical(|ui| {
+                        crate::ui::notes::show(ui, &crate::ui::notes::parse(&notes), 13.5);
+                        ui.add_space(6.0);
+                        crate::ui::notes::github_link(ui);
+                    });
+                });
+            }
+            ui.add_space(12.0);
+        }
+    });
+    if let Some(nightly) = channel { app.set_update_nightly(nightly); }
+    if check && let Some(updater) = &app.updater { updater.check(); }
+    if restart { app.restart_to_update(ui.ctx()); }
+}
+
 /// The fixed in-window shortcuts, below the editable ones.
 fn settings_shortcuts(ui: &mut Ui) {
     settings_section(ui, tr!("settings-other-keyboard-shortcuts"), None, None, |ui| {
@@ -4027,6 +4141,12 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
             if pill(ui, tr!("settings-open"), Some(icon::FOLDER_OPEN), false).clicked() {
                 crate::downloads::open_dir(&crate::data_dir());
             }
+            #[cfg(not(target_os = "android"))]
+            if pill(ui, tr!("settings-export-logs"), Some(icon::DOWNLOAD), false).clicked()
+                && let Err(error) = crate::downloads::export_logs()
+            {
+                app.toast(error.to_string());
+            }
         });
         for (title, desc) in [
             (tr!("settings-lyrics"), tr!("settings-about-lyrics-sources")),
@@ -4042,10 +4162,15 @@ fn settings_about(app: &mut App, ui: &mut Ui) {
 
 /// The last thing on the page: the app icon, its name and its download count.
 fn settings_sign_off(app: &mut App, ui: &mut Ui) {
+    let text = match app.updater.as_ref().and_then(|u| u.downloads()) {
+        Some(count) => tr!("settings-downloads-and-counting", count = count, shown = thousands(count)),
+        None => tr!("settings-counting-downloads").to_owned(),
+    };
     ui.add_space(40.0);
-    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 76.0), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 96.0), Sense::hover());
     icon_at(ui, crate::appicon::get(app.app_icon), Rect::from_center_size(pos2(rect.center().x, rect.top() + 22.0), vec2(44.0, 44.0)));
     ui.painter().text(pos2(rect.center().x, rect.top() + 58.0), Align2::CENTER_CENTER, "Z4 FM", theme::bold(17.0), theme::text());
+    ui.painter().text(pos2(rect.center().x, rect.top() + 82.0), Align2::CENTER_CENTER, text, theme::regular(13.0), theme::text_dim());
 }
 
 /// Settings › Network: the stream fallback, proxy, and connection test.

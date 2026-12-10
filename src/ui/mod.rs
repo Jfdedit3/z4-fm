@@ -915,6 +915,8 @@ pub struct App {
     lyrics_full_rate: bool,
     /// The last frame's lyrics asked for the next at the screen's rate: `frame_pace` doesn't hold it.
     full_rate_frame: bool,
+    /// Reduce redraw frequency while music plays to save CPU and battery.
+    low_power: bool,
     lyric_prefs: lyric_prefs::Prefs,
     lyric_view: karaoke::View,
     lyric_clock: lyric_prefs::Clock,
@@ -1115,6 +1117,11 @@ impl App {
             crate::transfer::Transfer::new(backend.data_dir(), Arc::new(move || b.wake()))
         };
         let hotkeys = hotkeys::State::new(backend.data_dir());
+        let update_nightly = get("update_channel")
+            .filter(|_| !crate::update::flatpak())
+            .map_or_else(|| crate::update::is_nightly(&crate::update::build_version()), |v| v == "nightly");
+        let update_backend = backend.clone();
+        let updater = crate::update::Updater::new(backend.data_dir(), update_nightly, move || update_backend.wake());
         let mut app = Self {
             backend,
             audio,
@@ -1277,14 +1284,12 @@ impl App {
             destination_name: get("output_device_name").unwrap_or_default(),
             output_devices: Vec::new(),
             language,
-            updater: None,
+            updater: Some(updater),
             storage: Default::default(),
             auto_update: get("auto_update").is_none_or(|v| v == "1"),
             // A nightly build stays on nightlies until told otherwise. In a Flatpak,
             // Flatpak picks the version, so it's whichever this build is.
-            update_nightly: get("update_channel")
-                .filter(|_| !crate::update::flatpak())
-                .map_or_else(|| crate::update::is_nightly(&crate::update::build_version()), |v| v == "nightly"),
+            update_nightly,
             close_to_tray: get("close_to_tray").is_some_and(|v| v == "1"),
             autostart: crate::autostart::Start::from_key(&get("autostart").unwrap_or_default()),
             autostart_error: None,
@@ -1431,6 +1436,7 @@ impl App {
             quick_lyric_scroll: get("quick_lyric_scroll").is_some_and(|v| v == "1"),
             lyrics_full_rate: get("lyrics_full_rate").is_some_and(|v| v == "1"),
             full_rate_frame: false,
+            low_power: get("low_power").is_some_and(|v| v == "1"),
             lyric_prefs: {
                 // Downloaded files' lyrics follow the same source order and picks.
                 let p = lyric_prefs::Prefs::load(&get);
@@ -1983,6 +1989,21 @@ impl eframe::App for App {
         theme::set_anim_speed(ctx, self.anim_speed);
         self.lyric_view.release_hidden(ctx.cumulative_pass_nr());
         let now = ctx.input(|i| i.time);
+        if crate::ui::updatable() && !cfg!(debug_assertions) {
+            let due = self.update_checked.is_none_or(|last| now - last >= 6.0 * 60.0 * 60.0);
+            if due {
+                self.update_checked = Some(now);
+                if let Some(updater) = &self.updater {
+                    updater.check();
+                }
+            }
+            if !self.update_announced
+                && let Some(crate::update::State::Ready { version, .. }) = self.updater.as_ref().map(|u| u.state())
+            {
+                self.toast(crate::tr!("settings-update-ready", version = version));
+                self.update_announced = true;
+            }
+        }
         let focused = ctx.input(|i| i.focused);
         let refocused = window_refocused(&mut self.was_focused, focused);
         if refocused && self.ratings.refresh_if_stale(now) {
@@ -2158,21 +2179,22 @@ impl eframe::App for App {
         // the screen's refresh rate" on. Paused draws nothing; buffering and the tray poll
         // at 4 fps. Each egui frame re-lays-out the UI, so frame rate is the main CPU cost.
         let playing = self.playing();
+        let playback_frame = if self.low_power { Duration::from_millis(100) } else { Duration::from_millis(33) };
         if self.window_hidden {
             // In the tray or minimized: nothing to draw, only the player bookkeeping.
             if playing || self.buffering {
                 ctx.request_repaint_after(Duration::from_millis(250));
             }
         } else if self.np_open && playing && !self.mini.busy() {
-            pace::repaint_after(ctx, Duration::from_millis(33));
+            pace::repaint_after(ctx, playback_frame);
         } else if playing && widgets::equalizer_shown(ctx) {
             // The playing row's bars need a steady, full rate to read as smooth.
-            pace::repaint_after(ctx, Duration::from_millis(16));
+            pace::repaint_after(ctx, if self.low_power { playback_frame } else { Duration::from_millis(16) });
         } else if playing {
             // The progress line and the time glide with the extrapolated position
             // (`position_smooth`), which needs a frame to show each step: at 4 fps it stepped.
             // A line a few pixels a second needs no more than the now-playing view's 30.
-            pace::repaint_after(ctx, Duration::from_millis(33));
+            pace::repaint_after(ctx, playback_frame);
         } else if self.buffering {
             ctx.request_repaint_after(Duration::from_millis(250));
         }
@@ -2644,6 +2666,8 @@ impl eframe::App for App {
         storage.set_string("output_device_name", self.destination_name.clone());
         storage.set_string("language", self.language.clone().unwrap_or_default());
         storage.set_string("auto_update", b(self.auto_update));
+        storage.set_string("low_power", b(self.low_power));
+        storage.set_string("update_channel", String::from(if self.update_nightly { "nightly" } else { "stable" }));
         storage.set_string("update_channel", if self.update_nightly { "nightly" } else { "stable" }.to_owned());
         // eframe has just saved the window's geometry. Minimized or in the tray that's
         // 0×0 at -32000, which would reopen as a speck: keep the last real one instead.

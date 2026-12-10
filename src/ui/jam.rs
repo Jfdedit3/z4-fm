@@ -104,10 +104,6 @@ impl Session {
         self.conn.as_ref().filter(|_| self.welcomed).map(|c| c.code.as_str())
     }
 
-    pub fn member_count(&self) -> usize {
-        self.members.len()
-    }
-
     fn leave(&mut self) {
         // is_host() depends on conn still being present.
         let host = self.is_host();

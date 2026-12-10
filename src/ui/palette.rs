@@ -99,7 +99,7 @@ fn sections() -> [(&'static str, SettingsTab); 30] {
     for (slot, tab) in all.iter_mut().zip(SettingsTab::ALL) {
         *slot = (tab.label(), tab);
     }
-    all[18..].copy_from_slice(&[
+    all[19..].copy_from_slice(&[
         (tr!("settings-playback-speed"), Playback),
         (tr!("settings-lyrics-timing"), Lyrics),
         (tr!("settings-lyrics-sources"), Lyrics),

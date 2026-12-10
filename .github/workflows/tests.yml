@@ -4,6 +4,7 @@ name: Tests
 # (macOS runs the tests in the release job, before a release is published.)
 # Not for changes only to the README and its screenshots, which the code doesn't use.
 on:
+  workflow_call:
   pull_request:
     paths-ignore: [README.md, docs/readme/**]
   push:

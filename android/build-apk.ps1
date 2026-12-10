@@ -22,6 +22,12 @@ $env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = '8'
 
 Push-Location $repo
 try {
+    $package = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { throw 'Could not read the app version from Cargo.toml.' }
+    $version = $package.packages | Where-Object { $_.name -eq 'z4-fm' } | Select-Object -First 1 -ExpandProperty version
+    if (-not $version -or $version -notmatch '^(\d+)\.(\d+)\.(\d+)') { throw "Invalid Z4 FM version: $version" }
+    $versionName = $Matches[0]
+    $versionCode = ([int]$Matches[1] * 1000000) + ([int]$Matches[2] * 1000) + [int]$Matches[3]
     cargo ndk -t arm64-v8a -P 26 -o android\app\src\main\jniLibs build --release --lib
     if ($LASTEXITCODE -ne 0) { throw 'Android Rust build failed.' }
     $jniLibs = Join-Path $repo 'android\app\src\main\jniLibs\arm64-v8a'
@@ -41,7 +47,7 @@ try {
 
     & $aapt2 compile -o $resources --dir android\app\src\main\res
     if ($LASTEXITCODE -ne 0) { throw 'Android resources failed to compile.' }
-    & $aapt2 link -o $unsigned --manifest android\AndroidManifest.xml -I (Join-Path $platform.FullName 'android.jar') -R $resources --auto-add-overlay --min-sdk-version 26 --target-sdk-version 35 --version-code 1 --version-name 0.4.1
+    & $aapt2 link -o $unsigned --manifest android\AndroidManifest.xml -I (Join-Path $platform.FullName 'android.jar') -R $resources --auto-add-overlay --min-sdk-version 26 --target-sdk-version 35 --version-code $versionCode --version-name $versionName
     if ($LASTEXITCODE -ne 0) { throw 'Android manifest/resource linking failed.' }
 
     & jar uf $unsigned -C android\app\src\main\jniLibs arm64-v8a

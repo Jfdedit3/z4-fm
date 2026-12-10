@@ -103,7 +103,7 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Native YouTube Music client";
-    homepage = "https://github.com/grapedjuice/ytm-rs";
+    homepage = "https://github.com/Jfdedit3/z4-fm";
     license = lib.licenses.gpl3Only;
     mainProgram = "z4-fm";
     platforms = lib.platforms.linux;

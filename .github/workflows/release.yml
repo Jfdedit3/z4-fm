@@ -1,9 +1,7 @@
 name: Release
 
-# Builds Windows and Linux packages from the tagged source:
-# Windows (setup exe, MSI and portable zip, x64 and ARM64), Linux (install.sh tarball, .deb, .rpm, AppImage,
-# portable tarball, and an Arch .pkg.tar.zst when it builds), then attaches them to the GitHub release for that tag.
-# Releases are published once the Windows and Linux builds are attached. A published release becomes GitHub's latest.
+# Builds Windows, Linux x64/ARM64 and macOS ARM64 packages from the tagged source, then attaches them to GitHub.
+# A signed Android ARM64 APK is included when Android signing secrets are configured.
 #
 # Nightly: at 11:47 PM Central, if main has changes to the app (its code, assets, build
 # or packaging) that no release or nightly was built from, the same
@@ -33,9 +31,12 @@ env:
   # What goes into the downloads: the code, assets, build and packaging. Only changes
   # here make a nightly, or appear in its notes; the site, docs, Markdown, the worker in
   # server/, .github and the like don't change the app.
-  APP_PATHS: "src assets build.rs Cargo.toml Cargo.lock vendor installer linux :(exclude)*.md"
+  APP_PATHS: "src assets build.rs Cargo.toml Cargo.lock vendor installer linux macos android :(exclude)*.md"
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   # The version to build, and for a nightly its build number, or whether there's
   # nothing new to build one from.
   prepare:
@@ -44,6 +45,7 @@ jobs:
       version: ${{ steps.v.outputs.version }}
       nightly: ${{ steps.v.outputs.nightly }}
       skip: ${{ steps.v.outputs.skip }}
+      android_signing: ${{ steps.android.outputs.configured }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -54,6 +56,21 @@ jobs:
           NIGHTLY: ${{ github.event_name == 'schedule' || inputs.nightly == true }}
         # See the script for how the version is picked.
         run: bash .github/scripts/nightly-version.sh
+
+      - id: android
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$KEYSTORE" && -n "$STORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            echo 'configured=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'configured=false' >> "$GITHUB_OUTPUT"
+            echo 'Android APK packaging is skipped: signing secrets are not configured.'
+          fi
 
   # One job per architecture, side by side: each build takes most of the job.
   # ARM64 is cross-compiled on the x64 runner, whose Visual Studio has the ARM64 tools.
@@ -96,7 +113,7 @@ jobs:
         run: |
           cargo_ver=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
           iss_ver=$(grep -m1 '#define AppVersion' installer/z4-fm.iss | cut -d'"' -f2)
-          echo "Cargo.toml $cargo_ver, ytm-rs.iss $iss_ver"
+          echo "Cargo.toml $cargo_ver, z4-fm.iss $iss_ver"
           [ "$cargo_ver" = "$iss_ver" ] || { echo "version mismatch"; exit 1; }
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$cargo_ver" ]; then
             echo "tag $GITHUB_REF_NAME does not match v$cargo_ver"; exit 1
@@ -285,12 +302,105 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  linux-arm64:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: ubuntu-24.04-arm
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      YTM_VERSION: ${{ needs.prepare.outputs.version }}
+      YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libgtk-3-dev libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev libdbus-1-dev libxkbcommon-x11-0 dpkg-dev
+      - name: Build and package
+        run: |
+          cargo build --release --locked --bin z4-fm
+          dir="z4-fm-$VERSION-linux-aarch64"
+          mkdir -p "out/$dir"
+          cp target/release/z4-fm linux/install.sh linux/z4-fm.desktop README.md LICENSE linux/LICENSE-openssl.txt "out/$dir/"
+          cp assets/icon/icon.png "out/$dir/z4-fm.png"
+          chmod 755 "out/$dir/z4-fm" "out/$dir/install.sh"
+          tar -czf "out/$dir.tar.gz" -C out "$dir"
+          sh linux/deb.sh target/release/z4-fm "$VERSION" out
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux-arm64
+          path: |
+            out/z4-fm-*-linux-aarch64.tar.gz
+            out/z4-fm_*_arm64.deb
+          if-no-files-found: error
+
+  macos:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: macos-15
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      YTM_VERSION: ${{ needs.prepare.outputs.version }}
+      YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+      YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build and package
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin --bin z4-fm
+          mkdir -p out/dmg
+          sh macos/bundle.sh target/aarch64-apple-darwin/release/z4-fm "$VERSION" out
+          cp -R out/z4-fm.app out/dmg/
+          hdiutil create -volname "Z4 FM" -srcfolder out/dmg -ov -format UDZO "out/z4-fm-setup-$VERSION-macos-aarch64.dmg"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: macos
+          path: out/z4-fm-setup-*-macos-aarch64.dmg
+          if-no-files-found: error
+
+  android:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true' && needs.prepare.outputs.android_signing == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;27.2.12479018'
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-ndk --locked
+      - name: Build and sign APK
+        run: bash android/build-apk.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: android-arm64
+          path: dist/z4-fm-android-arm64.apk
+          if-no-files-found: error
+
   # Waits for the Arch package, but goes ahead without it if it failed.
   attach:
     if: >-
       !cancelled() && github.ref_type == 'tag' && needs.prepare.outputs.nightly == '' &&
-      needs.windows.result == 'success' && needs.linux.result == 'success'
-    needs: [prepare, windows, linux, arch]
+      needs.tests.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success' &&
+      needs.linux-arm64.result == 'success' && needs.macos.result == 'success'
+      && (needs.prepare.outputs.android_signing != 'true' || needs.android.result == 'success')
+    needs: [tests, prepare, windows, linux, arch, linux-arm64, macos, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
@@ -315,8 +425,10 @@ jobs:
   nightly:
     if: >-
       !cancelled() && needs.prepare.outputs.nightly != '' &&
-      needs.windows.result == 'success' && needs.linux.result == 'success'
-    needs: [prepare, windows, linux, arch]
+      needs.tests.result == 'success' && needs.windows.result == 'success' && needs.linux.result == 'success' &&
+      needs.linux-arm64.result == 'success' && needs.macos.result == 'success'
+      && (needs.prepare.outputs.android_signing != 'true' || needs.android.result == 'success')
+    needs: [tests, prepare, windows, linux, arch, linux-arm64, macos, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

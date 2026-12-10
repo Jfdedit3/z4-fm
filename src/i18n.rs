@@ -75,16 +75,16 @@ struct Active {
 
 static ACTIVE: OnceLock<Active> = OnceLock::new();
 
-/// Z4 FM's interface is fixed to French. Only the first call counts.
-pub fn init(_picked: Option<&str>) {
-    let lang = resolve(None);
+/// Only the first call counts.
+pub fn init(picked: Option<&str>) {
+    let lang = resolve(picked);
     log::info!("language: {lang}");
     let _ = ACTIVE.set(Active { lang: lang.parse().unwrap_or_else(|_| english()), pseudo: std::env::var_os(PSEUDO).is_some() });
 }
 
-/// The interface language, fixed to French.
-pub fn resolve(_picked: Option<&str>) -> &'static str {
-    "fr-FR"
+/// The language a start with `picked` shows (see [`init`]).
+pub fn resolve(picked: Option<&str>) -> &'static str {
+    choose(picked, &sys_locale::get_locales().collect::<Vec<_>>())
 }
 
 fn english() -> LanguageIdentifier {

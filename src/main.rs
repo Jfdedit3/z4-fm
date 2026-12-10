@@ -1,4 +1,3 @@
-#![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 // First: its tr! is used everywhere after.
 #[macro_use]
 mod i18n;
@@ -215,7 +214,7 @@ fn main() -> eframe::Result {
                 log::info!("renderer: {} works where OpenGL didn't; keeping it", renderer::api_name());
                 let _ = renderer::save(&data_dir(), renderer::Renderer::Wgpu);
             }
-            let language = Some("fr-FR".to_owned());
+            let language = cc.storage.and_then(|s| s.get_string("language")).filter(|s| !s.is_empty());
             // Set the locale before any background work can format its first message.
             i18n::init(language.as_deref());
 
@@ -379,7 +378,6 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
     init_logging();
     let data_dir = data_dir();
     let _ = std::fs::create_dir_all(&data_dir);
-    i18n::init(Some("fr-FR"));
     proxy::init(&data_dir);
     rtss::init(&data_dir);
 
@@ -398,6 +396,8 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
         "Z4 FM",
         options,
         Box::new(move |cc| {
+            let language = cc.storage.and_then(|s| s.get_string("language")).filter(|s| !s.is_empty());
+            i18n::init(language.as_deref());
             let ctx = cc.egui_ctx.clone();
             theme::install_style(&ctx);
             theme::install_fonts(&ctx, "inter", &[]);
@@ -437,7 +437,7 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
                 media,
                 None,
                 cc.storage,
-                Some("fr-FR".to_owned()),
+                language,
             )))
         }),
     ) {
@@ -475,8 +475,14 @@ fn init_logging() {
         let dir = data_dir();
         let _ = std::fs::create_dir_all(&dir);
         // The last run's log too: reopening the app after a problem would otherwise wipe it.
-        let _ = std::fs::rename(dir.join("ytm-rs.log"), dir.join("ytm-rs.prev.log"));
-        if let Ok(file) = std::fs::File::create(dir.join("ytm-rs.log")) {
+        let current = dir.join("z4-fm.log");
+        let previous = dir.join("z4-fm.prev.log");
+        // Carry the previous app's log names forward once, then use Z4 FM names.
+        if !current.exists() && dir.join("ytm-rs.log").exists() {
+            let _ = std::fs::rename(dir.join("ytm-rs.log"), &current);
+        }
+        let _ = std::fs::rename(&current, &previous);
+        if let Ok(file) = std::fs::File::create(current) {
             builder.target(env_logger::Target::Pipe(Box::new(file)));
         }
     }

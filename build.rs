@@ -71,7 +71,8 @@ fn theme_presets() {
     let mut out = String::from("&[\n");
     for p in entries {
         println!("cargo:rerun-if-changed={}", p.display());
-        let id = theme_id(p.file_stem().unwrap().to_string_lossy().as_ref());
+        let stem = p.file_stem().unwrap().to_string_lossy();
+        let id = theme_id(stem.as_ref());
         out += &format!("    ({id:?}, include_str!({:?})),\n", p.display().to_string());
     }
     out += "]\n";
@@ -90,7 +91,8 @@ fn theme_covers() {
     let mut out = String::from("&[\n");
     for p in entries {
         println!("cargo:rerun-if-changed={}", p.display());
-        let id = theme_id(p.file_stem().unwrap().to_string_lossy().as_ref());
+        let stem = p.file_stem().unwrap().to_string_lossy();
+        let id = theme_id(stem.as_ref());
         out += &format!("    ({id:?}, include_bytes!({:?}).as_slice()),\n", p.display().to_string());
     }
     out += "]\n";

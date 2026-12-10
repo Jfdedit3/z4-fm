@@ -23,6 +23,33 @@ use crate::lyrics::{LyricsSet, Provider};
 use crate::model::Track;
 use crate::stream::Shared;
 
+/// Export the two most recent application logs into a ZIP chosen by the listener.
+#[cfg(not(target_os = "android"))]
+pub fn export_logs() -> anyhow::Result<()> {
+    use std::io::Write;
+    let Some(path) = rfd::FileDialog::new()
+        .set_title(crate::tr!("settings-export-logs"))
+        .set_file_name("z4-fm-logs.zip")
+        .add_filter("ZIP", &["zip"])
+        .save_file()
+    else {
+        return Ok(());
+    };
+    let dir = crate::data_dir();
+    let file = std::fs::File::create(path)?;
+    let mut zip = zip::ZipWriter::new(file);
+    let options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+    for name in ["z4-fm.log", "z4-fm.prev.log"] {
+        let source = dir.join(name);
+        if let Ok(bytes) = std::fs::read(source) {
+            zip.start_file(name, options)?;
+            zip.write_all(&bytes)?;
+        }
+    }
+    zip.finish()?;
+    Ok(())
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 struct Entry {
     path: PathBuf,

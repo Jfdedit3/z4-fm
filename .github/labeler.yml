@@ -5,6 +5,7 @@
 # hub: src/i18n.rs
 # hub: src/innertube.rs
 # hub: src/locale.rs
+# hub: src/lib.rs
 # hub: src/main.rs
 # hub: src/model.rs
 # hub: src/proxy.rs
@@ -14,6 +15,9 @@
 # hub: src/ui/pages.rs
 # hub: src/ui/responses.rs
 # hub: src/ui/widgets.rs
+# hub: src/tray_android.rs
+# hub: src/z4-fm-api.rs
+# hub: src/z4-fm.rs
 # hub: src/ytm.rs
 # hub: src/ytmapi.rs
 # hub: locales/en-US/**
