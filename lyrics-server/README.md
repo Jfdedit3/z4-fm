@@ -222,17 +222,16 @@ and Node (for `npx`). Wrangler runs the build for you through `worker-build`.
 ```sh
 cd lyrics-server
 npx wrangler login                          # once
-npx wrangler kv namespace create LYRICS     # paste the id it prints into wrangler.jsonc
+npx wrangler kv namespace create LYRICS     # replace the placeholder id in wrangler.jsonc
 npx wrangler secret put BL_API_KEY          # the API key from the operator, sent as x-api-key
 npx wrangler secret put INVALIDATE_SECRET   # the operator's second secret
 npx wrangler deploy
 ```
 
-In `wrangler.jsonc`, replace the KV namespace id with the id from the second command (the file holds the operator's production id).
+In `wrangler.jsonc`, replace the KV namespace placeholder with the id from the second command.
 
-The worker (`ytm-rs-lyrics`) comes up at `https://ytm-rs-lyrics.<your-subdomain>.workers.dev`.
-Then send the operator the invalidate URL, `https://<worker>.<subdomain>.workers.dev/invalidate`
-(here `https://ytm-rs-lyrics.<your-subdomain>.workers.dev/invalidate`).
+The worker (`z4-fm-lyrics`) comes up at `https://z4-fm-lyrics.<your-subdomain>.workers.dev`.
+Set the invalidate callback URL to `https://z4-fm-lyrics.<your-subdomain>.workers.dev/invalidate`.
 
 ## Develop and test
 

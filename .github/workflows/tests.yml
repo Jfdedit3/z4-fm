@@ -68,3 +68,24 @@ jobs:
       - name: Clippy
         if: ${{ !cancelled() }}
         run: cargo clippy --locked --all-targets -- -D warnings
+
+  lyrics-worker:
+    name: Lyrics Worker tests and Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lyrics-server -> target
+
+      - name: Test
+        run: cargo test --locked --manifest-path lyrics-server/Cargo.toml
+
+      - name: Clippy
+        if: ${{ !cancelled() }}
+        run: cargo clippy --locked --manifest-path lyrics-server/Cargo.toml --all-targets -- -D warnings

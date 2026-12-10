@@ -807,7 +807,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ytm-rs-lyrics"
+name = "z4-fm-lyrics"
 version = "0.1.0"
 dependencies = [
  "futures-util",

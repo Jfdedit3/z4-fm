@@ -1,5 +1,5 @@
 {
-	"name": "ytm-rs-lyrics",
+	"name": "z4-fm-lyrics",
 	"main": "build/worker/shim.mjs",
 	"compatibility_date": "2026-09-01",
 	"workers_dev": true,
@@ -10,11 +10,10 @@
 		"command": "cargo install -q worker-build --version ~0.8 --locked && worker-build --release"
 	},
 	"kv_namespaces": [
-		// The id of the production `LYRICS` namespace, created with `npx wrangler kv namespace create LYRICS`.
-		// A fork deploying its own copy creates its own namespace the same way and replaces this id.
+		// Create a namespace in your own Cloudflare account and replace this placeholder before deploy.
 		{
 			"binding": "LYRICS",
-			"id": "ad84c6d6583d4d569b5d14c3e1698871",
+			"id": "REPLACE_WITH_YOUR_LYRICS_KV_NAMESPACE_ID",
 			"remote": true
 		}
 	],
