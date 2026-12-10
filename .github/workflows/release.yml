@@ -75,6 +75,17 @@ jobs:
             echo 'Android APK packaging is skipped: signing secrets are not configured.'
           fi
 
+      - name: Require Android signing for a stable release
+        if: github.ref_type == 'tag' && steps.v.outputs.nightly == ''
+        shell: bash
+        env:
+          ANDROID_SIGNING: ${{ steps.android.outputs.configured }}
+        run: |
+          if [[ "$ANDROID_SIGNING" != true ]]; then
+            echo '::error::Stable releases require Android signing secrets so the ARM64 APK is included.'
+            exit 1
+          fi
+
   # One job per architecture, side by side: each build takes most of the job.
   # ARM64 is cross-compiled on the x64 runner, whose Visual Studio has the ARM64 tools.
   windows:
