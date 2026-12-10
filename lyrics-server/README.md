@@ -243,8 +243,11 @@ when started manually. Add these repository settings first:
 - Actions variable `Z4_FM_LYRICS_SERVER`, using the worker URL above (include the trailing `/`).
 - Actions secrets `CLOUDFLARE_API_TOKEN`, `BL_API_KEY`, and `INVALIDATE_SECRET`.
 
-The Cloudflare token needs Workers Scripts edit and Workers KV Storage edit for this account.
-The workflow skips deployment until all settings exist. `Z4_FM_LYRICS_SERVER` is embedded in
+The first deployment creates the Worker and therefore needs the Workers product `Admin` role
+for this account. After the Worker exists, the token can be narrowed to `Editor` for that
+Worker. The KV namespace is created separately in the Cloudflare dashboard, so the deployment
+token does not need KV access. The workflow skips deployment until all settings exist.
+`Z4_FM_LYRICS_SERVER` is embedded in
 desktop and Android release builds, so the app will use your Worker after you publish the next
 version. The app also honors this variable at runtime; `YTM_LYRICS_SERVER` and
 `YTM_LYRICS_DIRECT` remain accepted as legacy environment variable names.
