@@ -1,0 +1,98 @@
+name: Lyrics Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - lyrics-server/**
+      - .github/workflows/lyrics-worker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  configuration:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          KV_ID: ${{ vars.Z4_FM_LYRICS_KV_ID }}
+          API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          API_KEY: ${{ secrets.BL_API_KEY }}
+          INVALIDATE_SECRET: ${{ secrets.INVALIDATE_SECRET }}
+        shell: bash
+        run: |
+          if [[ -n "$ACCOUNT_ID" && -n "$KV_ID" && -n "$API_TOKEN" && -n "$API_KEY" && -n "$INVALIDATE_SECRET" ]]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo 'Deployment skipped: configure the Cloudflare variables and secrets listed in lyrics-server/README.md.'
+          fi
+
+  deploy:
+    needs: configuration
+    if: needs.configuration.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      Z4_FM_LYRICS_KV_ID: ${{ vars.Z4_FM_LYRICS_KV_ID }}
+      BL_API_KEY: ${{ secrets.BL_API_KEY }}
+      INVALIDATE_SECRET: ${{ secrets.INVALIDATE_SECRET }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lyrics-server -> target
+
+      - name: Configure this account's KV binding
+        working-directory: lyrics-server
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          config = Path("wrangler.jsonc")
+          text = config.read_text()
+          namespace = os.environ["Z4_FM_LYRICS_KV_ID"]
+          if not re.fullmatch(r"[a-fA-F0-9]{32}", namespace):
+              raise SystemExit("Z4_FM_LYRICS_KV_ID must be a 32-character Cloudflare KV namespace id")
+          placeholder = "REPLACE_WITH_YOUR_LYRICS_KV_NAMESPACE_ID"
+          if text.count(placeholder) != 1:
+              raise SystemExit("Expected one KV namespace placeholder in wrangler.jsonc")
+          config.write_text(text.replace(placeholder, namespace))
+          PY
+
+      - name: Write Worker secrets without logging them
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path(os.environ["RUNNER_TEMP"]) / "z4-fm-lyrics-secrets.json"
+          path.write_text(json.dumps({
+              "BL_API_KEY": os.environ["BL_API_KEY"],
+              "INVALIDATE_SECRET": os.environ["INVALIDATE_SECRET"],
+          }))
+          path.chmod(0o600)
+          PY
+
+      - name: Deploy Z4 FM lyrics Worker
+        working-directory: lyrics-server
+        run: npx --yes wrangler@4 deploy --secrets-file "$RUNNER_TEMP/z4-fm-lyrics-secrets.json"

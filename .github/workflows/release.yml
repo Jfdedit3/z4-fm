@@ -28,6 +28,9 @@ permissions:
   contents: write
 
 env:
+  # Optional workers.dev URL for the independently hosted Z4 FM lyrics Worker.
+  # The app falls back to its bundled default when this Actions variable is empty.
+  Z4_FM_LYRICS_SERVER: ${{ vars.Z4_FM_LYRICS_SERVER }}
   # What goes into the downloads: the code, assets, build and packaging. Only changes
   # here make a nightly, or appear in its notes; the site, docs, Markdown, the worker in
   # server/, .github and the like don't change the app.

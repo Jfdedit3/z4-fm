@@ -26,9 +26,12 @@ use unicode_normalization::UnicodeNormalization;
 
 const API: &str = "https://lyrics.api.dacubeking.com/";
 /// The maintainer's caching proxy in front of `API`, asked first for the Better Lyrics
-/// stream. `YTM_LYRICS_SERVER` overrides it (e.g. `http://127.0.0.1:8787/` for `wrangler
-/// dev`); empty or `off` skips it, so `API` is used only with `YTM_LYRICS_DIRECT`.
-const LYRICS_PROXY: &str = "https://ytm-rs-lyrics.grapedjuice.workers.dev/";
+/// stream. `Z4_FM_LYRICS_SERVER` is baked into release builds from the repository variable;
+/// the same environment variable overrides it at runtime. Empty or `off` skips it.
+const LYRICS_PROXY: &str = match option_env!("Z4_FM_LYRICS_SERVER") {
+    Some(server) if !server.is_empty() => server,
+    _ => "https://ytm-rs-lyrics.grapedjuice.workers.dev/",
+};
 const UNISON_API: &str = "https://unison.betterlyrics.org/lyrics";
 const LRCLIB_SEARCH: &str = "https://lrclib.net/api/search";
 const NETEASE: &str = "https://music.163.com";
@@ -555,7 +558,9 @@ impl Client {
     /// proxy can't answer. Without lyrics (and not clean, so not kept on disk) when the
     /// proxy can't answer and there's no direct fallback, or Better Lyrics is switched off.
     async fn fetch_stream(&self, q: &Query<'_>) -> anyhow::Result<(Vec<Lyrics>, bool)> {
-        let route = lyrics_route(std::env::var("YTM_LYRICS_SERVER").ok().as_deref(), std::env::var("YTM_LYRICS_DIRECT").ok().as_deref());
+        let server = std::env::var("Z4_FM_LYRICS_SERVER").or_else(|_| std::env::var("YTM_LYRICS_SERVER")).ok();
+        let direct = std::env::var("Z4_FM_LYRICS_DIRECT").or_else(|_| std::env::var("YTM_LYRICS_DIRECT")).ok();
+        let route = lyrics_route(server.as_deref(), direct.as_deref());
         if route.proxy.is_none() && !route.direct {
             static NOTE: std::sync::Once = std::sync::Once::new();
             NOTE.call_once(|| log::info!("better lyrics: off (YTM_LYRICS_SERVER is off and YTM_LYRICS_DIRECT isn't set)"));
@@ -2375,6 +2380,12 @@ mod tests {
 
     #[test]
     fn the_lyrics_proxy_comes_from_the_environment() {
+        assert_eq!(
+            LYRICS_PROXY,
+            option_env!("Z4_FM_LYRICS_SERVER")
+                .filter(|url| !url.is_empty())
+                .unwrap_or("https://ytm-rs-lyrics.grapedjuice.workers.dev/")
+        );
         assert_eq!(lyrics_proxy(None).as_deref(), Some(LYRICS_PROXY));
         assert_eq!(lyrics_proxy(Some("http://127.0.0.1:8787")).as_deref(), Some("http://127.0.0.1:8787/"));
         assert_eq!(lyrics_proxy(Some(" http://127.0.0.1:8787/ ")).as_deref(), Some("http://127.0.0.1:8787/"));
