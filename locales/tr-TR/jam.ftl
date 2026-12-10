@@ -36,7 +36,6 @@ jam-leave-button = Ayrıl
 jam-people = İnsanlar
 jam-host = Ana Bilgisayar
 jam-listening-count = Dinleme: { $count }
-jam-leave-before-joining = Bağlantıdakine katılmak için bu sıkışmayı bırakın
 jam-started = Sıkışma başladı: kodu veya bağlantıyı paylaşın
 jam-joined = Jam'e katıldı
 jam-became-host = Artık sunucu sizsiniz

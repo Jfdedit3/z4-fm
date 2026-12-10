@@ -121,7 +121,8 @@ pub enum Page {
 }
 
 impl Page {
-    pub const ALL: [Self; 5] = [Self::None, Self::Song, Self::Artist, Self::Album, Self::Jam];
+    // Keep `Jam` readable from saved settings, but don't offer it as a new action.
+    pub const ALL: [Self; 4] = [Self::None, Self::Song, Self::Artist, Self::Album];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -129,7 +130,7 @@ impl Page {
             Self::Song => crate::tr!("ui-song"),
             Self::Artist => crate::tr!("ui-artist"),
             Self::Album => crate::tr!("ui-album"),
-            Self::Jam => crate::tr!("nav-listen-together"),
+            Self::Jam => crate::tr!("ui-none"),
         }
     }
 
@@ -139,7 +140,7 @@ impl Page {
             Self::Song => crate::tr!("discord-listen-on-youtube"),
             Self::Artist => crate::tr!("discord-view-artist"),
             Self::Album => crate::tr!("discord-view-album"),
-            Self::Jam => crate::tr!("nav-listen-together"),
+            Self::Jam => "",
         }
     }
 }
@@ -213,7 +214,8 @@ impl Presence {
             Page::Song => Some(format!("https://music.youtube.com/watch?v={}", self.video_id)),
             Page::Artist => self.artist_id.as_ref().map(|id| format!("https://music.youtube.com/channel/{id}")),
             Page::Album => self.album_id.as_ref().map(|id| format!("https://music.youtube.com/browse/{id}")),
-            Page::Jam => self.jam.clone(),
+            // Older saved Discord settings can still contain this value.
+            Page::Jam => None,
         }
     }
 
@@ -672,12 +674,12 @@ mod tests {
     }
 
     #[test]
-    fn jam_button_only_in_a_room() {
+    fn legacy_jam_button_is_disabled() {
         let prefs = Prefs { buttons: [Page::Jam, Page::None], ..Prefs::default() };
         assert!(Card::new(&song(), &prefs).buttons.is_empty());
         let link = "https://grapedjuice.github.io/ytm-rs/jam/?c=ABC234";
         let c = Card::new(&Presence { jam: Some(link.into()), ..song() }, &prefs);
-        assert_eq!(c.buttons, vec![("Listen together", link.to_owned())]);
+        assert!(c.buttons.is_empty());
     }
 
     #[test]

@@ -36,7 +36,6 @@ jam-leave-button = Sair
 jam-people = Participantes
 jam-host = Anfitrião
 jam-listening-count = Ouvindo: { $count }
-jam-leave-before-joining = Saia desta sessão para entrar na sessão do link
 jam-started = Sessão iniciada. Compartilhe o código ou link
 jam-joined = Você entrou na sessão
 jam-became-host = Você agora é o anfitrião

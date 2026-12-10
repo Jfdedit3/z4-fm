@@ -1606,7 +1606,6 @@ fn link_row(ui: &mut Ui, app: &mut App, link: Link) {
                 Link::Page(Target::Playlist(_)) => (icon::LIST_MUSIC, crate::tr!("link-open-playlist")),
                 Link::Page(Target::Artist(_)) => (icon::USER, crate::tr!("link-open-artist")),
                 Link::Resolve(_) => (icon::LINK, crate::tr!("link-open")),
-                Link::Jam(_) => (icon::USERS, crate::tr!("nav-listen-together")),
             };
             let line = matches!(link, Link::Song { .. }).then(|| preview.and_then(Result::err).map_or(hint, String::as_str));
             // With a line under it, as tall as with its song.
