@@ -12,6 +12,7 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         if std::env::var("PROFILE").as_deref() == Ok("release") {
             println!("cargo:rustc-link-arg-bin=z4-fm=/SUBSYSTEM:WINDOWS");
+            println!("cargo:rustc-link-arg-bin=z4-fm=/ENTRY:mainCRTStartup");
         }
         if std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
             // Export `RTSSHooksCompatibility` from the executable so RTSS can read it.
