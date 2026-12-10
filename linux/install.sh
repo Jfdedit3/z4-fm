@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install ytm-rs for this user: the app in ~/.local/lib/ytm-rs, a `ytm-rs` command in
+# Install Z4 FM for this user: the app in ~/.local/lib/ytm-rs, a `z4-fm` command in
 # ~/.local/bin, and a menu entry with its icon. Installed this way, the app updates
 # itself. Libraries it needs that are missing get installed with the system's package
 # manager (that step asks for your password).
@@ -29,7 +29,7 @@ if [ "$1" = "--uninstall" ]; then
     rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/z4-fm.desktop"
     [ -L "$bin/ytm-rs" ] && rm -f "$bin/ytm-rs"
     refresh
-    echo "ytm-rs is uninstalled. Settings are still in $data/ytm-rs, and sign-ins in your keyring."
+    echo "Z4 FM is uninstalled. Settings are still in $data/ytm-rs, and sign-ins in your keyring."
     exit 0
 fi
 
@@ -54,7 +54,7 @@ chmod 755 "$lib/z4-fm.new"
 mv -f "$lib/z4-fm.new" "$lib/z4-fm"
 cp "$here/install.sh" "$lib/install.sh"
 chmod 755 "$lib/install.sh"
-echo "Installed by install.sh. This file lets ytm-rs update itself." > "$lib/install.txt"
+echo "Installed by install.sh. This file lets Z4 FM update itself." > "$lib/install.txt"
 ln -sf "$lib/z4-fm" "$bin/z4-fm"
 sed "s|^Exec=z4-fm|Exec=$lib/z4-fm|" "$here/z4-fm.desktop" > "$desktop"
 cp "$here/z4-fm.png" "$icon"
@@ -88,7 +88,7 @@ fi
 if [ -n "$missing" ]; then
     sudo=""
     [ "$(id -u)" = 0 ] || sudo=sudo
-    echo "ytm-rs needs these, which aren't installed: $missing"
+    echo "Z4 FM needs these, which aren't installed: $missing"
     installed=1
     if [ -e /run/ostree-booted ] && command -v rpm-ostree >/dev/null; then
         # Fedora Atomic (Silverblue, Kinoite, Bazzite...): dnf can't change the system,
@@ -118,11 +118,11 @@ if [ -n "$missing" ]; then
         installed=0
     fi
     if [ "$installed" = 0 ]; then
-        echo "Couldn't install them: install them with your package manager, then open ytm-rs."
+        echo "Couldn't install them: install them with your package manager, then open Z4 FM."
     fi
     # The MIME cache, now that update-desktop-database may be there.
     refresh
 fi
 
-echo "ytm-rs is installed. Open YT Music from your app menu, or run ytm-rs."
+echo "Z4 FM is installed. Open it from your app menu, or run z4-fm."
 echo "To uninstall: $lib/install.sh --uninstall"
