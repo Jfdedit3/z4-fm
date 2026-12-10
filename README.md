@@ -7,7 +7,7 @@
   <p>
     <a href="https://github.com/Jfdedit3/z4-fm/releases/latest"><img src="https://img.shields.io/github/v/release/Jfdedit3/z4-fm?style=flat-square&color=ff4e45" alt="Latest release"></a>
     <a href="https://github.com/Jfdedit3/z4-fm/releases"><img src="https://img.shields.io/github/downloads/Jfdedit3/z4-fm/total?style=flat-square&color=ff4e45" alt="Downloads"></a>
-    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-333?style=flat-square" alt="Platforms">
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-333?style=flat-square" alt="Platforms: Windows, Linux and macOS">
     <a href="LICENSE"><img src="https://img.shields.io/github/license/Jfdedit3/z4-fm?style=flat-square&color=333" alt="License: GPL-3.0"></a>
     <a href="https://ko-fi.com/grapedjuice"><img src="https://img.shields.io/badge/Ko--fi-support-ff4e45?style=flat-square&logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
   </p>
@@ -44,6 +44,7 @@ Most YouTube Music desktop apps are the website running in a hidden browser. z4-
 - [Why z4-fm](#why-z4-fm)
 - [Features](#features)
 - [Screenshots](#screenshots)
+- [Platform coverage](#platform-coverage)
 - [Installation](#installation)
 - [Usage](#usage)
 - [Building from source](#building-from-source)
@@ -102,13 +103,24 @@ Most YouTube Music desktop apps are the website running in a hidden browser. z4-
   <img src="docs/readme/v2/features.jpg" alt="Light mode on the Home page, Listen together, the 10-band equalizer, the mini player, and the Last.fm and Discord connections in Settings" width="100%">
 </p>
 
+## Platform coverage
+
+This table reflects the artifacts and automated checks in the current GitHub Actions workflows. Check the [latest release](https://github.com/Jfdedit3/z4-fm/releases/latest) for the files attached to a particular release.
+
+| Platform | Release artifacts built | Automated checks |
+| --- | --- | --- |
+| Windows x64 and ARM64 | Setup EXE, MSI and portable ZIP for both architectures | Tests and Clippy run on Windows x64. ARM64 is built, but not run through the test job. |
+| Linux x86-64 and ARM64 | x86-64 packages; ARM64 tarball and Debian package | Tests and Clippy run on Ubuntu x86-64. ARM64 packages are built, but not run through the test job. |
+| macOS Apple silicon (ARM64) | DMG installer | The release workflow builds and packages it; it does not run the app's test suite on macOS. No Intel DMG or macOS portable package is built by that workflow. |
+| Android ARM64 | APK when Android signing is configured | CI checks that the app compiles; it does not install or run the APK. |
+
 ## Installation
 
-Downloads for every platform are on the [latest release](https://github.com/Jfdedit3/z4-fm/releases/latest). Once installed, z4-fm keeps itself up to date; you can turn this off, or switch to nightly builds, in **Settings › About › Updates**.
+Downloads are on the [latest release](https://github.com/Jfdedit3/z4-fm/releases/latest). Once installed, z4-fm keeps itself up to date; you can turn this off, or switch to nightly builds, in **Settings › About › Updates**.
 
 Update checks use GitHub's API, which allows 60 requests an hour without a token, shared by everyone on your IP address. Behind a busy VPN, proxy or shared network, that can run out. If Settings says GitHub is limiting update checks, create a [personal access token](https://github.com/settings/personal-access-tokens/new) (it needs no permissions; public repositories only) and set it as the `YTM_GITHUB_TOKEN` environment variable. z4-fm sends it only to `api.github.com`.
 
-z4-fm collects nothing about you; see [Privacy](PRIVACY.md) for every service it talks to and why.
+Z4 FM has no accounts of its own and collects no analytics, telemetry or crash reports. Some features send data to third-party services to work. See [Privacy](PRIVACY.md) for details on what each service receives and why.
 
 <details open>
 <summary><b>Windows</b></summary>
@@ -120,7 +132,7 @@ Download `z4-fm-setup-<version>.exe` and run it for a per-user install. MSI inst
 <details>
 <summary><b>macOS</b></summary>
 
-Download `z4-fm-setup-<version>-macos-aarch64.dmg` (Apple silicon) or `-macos-x86_64.dmg` (Intel), open it, and drag **z4-fm** to Applications. Requires macOS 11 or later.
+Download `z4-fm-setup-<version>-macos-aarch64.dmg` (Apple silicon), open it, and drag **z4-fm** to Applications. The release workflow currently builds this package for Apple silicon only. Requires macOS 11 or later.
 
 The app isn't notarized, so the first time, right-click it and pick **Open**, or run:
 
@@ -156,12 +168,11 @@ Sign-ins are kept in your keyring (GNOME Keyring or KWallet). To uninstall, run 
 <details>
 <summary><b>Portable</b></summary>
 
-Every platform has a portable download that keeps its settings in a `data` folder beside the app and updates itself in place.
+Portable downloads keep settings in a `data` folder beside the app and update themselves in place. They are currently built for Windows and Linux x86-64.
 
 | Platform | File | How to run |
 | --- | --- | --- |
 | Windows | `z4-fm-portable-<version>.zip`, or `-arm64.zip` only on a Windows on ARM PC | Unzip anywhere and run `z4-fm.exe`. It stays portable while `portable.txt` is beside it. |
-| macOS | `z4-fm-portable-<version>-macos-aarch64.zip` or `-macos-x86_64.zip` | Unzip, run `xattr -dr com.apple.quarantine` on the folder, then open `z4-fm.app`. Without that step macOS runs it from a read-only copy and it uses the normal data location. |
 | Linux | `z4-fm-portable-<version>-linux-x86_64.tar.gz` | Extract anywhere and run `./z4-fm`. Like the AppImage, it needs GTK 3, WebKitGTK 4.1 and GStreamer's good plugins from your system. |
 
 Sign-ins are still kept by the system (Credential Manager, Keychain or your keyring), so on another computer you sign in again. Opening jam links needs the installed app; in the portable one, type the code on the **Listen together** page.
