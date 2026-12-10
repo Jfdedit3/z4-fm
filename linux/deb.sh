@@ -56,14 +56,17 @@ chmod 644 "$pkg/usr/lib/ytm-rs/deb.txt"
 # Recognize song records with pulseaudio-utils' parec (no library linked: it's only
 # recommended).
 mkdir -p "$work/debian"
-printf 'Source: ytm-rs\n\nPackage: ytm-rs\nArchitecture: any\n' > "$work/debian/control"
+printf 'Source: z4-fm\n\nPackage: z4-fm\nArchitecture: any\n' > "$work/debian/control"
 shlibs=$(cd "$work" && dpkg-shlibdeps -O "$pkg/usr/lib/ytm-rs/z4-fm" 2>/dev/null | sed -n 's/^shlibs:Depends=//p')
 [ -n "$shlibs" ] || { echo "dpkg-shlibdeps found no libraries"; exit 1; }
 depends="$shlibs, libayatana-appindicator3-1 | libappindicator3-1, libxkbcommon-x11-0, gstreamer1.0-plugins-good, desktop-file-utils"
 
 mkdir -p "$pkg/DEBIAN"
 cat > "$pkg/DEBIAN/control" <<EOF
-Package: ytm-rs
+Package: z4-fm
+Provides: ytm-rs
+Conflicts: ytm-rs
+Replaces: ytm-rs
 Version: $epoch$debver
 Architecture: $arch
 Maintainer: grapedjuice <82706397+grapedjuice@users.noreply.github.com>
@@ -73,8 +76,8 @@ Recommends: pulseaudio-utils
 Section: sound
 Priority: optional
 Homepage: https://github.com/Jfdedit3/z4-fm
-Description: Native YouTube Music client
- A fast, native YouTube Music client.
+Description: Z4 FM music player
+ A fast, native music player.
 EOF
 
 mkdir -p "$out"

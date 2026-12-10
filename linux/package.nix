@@ -98,7 +98,7 @@ rustPlatform.buildRustPackage {
   postInstall = ''
     install -Dm644 linux/z4-fm.desktop $out/share/applications/z4-fm.desktop
     install -Dm644 assets/icon/icon.png $out/share/icons/hicolor/256x256/apps/z4-fm.png
-    install -Dm644 LICENSE $out/share/licenses/ytm-rs/LICENSE
+    install -Dm644 LICENSE $out/share/licenses/z4-fm/LICENSE
   '';
 
   meta = {

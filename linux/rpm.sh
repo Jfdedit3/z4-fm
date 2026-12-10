@@ -60,16 +60,18 @@ install -Dm644 "$root/linux/LICENSE-openssl.txt" "$pkg/usr/share/licenses/ytm-rs
 # parec (no library linked: it's only recommended). The binary is shipped as built: no
 # debug package, and none of rpmbuild's stripping or other changes to it. There's no
 # %changelog, so the build time isn't taken from it.
-cat > "$work/ytm-rs.spec" <<EOF
+cat > "$work/z4-fm.spec" <<EOF
 %global debug_package %{nil}
 %global __os_install_post %{nil}
 %global _build_id_links none
 %global source_date_epoch_from_changelog 0
 
-Name: ytm-rs
-$epoch
+Name: z4-fm
 Version: $rpmver
 Release: 1
+$epoch
+Provides: ytm-rs = %{version}
+Obsoletes: ytm-rs
 Summary: Native YouTube Music client
 License: GPL-3.0-only
 URL: https://github.com/Jfdedit3/z4-fm
@@ -81,7 +83,7 @@ Requires: desktop-file-utils
 Recommends: /usr/bin/parec
 
 %description
-A fast, native YouTube Music client.
+A fast, native music player.
 
 %install
 cp -a "$pkg/." %{buildroot}/
@@ -94,7 +96,7 @@ cp -a "$pkg/." %{buildroot}/
 %license /usr/share/licenses/ytm-rs
 EOF
 
-rpmbuild -bb --quiet --define "_topdir $work/rpmbuild" "$work/ytm-rs.spec"
+rpmbuild -bb --quiet --define "_topdir $work/rpmbuild" "$work/z4-fm.spec"
 rpm="$out/z4-fm-$filever-1.$arch.rpm"
 cp "$work"/rpmbuild/RPMS/"$arch"/*.rpm "$rpm"
 echo "Built $rpm"

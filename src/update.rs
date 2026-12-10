@@ -240,7 +240,7 @@ pub fn package_step() -> &'static str {
 
 /// On Linux, another copy installed the other way (one from install.sh beside the
 /// .deb's, the Arch package's or the .rpm's, or the other way round), which would otherwise be left
-/// behind: the menu and the `ytm-rs` command open the install.sh one. What it's from,
+/// behind: the menu and the `z4-fm` command open the install.sh one. What it's from,
 /// and the command that removes it.
 pub fn other_copy() -> Option<(&'static str, &'static str)> {
     // An AppImage is a file of its own, beside whatever else is installed.
@@ -253,11 +253,11 @@ pub fn other_copy() -> Option<(&'static str, &'static str)> {
     } else if !installed() {
         None
     } else if Path::new("/usr/lib/ytm-rs/deb.txt").exists() {
-        Some((crate::tr!("settings-another-copy-deb"), "sudo apt remove ytm-rs"))
+        Some((crate::tr!("settings-another-copy-deb"), "sudo apt remove z4-fm"))
     } else if Path::new("/usr/lib/ytm-rs/pacman.txt").exists() {
-        Some((crate::tr!("settings-another-copy-arch"), "sudo pacman -R ytm-rs"))
+        Some((crate::tr!("settings-another-copy-arch"), "sudo pacman -R z4-fm"))
     } else {
-        Path::new("/usr/lib/ytm-rs/rpm.txt").exists().then(|| (crate::tr!("settings-another-copy-rpm"), "sudo rpm -e ytm-rs"))
+        Path::new("/usr/lib/ytm-rs/rpm.txt").exists().then(|| (crate::tr!("settings-another-copy-rpm"), "sudo rpm -e z4-fm"))
     }
 }
 
