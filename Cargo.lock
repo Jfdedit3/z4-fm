@@ -8532,6 +8532,7 @@ dependencies = [
  "mp4ameta",
  "mpeg2ts-reader",
  "native-tls",
+ "ndk",
  "num-bigint",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",

@@ -15,6 +15,9 @@ use openh264::OpenH264API;
 use openh264::decoder::{Decoder, DecoderConfig, Flush};
 use openh264::formats::YUVSource;
 
+#[cfg(target_os = "android")]
+mod android;
+
 use crate::audio::AudioStatus;
 use crate::innertube::VideoStream;
 
@@ -547,6 +550,70 @@ fn new_decoder(track: &Track) -> anyhow::Result<Decoder> {
     Ok(decoder)
 }
 
+enum StreamDecoder {
+    Software(Decoder),
+    #[cfg(target_os = "android")]
+    Hardware(android::AndroidDecoder),
+}
+
+fn new_stream_decoder(
+    track: &Track,
+    width: u32,
+    height: u32,
+    software_only: bool,
+) -> anyhow::Result<StreamDecoder> {
+    #[cfg(target_os = "android")]
+    if !software_only {
+        match android::AndroidDecoder::new(track, width, height) {
+            Ok(decoder) => {
+                log::info!("video: Android MediaCodec decoder selected");
+                return Ok(StreamDecoder::Hardware(decoder));
+            }
+            Err(error) => {
+                log::warn!("video: MediaCodec unavailable ({error:#}); using software decoder");
+            }
+        }
+    }
+    let _ = (width, height, software_only);
+    Ok(StreamDecoder::Software(new_decoder(track)?))
+}
+
+impl StreamDecoder {
+    fn decode(
+        &mut self,
+        data: &[u8],
+        pts: f64,
+        track: &Track,
+        pending: &mut BinaryHeap<Pts>,
+    ) -> anyhow::Result<Vec<Frame>> {
+        match self {
+            Self::Software(decoder) => {
+                pending.push(Pts(pts));
+                let Ok(Some(yuv)) = decoder.decode(data) else {
+                    return Ok(Vec::new());
+                };
+                let Some(Pts(pts)) = pending.pop() else {
+                    return Ok(Vec::new());
+                };
+                Ok(vec![Frame {
+                    pts,
+                    image: to_image(&yuv, track.colors),
+                }])
+            }
+            #[cfg(target_os = "android")]
+            Self::Hardware(decoder) => decoder.decode(data, pts, track.colors),
+        }
+    }
+
+    fn is_hardware(&self) -> bool {
+        #[cfg(target_os = "android")]
+        if matches!(self, Self::Hardware(_)) { return true; }
+        #[cfg(not(target_os = "android"))]
+        let _ = self;
+        false
+    }
+}
+
 /// Times as sorted on the way out of the decoder, which returns frames in display order.
 #[derive(PartialEq)]
 struct Pts(f64);
@@ -591,7 +658,8 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
     let fragments = find(index, &["sidx"]).and_then(|s| parse_index(s, stream.index.1 + 1)).filter(|f| !f.is_empty()).ok_or_else(|| anyhow::anyhow!("no index"))?;
     log::info!("video: {}x{}, {} fragments", stream.width, stream.height, fragments.len());
 
-    let mut decoder = new_decoder(&track)?;
+    let mut software_only = false;
+    let mut decoder = new_stream_decoder(&track, stream.width, stream.height, software_only)?;
     let mut next = fragment_at(&fragments, status.position_smooth().as_secs_f64());
     let mut pending: BinaryHeap<Pts> = BinaryHeap::new();
     // The last frame out of the decoder: with none waiting to show, where the picture is.
@@ -608,7 +676,7 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
             next = at;
             last_out = fragments[at].start;
             waiting_since = Some((std::time::Instant::now(), clock));
-            decoder = new_decoder(&track)?;
+            decoder = new_stream_decoder(&track, stream.width, stream.height, software_only)?;
             pending.clear();
             shared.frames.lock().unwrap().clear();
         }
@@ -638,32 +706,53 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
                 if sample.pts < clock - LATE && disposable(data, track.nal_len) {
                     continue;
                 }
-                pending.push(Pts(sample.pts));
-                let Ok(Some(yuv)) = decoder.decode(&annex_b(data, track.nal_len)) else { continue };
-                let Some(Pts(pts)) = pending.pop() else { continue };
-                last_out = pts;
-                if pts < clock - LATE {
-                    continue;
-                }
-                let frame = Frame { pts, image: to_image(&yuv, track.colors) };
-                // Paused, or decoding ahead: wait with this frame for room.
-                loop {
-                    if shared.stop.load(Ordering::Relaxed) {
-                        break 'play;
-                    }
-                    let now = status.position_smooth().as_secs_f64();
-                    if let Some(at) = seek_target(&fragments, next - 1, now, showing_from(pts).min(pts)) {
-                        restart = Some(at);
+                let decoded = match decoder.decode(
+                    &annex_b(data, track.nal_len),
+                    sample.pts,
+                    &track,
+                    &mut pending,
+                ) {
+                    Ok(frames) => frames,
+                    Err(error) if decoder.is_hardware() => {
+                        log::warn!(
+                            "video: MediaCodec failed ({error:#}); restarting with software decoder"
+                        );
+                        software_only = true;
+                        decoder = new_stream_decoder(&track, stream.width, stream.height, software_only)?;
+                        pending.clear();
+                        restart = Some(next - 1);
                         continue 'play;
                     }
-                    if shared.frames.lock().unwrap().len() < READY {
-                        break;
+                    Err(error) => return Err(error),
+                };
+                for frame in decoded {
+                    let pts = frame.pts;
+                    last_out = pts;
+                    if pts < clock - LATE {
+                        continue;
                     }
-                    std::thread::sleep(Duration::from_millis(10));
-                }
-                shared.frames.lock().unwrap().push_back(frame);
-                if let Some((since, from)) = waiting_since.take() {
-                    log::info!("video: picture {:.0} ms after starting at {from:.1} s", since.elapsed().as_secs_f64() * 1000.0);
+                    // Paused, or decoding ahead: wait with this frame for room.
+                    loop {
+                        if shared.stop.load(Ordering::Relaxed) {
+                            break 'play;
+                        }
+                        let now = status.position_smooth().as_secs_f64();
+                        if let Some(at) = seek_target(&fragments, next - 1, now, showing_from(pts).min(pts)) {
+                            restart = Some(at);
+                            continue 'play;
+                        }
+                        if shared.frames.lock().unwrap().len() < READY {
+                            break;
+                        }
+                        std::thread::sleep(Duration::from_millis(10));
+                    }
+                    shared.frames.lock().unwrap().push_back(frame);
+                    if let Some((since, from)) = waiting_since.take() {
+                        log::info!(
+                            "video: picture {:.0} ms after starting at {from:.1} s",
+                            since.elapsed().as_secs_f64() * 1000.0
+                        );
+                    }
                 }
             }
             if !more {
