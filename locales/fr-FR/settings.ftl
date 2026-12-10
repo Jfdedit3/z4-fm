@@ -361,7 +361,7 @@ settings-lastfm-allow = Autorisez Z4 FM sur la page Last.fm ouverte dans votre n
 # After "Last.fm: ", when signing in wasn't allowed on that page in time.
 settings-lastfm-not-allowed = Last.fm n’a pas été autorisé à temps
 settings-lastfm-desc = Scrobblez vos écoutes sur votre profil Last.fm.
-# When this copy of ytm-rs was built without a Last.fm API key, as builds from source are.
+# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
 settings-lastfm-unavailable = Last.fm n’est pas disponible dans cette version de Z4 FM.
 # A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
 settings-lastfm-signed-out = Last.fm vous a déconnecté. Reconnectez-le dans Paramètres pour continuer à scrobbler.
@@ -426,7 +426,7 @@ settings-song-notifications-unavailable = Nécessite l’application installée.
 settings-song-notifications = Notifications de titre
 settings-close-to-tray-restart-desc = Sous Wayland, masquer et réafficher la fenêtre depuis la zone de notification nécessite un redémarrage. D’ici là, × réduit la fenêtre.
 settings-title-bar = Barre de titre
-settings-title-bar-desc = Choisit qui dessine la barre de titre et ses boutons. Le mode automatique utilise celle de ytm-rs si le bureau n’en fournit pas, comme GNOME sous Wayland.
+settings-title-bar-desc = Choisit qui dessine la barre de titre et ses boutons. Le mode automatique utilise celle de Z4 FM si le bureau n’en fournit pas, comme GNOME sous Wayland.
 settings-title-bar-restart-desc = La barre de titre changera au prochain démarrage.
 settings-collapse-sidebar = Réduire la barre latérale
 settings-collapse-sidebar-desc = Affiche seulement les icônes pour les fenêtres étroites. Le bouton de menu en haut de la barre fait la même chose.
@@ -481,11 +481,11 @@ settings-proxy = Proxy
 settings-proxy-use-system = Utiliser les paramètres de Windows
 settings-proxy-use-system-system = Utiliser les paramètres du système
 settings-proxy-off = Aucun proxy
-settings-proxy-desc = Fait passer tout le trafic de ytm-rs par un proxy, notamment les titres, les paroles, la connexion et l’écoute collective.
+settings-proxy-desc = Fait passer tout le trafic de Z4 FM par un proxy, notamment les titres, les paroles, la connexion et l’écoute collective.
 settings-proxy-windows-uses = Windows est configuré pour utiliser { $proxy }.
-settings-proxy-windows-none = Windows n’a pas de proxy configuré. ytm-rs se connecte directement.
+settings-proxy-windows-none = Windows n’a pas de proxy configuré. Z4 FM se connecte directement.
 settings-proxy-environment-sets = L’environnement définit { $proxy }.
-settings-proxy-environment-none = Ni HTTPS_PROXY ni ALL_PROXY ne sont définis. ytm-rs se connecte directement.
+settings-proxy-environment-none = Ni HTTPS_PROXY ni ALL_PROXY ne sont définis. Z4 FM se connecte directement.
 settings-windows-proxy = Proxy de Windows
 settings-system-proxy = Proxy système
 settings-proxy-address = Adresse du proxy
@@ -560,7 +560,7 @@ settings-updates-dev-build = Les mises à jour fonctionnent avec l’application
 settings-checking-for-updates = Recherche de mises à jour…
 settings-up-to-date = Vous utilisez la dernière version ({ $version }).
 settings-update-downloading = Téléchargement de { $version }… { $percent } %
-settings-update-ready = La version { $version } est prête. Elle s’installera à la fermeture de ytm-rs.
+settings-update-ready = La version { $version } est prête. Elle s’installera à la fermeture de Z4 FM.
 settings-update-available = La version { $version } est disponible. { $step }
 settings-update-failed = Impossible de rechercher les mises à jour : { $error }
 settings-update-rate-limited = { $minutes ->
@@ -579,7 +579,7 @@ settings-restart-to-update = Redémarrer pour mettre à jour
 settings-download = Télécharger
 settings-check-now = Vérifier maintenant
 settings-another-copy = Autre installation
-settings-another-copy-desc = ytm-rs est aussi installé depuis { $kind }. Commande de désinstallation : { $cmd }
+settings-another-copy-desc = Z4 FM est aussi installé depuis { $kind }. Commande de désinstallation : { $cmd }
 # { $kind } above, for the copy from the .deb, the .rpm or the Arch package (install.sh stays as it is).
 settings-another-copy-deb = le paquet .deb
 settings-another-copy-arch = le paquet Arch

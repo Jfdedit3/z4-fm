@@ -1,4 +1,4 @@
-/* ytm-rs site. No framework, no build step. */
+/* Z4 FM site. No framework, no build step. */
 (() => {
   "use strict";
 
@@ -488,7 +488,7 @@ void main(){
   }));
 
   /* ---------------- live GitHub data ---------------- */
-  const REPO = "grapedjuice/ytm-rs";
+  const REPO = "Jfdedit3/z4-fm";
   const cached = (key, url) => {
     try {
       const hit = JSON.parse(sessionStorage.getItem(key) || "null");

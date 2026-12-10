@@ -1,6 +1,6 @@
 {
-  "name": "ytm-rs",
-  "short_name": "ytm-rs",
+  "name": "Z4 FM",
+  "short_name": "Z4 FM",
   "description": "A fast, native YouTube Music desktop app written in Rust.",
   "start_url": "./",
   "display": "browser",

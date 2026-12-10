@@ -3,6 +3,12 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $sdk = if ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } elseif ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $ndk = if ($env:ANDROID_NDK_HOME) { $env:ANDROID_NDK_HOME } else { Join-Path $sdk 'ndk\27.2.12479018' }
+$androidAbi = if ($env:Z4_ANDROID_ABI) { $env:Z4_ANDROID_ABI } else { 'arm64-v8a' }
+$androidTriple = switch ($androidAbi) {
+    'arm64-v8a' { 'aarch64-linux-android' }
+    'x86_64' { 'x86_64-linux-android' }
+    default { throw "Unsupported Android ABI: $androidAbi (use arm64-v8a or x86_64)." }
+}
 $buildTools = Get-ChildItem -LiteralPath (Join-Path $sdk 'build-tools') -Directory | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
 $platform = Get-ChildItem -LiteralPath (Join-Path $sdk 'platforms') -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'android.jar') } | Sort-Object { [version]($_.Name -replace '^android-', '') } -Descending | Select-Object -First 1
 if (-not $buildTools -or -not $platform) { throw 'Android SDK build-tools or platform is missing.' }
@@ -28,10 +34,11 @@ try {
     if (-not $version -or $version -notmatch '^(\d+)\.(\d+)\.(\d+)') { throw "Invalid Z4 FM version: $version" }
     $versionName = $Matches[0]
     $versionCode = ([int]$Matches[1] * 1000000) + ([int]$Matches[2] * 1000) + [int]$Matches[3]
-    cargo ndk -t arm64-v8a -P 26 -o android\app\src\main\jniLibs build --release --lib
+    # ARM64 is the distributable build. x86_64 is available for local emulator checks.
+    cargo ndk -t $androidAbi -P 26 -o android\app\src\main\jniLibs build --release --lib
     if ($LASTEXITCODE -ne 0) { throw 'Android Rust build failed.' }
-    $jniLibs = Join-Path $repo 'android\app\src\main\jniLibs\arm64-v8a'
-    $cppRuntime = Join-Path $ndk 'toolchains\llvm\prebuilt\windows-x86_64\sysroot\usr\lib\aarch64-linux-android\libc++_shared.so'
+    $jniLibs = Join-Path (Join-Path $repo 'android\app\src\main\jniLibs') $androidAbi
+    $cppRuntime = Join-Path $ndk "toolchains\llvm\prebuilt\windows-x86_64\sysroot\usr\lib\$androidTriple\libc++_shared.so"
     Copy-Item -LiteralPath $cppRuntime -Destination (Join-Path $jniLibs 'libc++_shared.so') -Force
 
     $dist = Join-Path $repo 'dist'
@@ -39,7 +46,7 @@ try {
     $resources = Join-Path $dist 'z4-fm-android-resources.zip'
     $unsigned = Join-Path $dist 'z4-fm-android-unsigned.apk'
     $aligned = Join-Path $dist 'z4-fm-android-aligned.apk'
-    $apk = Join-Path $dist 'z4-fm-android-arm64.apk'
+    $apk = Join-Path $dist "z4-fm-android-$androidAbi.apk"
     $aapt2 = Join-Path $buildTools.FullName 'aapt2.exe'
     $aapt = Join-Path $buildTools.FullName 'aapt.exe'
     $zipalign = Join-Path $buildTools.FullName 'zipalign.exe'
@@ -50,7 +57,12 @@ try {
     & $aapt2 link -o $unsigned --manifest android\AndroidManifest.xml -I (Join-Path $platform.FullName 'android.jar') -R $resources --auto-add-overlay --min-sdk-version 26 --target-sdk-version 35 --version-code $versionCode --version-name $versionName
     if ($LASTEXITCODE -ne 0) { throw 'Android manifest/resource linking failed.' }
 
-    & jar uf $unsigned -C android\app\src\main\jniLibs arm64-v8a
+    # Android's loader requires lib/<abi>/..., not a top-level <abi>/ directory.
+    $nativeStage = Join-Path ([System.IO.Path]::GetTempPath()) "z4fm-android-native-$PID"
+    $nativeAbiDir = Join-Path $nativeStage "lib\$androidAbi"
+    New-Item -ItemType Directory -Force -Path $nativeAbiDir | Out-Null
+    Copy-Item -Path (Join-Path $jniLibs '*.so') -Destination $nativeAbiDir -Force
+    & jar uf $unsigned -C $nativeStage "lib\$androidAbi"
     if ($LASTEXITCODE -ne 0) { throw 'Native libraries could not be added to the APK.' }
     & $zipalign -f -p 4 $unsigned $aligned
     if ($LASTEXITCODE -ne 0) { throw 'APK alignment failed.' }
@@ -64,6 +76,10 @@ try {
     }
     & $apksigner sign --ks $key --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out $apk $aligned
     if ($LASTEXITCODE -ne 0) { throw 'APK signing failed.' }
+    $apkEntries = & jar tf $apk
+    if ($LASTEXITCODE -ne 0 -or $apkEntries -notcontains "lib/$androidAbi/libz4_fm.so" -or $apkEntries -notcontains "lib/$androidAbi/libc++_shared.so") {
+        throw "APK is missing native libraries under lib/$androidAbi/."
+    }
     & $apksigner verify --verbose $apk
     if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
     $idsig = "$apk.idsig"
@@ -76,5 +92,8 @@ try {
     Remove-Item -LiteralPath $resources, $unsigned, $aligned -Force
 }
 finally {
+    if ($nativeStage -and (Test-Path -LiteralPath $nativeStage)) {
+        Remove-Item -LiteralPath $nativeStage -Recurse -Force
+    }
     Pop-Location
 }
