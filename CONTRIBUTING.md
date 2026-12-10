@@ -29,6 +29,16 @@ Then run the app and try what you changed. Mention what you tried in the pull re
 
 Your own builds have Last.fm off, since the API key isn't in the source. To work on it, set `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` to a key of your own from [last.fm/api](https://www.last.fm/api/account/create) before you build. Never commit a key. Cargo keeps a plain copy of both values in its build records under `target/`, so don't share that folder.
 
+### Manual release smoke check
+
+Before publishing, install or run a release artifact on each target platform and architecture when test hardware is available. If a target is only build-checked, record that in the release notes.
+
+- Launch the app, open Settings, quit and reopen it, and confirm the app starts and settings persist.
+- Sign in where available, search for a track, play it, then test pause, seek, next track and volume. Check lyrics when the track has them.
+- Check the operating-system integrations provided by that target, such as media controls, tray or dock behavior, and notifications.
+- For installable packages, confirm installation creates the expected launcher or shortcut and that uninstall completes.
+- Record the OS version, architecture, artifact name and result for each target checked.
+
 ## Writing the change
 
 - **One pull request, one change.** A fix and an unrelated cleanup are two pull requests.

@@ -1,6 +1,6 @@
 # Privacy
 
-Z4 FM has no accounts of its own and collects nothing about you. It only talks to the services below, and only for the features that need them:
+Z4 FM has no accounts of its own and collects no analytics, telemetry or crash reports. Some features send data to the third-party services below so they can work; this page lists what each service receives and why:
 
 - **YouTube Music and Google** (`music.youtube.com`, `youtube.com`, `youtubei.googleapis.com`, `googlevideo.com`, `googleusercontent.com`, `accounts.google.com`) for browsing, playback, likes, playlists, uploads and sign-in. Your sign-in cookie stays on your PC, in Credential Manager, Keychain or your keyring.
 - **Lyrics cache** (`ytm-rs-lyrics.grapedjuice.workers.dev`, a Cloudflare Worker run by the maintainer) is asked first for Better Lyrics' lyrics, and passes the request on to Better Lyrics (below) when it doesn't have them. It receives the song's YouTube ID, title, artist, album and length, and Cloudflare sees your IP address, which the cache uses only to limit requests. It keeps the lyrics it gets per song, not per user, and logs no IP addresses and no song names. If it can't be reached, there are no Better Lyrics for that song, and the app doesn't contact Better Lyrics' server itself (nor open a verification window) unless you set `YTM_LYRICS_DIRECT=1`.
