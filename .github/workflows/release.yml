@@ -1,5 +1,8 @@
 name: Release
 
+env:
+  RUST_VERSION: "1.100.1"
+
 # Builds Windows, Linux x64/ARM64 and macOS ARM64 packages from the tagged source, then attaches them to GitHub.
 # A signed Android ARM64 APK is included when Android signing secrets are configured.
 #
@@ -114,8 +117,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           targets: ${{ matrix.target }}
 
       - uses: Swatinem/rust-cache@v2
@@ -190,7 +194,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
 
       - uses: Swatinem/rust-cache@v2
 
@@ -327,7 +333,9 @@ jobs:
       YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
       - uses: Swatinem/rust-cache@v2
       - name: Install libraries
         run: |
@@ -362,8 +370,9 @@ jobs:
       YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           targets: aarch64-apple-darwin
       - uses: Swatinem/rust-cache@v2
       - name: Build and package
@@ -391,8 +400,9 @@ jobs:
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           targets: aarch64-linux-android
       - uses: android-actions/setup-android@v3
         with:

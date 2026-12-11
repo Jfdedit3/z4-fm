@@ -1,5 +1,8 @@
 name: Tests
 
+env:
+  RUST_VERSION: "1.100.1"
+
 # Runs the tests and clippy on every pull request and on main, on Windows and Linux.
 # The macOS release job builds and packages the app, but does not run its tests.
 # Not for changes only to the README and its screenshots, which the code doesn't use.
@@ -44,8 +47,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           components: clippy
 
       - uses: Swatinem/rust-cache@v2
@@ -75,8 +79,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           components: clippy
           targets: wasm32-unknown-unknown
 
@@ -100,8 +105,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: ${{ env.RUST_VERSION }}
           targets: aarch64-linux-android
 
       - uses: android-actions/setup-android@v3

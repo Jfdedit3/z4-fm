@@ -1,0 +1,6 @@
+# The Rust release the app is built and checked with. CI reads the same version from
+# RUST_VERSION in .github/workflows/tests.yml, release.yml and lyrics-worker.yml.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy"]
