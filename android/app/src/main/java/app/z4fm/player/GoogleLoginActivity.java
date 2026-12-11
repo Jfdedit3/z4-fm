@@ -107,6 +107,12 @@ public final class GoogleLoginActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        // Gone without a result (the system took it back): tell the app, so its button
+        // isn't left waiting forever.
+        if (!delivered) {
+            delivered = true;
+            GoogleLogin.deliver(null);
+        }
         if (web != null) {
             web.stopLoading();
             web.setWebViewClient(null);

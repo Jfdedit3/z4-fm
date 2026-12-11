@@ -208,7 +208,7 @@ mod android {
             }],
         )?;
         let label = env.new_string(cancel)?;
-        env.call_method(&helper, "open", "(Landroid/app/Activity;Ljava/lang/String;)V", &[JValue::Object(&activity), JValue::Object(&label)])?;
+        env.call_static_method(&class, "open", "(Landroid/app/Activity;Ljava/lang/String;)V", &[JValue::Object(&activity), JValue::Object(&label)])?;
         checked(&mut env)
     }
 
@@ -220,7 +220,8 @@ mod android {
         // SAFETY: the Activity outlives the call, and a local reference is enough for it.
         let activity = unsafe { JObject::from_raw(ctx.context().cast()) };
         let helper = helper(&mut env, &activity)?;
-        env.call_method(&helper, "forget", "()V", &[])?;
+        let class = jni::objects::JClass::from(unsafe { JObject::from_raw(helper.as_raw()) });
+        env.call_static_method(&class, "forget", "()V", &[])?;
         checked(&mut env)
     }
 
@@ -241,17 +242,6 @@ mod android {
         }
         Ok(())
     }
-}
-
-#[cfg(target_os = "android")]
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_app_z4fm_player_GoogleLogin_nativeDone(
-    mut env: jni::JNIEnv<'_>,
-    _class: jni::objects::JObject<'_>,
-    result: jni::objects::JString<'_>,
-) {
-    let text = env.get_string(&result).map(String::from).unwrap_or_default();
-    android::deliver(text);
 }
 
 /// What a webview window's process writes to stderr, in the log as it comes: WebKitGTK,
