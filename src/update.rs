@@ -324,6 +324,12 @@ fn asset_name(version: &str) -> String {
 }
 
 /// The WiX package records this marker so updates keep the user's install method.
+#[cfg(not(windows))]
+const fn msi_installed() -> bool {
+    false
+}
+
+/// The WiX package records this marker so updates keep the user's install method.
 #[cfg(windows)]
 fn msi_installed() -> bool {
     use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RegGetValueW};
