@@ -16,17 +16,37 @@ cargo ndk -t arm64-v8a -P 26 -o android/app/src/main/jniLibs build --release --l
 cp "$ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" \
   android/app/src/main/jniLibs/arm64-v8a/libc++_shared.so
 
-version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "z4-fm") | .version')
-version=${version%%-*}
-IFS=. read -r major minor patch <<< "$version"
-version_code=$((major * 1000000 + minor * 1000 + patch))
+# The version the release workflow builds, which is what the app says it is (Settings ›
+# About, its build version): a nightly's is <version>-nightly.<date>, so the APK must be
+# named that too, not Cargo.toml's 0.4.6 it leads up to. Without the workflow (run by
+# hand), Cargo.toml's.
+name=${YTM_VERSION:-$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "z4-fm") | .version')}
+name=${name#v}
+base=${name%%-nightly.*}
+IFS=. read -r major minor patch <<< "$base"
+# Android compares version codes to decide what installs over what: the release's is
+# <major>.<minor>.<patch> times 1000, plus 999 so it replaces the nightlies leading up to
+# it; a nightly's adds the day of the year twice and its build number that day, so each
+# one is newer than the last.
+version_code=$(((major * 10000 + minor * 100 + patch) * 1000))
+if [ "$name" = "$base" ]; then
+  version_code=$((version_code + 999))
+else
+  rest=${name#*-nightly.}
+  day=${rest%%.*}
+  build=1
+  if [ "$rest" != "$day" ]; then build=${rest#*.}; fi
+  day_of_year=$(date -u -d "${day:0:4}-${day:4:2}-${day:6:2}" +%j)
+  version_code=$((version_code + 10#$day_of_year * 2 + build))
+fi
+echo "APK version $name (version code $version_code)"
 mkdir -p dist
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 "$build_tools/aapt2" compile -o "$tmp/resources.zip" --dir android/app/src/main/res
 "$build_tools/aapt2" link -o "$tmp/unsigned.apk" --manifest android/AndroidManifest.xml \
   -I "$platform" -R "$tmp/resources.zip" --auto-add-overlay --min-sdk-version 26 \
-  --target-sdk-version 35 --version-code "$version_code" --version-name "$version"
+  --target-sdk-version 35 --version-code "$version_code" --version-name "$name"
 mkdir -p "$tmp/native/lib/arm64-v8a"
 cp android/app/src/main/jniLibs/arm64-v8a/*.so "$tmp/native/lib/arm64-v8a/"
 # Android's loader requires lib/<abi>/..., not a top-level arm64-v8a/ directory.

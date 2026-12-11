@@ -402,7 +402,10 @@ jobs:
     if: needs.prepare.outputs.skip != 'true' && needs.prepare.outputs.android_signing == 'true'
     runs-on: ubuntu-24.04
     env:
+      # The APK's version name and code, and the version the app shows: a nightly's
+      # 0.4.7-nightly.<date>, not Cargo.toml's 0.4.6 it leads up to (android/build-apk.sh).
       VERSION: ${{ needs.prepare.outputs.version }}
+      YTM_VERSION: ${{ needs.prepare.outputs.version }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
