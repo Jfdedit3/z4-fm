@@ -42,8 +42,6 @@
       <RemoveFolder Id="RemoveProgramMenuDir" On="uninstall" />
       <RegistryValue Root="HKLM" Key="Software\Jfdedit3\Z4 FM" Name="Installed"
                      Type="integer" Value="1" KeyPath="yes" />
-      <RemoveRegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run"
-                           Name="ytm-rs" Action="removeOnInstall" />
     </Component>
   </Product>
 </Wix>
