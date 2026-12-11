@@ -1,9 +1,8 @@
 name: Release
 
 # Builds Windows, Linux x64/ARM64 and macOS ARM64 packages from the tagged source, then attaches them to GitHub.
-# Windows binaries and installers are signed by SignPath, which signs open source
-# builds for free; signing is skipped when its settings are missing. A signed Android
-# ARM64 APK is included when Android signing secrets are configured.
+# Windows binaries and installers are not signed. A signed Android ARM64 APK is
+# included when Android signing secrets are configured.
 #
 # Nightly: at 11:47 PM Central, if main has changes to the app (its code, assets, build
 # or packaging) that no release or nightly was built from, the same
@@ -52,7 +51,6 @@ jobs:
       nightly: ${{ steps.v.outputs.nightly }}
       skip: ${{ steps.v.outputs.skip }}
       android_signing: ${{ steps.android.outputs.configured }}
-      windows_signing: ${{ steps.windows.outputs.configured }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -79,21 +77,6 @@ jobs:
             echo 'Android APK packaging is skipped: signing secrets are not configured.'
           fi
 
-      - id: windows
-        shell: bash
-        env:
-          TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-        run: |
-          if [[ -n "$TOKEN" && -n "$ORGANIZATION_ID" && -n "$PROJECT" && -n "$POLICY" ]]; then
-            echo 'configured=true' >> "$GITHUB_OUTPUT"
-          else
-            echo 'configured=false' >> "$GITHUB_OUTPUT"
-            echo 'Windows binaries and installers will not be signed: SignPath is not configured.'
-          fi
-
       - name: Require Android signing for a stable release
         if: github.ref_type == 'tag' && steps.v.outputs.nightly == ''
         shell: bash
@@ -105,27 +88,12 @@ jobs:
             exit 1
           fi
 
-      - name: Require Windows signing for a stable release
-        if: github.ref_type == 'tag' && steps.v.outputs.nightly == ''
-        shell: bash
-        env:
-          WINDOWS_SIGNING: ${{ steps.windows.outputs.configured }}
-        run: |
-          if [[ "$WINDOWS_SIGNING" != true ]]; then
-            echo '::error::Stable releases require SignPath to be configured.'
-            exit 1
-          fi
-
   # One job per architecture, side by side: each build takes most of the job.
   # ARM64 is cross-compiled on the x64 runner, whose Visual Studio has the ARM64 tools.
   windows:
     needs: prepare
     if: needs.prepare.outputs.skip != 'true'
     runs-on: windows-latest
-    # `actions: read`, so the signing step can read the artifact it uploads.
-    permissions:
-      contents: read
-      actions: read
     strategy:
       matrix:
         include:
@@ -193,59 +161,6 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           & "$wix\light.exe" -nologo -out $msi $wixobj
           if ($LASTEXITCODE) { exit 1 }
-
-      # SignPath signs the files of an uploaded artifact and hands them back signed, so
-      # the three go up in one request. See .signpath/artifact-configurations/windows.xml.
-      - name: Stage the files to sign
-        if: needs.prepare.outputs.windows_signing == 'true'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force unsigned | Out-Null
-          Copy-Item "${{ matrix.bin }}\z4-fm.exe" unsigned\
-          Copy-Item "installer\Output\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.exe" unsigned\
-          Copy-Item "installer\Output\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.msi" unsigned\
-
-      - id: upload-unsigned
-        if: needs.prepare.outputs.windows_signing == 'true'
-        uses: actions/upload-artifact@v5
-        with:
-          name: unsigned-windows-${{ matrix.name }}
-          path: unsigned/*
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Sign with SignPath
-        if: needs.prepare.outputs.windows_signing == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
-          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
-          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
-          wait-for-completion: true
-          # A release signing request may wait for a person to approve it.
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed
-
-      # Put the signed files back where the rest of the job looks for them, and fail
-      # rather than publish an unsigned file.
-      - name: Check the signatures
-        if: needs.prepare.outputs.windows_signing == 'true'
-        shell: pwsh
-        run: |
-          $files = @("signed\z4-fm.exe", "signed\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.exe", "signed\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.msi")
-          foreach ($file in $files) {
-            if (-not (Test-Path $file)) { throw "$file was not signed." }
-            $signature = Get-AuthenticodeSignature $file
-            if ($signature.Status -ne 'Valid') { throw "$file is not signed: $($signature.Status)" }
-            Write-Host "$file, signed by $($signature.SignerCertificate.Subject)"
-          }
-          Copy-Item "signed\z4-fm.exe" "${{ matrix.bin }}\z4-fm.exe" -Force
-          Copy-Item "signed\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.exe" installer\Output -Force
-          Copy-Item "signed\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.msi" installer\Output -Force
-          Remove-Item unsigned, signed -Recurse -Force
 
       # The portable zip: the exe, the marker that makes it portable, README and LICENSE.
       - name: Build portable zip
