@@ -382,7 +382,15 @@ jobs:
           mkdir -p out/dmg
           sh macos/bundle.sh target/aarch64-apple-darwin/release/z4-fm "$VERSION" out
           cp -R out/z4-fm.app out/dmg/
-          hdiutil create -volname "Z4 FM" -srcfolder out/dmg -ov -format UDZO "out/z4-fm-setup-$VERSION-macos-aarch64.dmg"
+          # hdiutil now and then finds the volume busy on a fresh runner ("Resource busy"):
+          # detach what's left and try again.
+          dmg="out/z4-fm-setup-$VERSION-macos-aarch64.dmg"
+          for i in 1 2 3; do
+            if hdiutil create -volname "Z4 FM" -srcfolder out/dmg -ov -format UDZO "$dmg"; then break; fi
+            hdiutil detach "/Volumes/Z4 FM" -force || true
+            sleep 10
+          done
+          ls -l "$dmg"
       - uses: actions/upload-artifact@v5
         with:
           name: macos
