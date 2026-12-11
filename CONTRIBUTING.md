@@ -18,7 +18,7 @@ Thanks for helping out! Bug reports, ideas, fixes, features and translations are
 
 ## Building and checking
 
-See [Building from source](README.md#building-from-source) for what each platform needs. Before you open a pull request, both of these have to pass, as they do in CI:
+See [Building from source](README.md#building-from-source) for what each platform needs. The repository pins its Rust release in `rust-toolchain.toml`, so rustup uses that version. Before you open a pull request, both of these have to pass, as they do in CI:
 
 ```sh
 cargo clippy --locked --all-targets -- -D warnings
