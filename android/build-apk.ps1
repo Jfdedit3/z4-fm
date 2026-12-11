@@ -66,11 +66,28 @@ try {
     $aapt = Join-Path $buildTools.FullName 'aapt.exe'
     $zipalign = Join-Path $buildTools.FullName 'zipalign.exe'
     $apksigner = Join-Path $buildTools.FullName 'apksigner.bat'
+    $d8 = Join-Path $buildTools.FullName 'd8.bat'
+    $javac = Join-Path $env:JAVA_HOME 'bin\javac.exe'
+
+    # The sign-in page is Java (an Activity with a WebView): compile it, and dex it into
+    # the APK, as android/build-apk.sh does.
+    $classes = Join-Path $dist 'z4-fm-android-classes'
+    $dex = Join-Path $dist 'z4-fm-android-dex'
+    New-Item -ItemType Directory -Force -Path $classes, $dex | Out-Null
+    & $javac -source 8 -target 8 -Xlint:-options -classpath (Join-Path $platform.FullName 'android.jar') -d $classes `
+        (Join-Path $repo 'android\app\src\main\java\app\z4fm\player\GoogleLogin.java') `
+        (Join-Path $repo 'android\app\src\main\java\app\z4fm\player\GoogleLoginActivity.java')
+    if ($LASTEXITCODE -ne 0) { throw 'The sign-in page failed to compile.' }
+    $classFiles = Get-ChildItem -LiteralPath $classes -Recurse -Filter *.class | ForEach-Object { $_.FullName }
+    & $d8 --lib (Join-Path $platform.FullName 'android.jar') --min-api 26 --output $dex $classFiles
+    if ($LASTEXITCODE -ne 0) { throw 'The sign-in page could not be dexed.' }
 
     & $aapt2 compile -o $resources --dir android\app\src\main\res
     if ($LASTEXITCODE -ne 0) { throw 'Android resources failed to compile.' }
     & $aapt2 link -o $unsigned --manifest android\AndroidManifest.xml -I (Join-Path $platform.FullName 'android.jar') -R $resources --auto-add-overlay --min-sdk-version 26 --target-sdk-version 35 --version-code $versionCode --version-name $versionName
     if ($LASTEXITCODE -ne 0) { throw 'Android manifest/resource linking failed.' }
+    & jar uf $unsigned -C $dex classes.dex
+    if ($LASTEXITCODE -ne 0) { throw 'The sign-in page could not be added to the APK.' }
 
     # Android's loader requires lib/<abi>/..., not a top-level <abi>/ directory.
     $nativeStage = Join-Path ([System.IO.Path]::GetTempPath()) "z4fm-android-native-$PID"

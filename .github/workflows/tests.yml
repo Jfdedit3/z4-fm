@@ -130,7 +130,15 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          packages: 'ndk;27.2.12479018'
+          packages: 'platforms;android-35 ndk;27.2.12479018'
+
+      - name: Compile the sign-in page
+        run: |
+          javac -source 8 -target 8 -Xlint:-options \
+            -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
+            -d /tmp/login-classes \
+            android/app/src/main/java/app/z4fm/player/GoogleLogin.java \
+            android/app/src/main/java/app/z4fm/player/GoogleLoginActivity.java
 
       - name: Install native build tools
         run: sudo apt-get update && sudo apt-get install -y libclang-dev

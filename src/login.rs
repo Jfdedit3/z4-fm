@@ -7,6 +7,13 @@
 //! The window runs in a child process (`ytm-rs --login <dir>`): tao and winit crash
 //! when both pump windows in one process (STATUS_FATAL_USER_CALLBACK_EXCEPTION), and a
 //! separate process also returns all webview memory to the OS once sign-in ends.
+//!
+//! Android has no such child process: there it opens Google's page in an Activity with a
+//! WebView over the app (android/app/src/main/java/app/z4fm/player/GoogleLoginActivity.java).
+//! That WebView's cookie jar is the app's own, so the cookies can be read from it; Chrome's
+//! jar it cannot. Google's secure-browser policy blocks OAuth requests in embedded
+//! browsers; this is the plain sign-in page, the one other Android YouTube Music clients
+//! use.
 
 use std::path::PathBuf;
 
@@ -79,13 +86,15 @@ const SAFARI_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWe
 pub const FLAG: &str = "--login";
 pub const SPOTIFY_FLAG: &str = "--login-spotify";
 
-/// Whether this platform can show the sign-in window: a webview in a child process.
-/// Android can do neither, so there the cookies box in Settings is how to sign in.
+/// Whether this platform can show the sign-in window: a webview in a child process on the
+/// desktop, an Activity with a WebView over the app on Android (Google only: Spotify's
+/// window is still desktop-only).
 pub const fn available() -> bool {
-    !cfg!(target_os = "android")
+    true
 }
 
 /// Show the sign-in window in a child process; `done` is called exactly once.
+#[cfg(not(target_os = "android"))]
 pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
     std::thread::Builder::new()
         .name("login".into())
@@ -124,6 +133,125 @@ pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send
             })
         })
         .expect("spawn login thread");
+}
+
+/// Android's: Google's page in an Activity over the app. Its WebView is its own browser,
+/// so the cookies come from its jar; the profile folder is only the desktop's.
+#[cfg(target_os = "android")]
+pub fn spawn(site: Site, _profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
+    match site {
+        Site::Google => android::start(done),
+        Site::Spotify => done(Outcome::Failed(crate::tr!("login-spotify-unavailable").to_owned())),
+    }
+}
+
+#[cfg(target_os = "android")]
+mod android {
+    use super::Outcome;
+    use jni::objects::{JObject, JValue};
+    use jni::{JNIEnv, JavaVM};
+    use std::sync::Mutex;
+
+    /// Where an open sign-in's result goes, or `None` when none is open.
+    static DONE: Mutex<Option<Box<dyn FnOnce(Outcome) + Send>>> = Mutex::new(None);
+
+    /// Opens Google's page in its Activity; `done` runs once, with the cookie or on cancel.
+    pub fn start(done: impl FnOnce(Outcome) + Send + 'static) {
+        if let Ok(mut slot) = DONE.lock() {
+            *slot = Some(Box::new(done));
+        }
+        if let Err(e) = open(crate::tr!("ui-cancel")) {
+            if let Some(done) = DONE.lock().ok().and_then(|mut slot| slot.take()) {
+                done(Outcome::Failed(format!("could not open the sign-in page: {e:#}")));
+            }
+        }
+    }
+
+    /// Clears the Activity's cookie jar, as the desktop keeps a fresh profile for it.
+    pub fn forget() {
+        if let Err(e) = clear_cookies() {
+            log::warn!("couldn't clear the sign-in page's cookies: {e:#}");
+        }
+    }
+
+    /// The result from `GoogleLogin.nativeDone`, on the Activity's thread.
+    pub fn deliver(result: String) {
+        let outcome = if result.is_empty() { Outcome::Cancelled } else { Outcome::Cookie(result) };
+        if let Some(done) = DONE.lock().ok().and_then(|mut slot| slot.take()) {
+            done(outcome);
+        }
+    }
+
+    /// The Activity calls this through JNI; registered on the class before it opens, since
+    /// android-activity loads the library itself and the VM doesn't look its symbols up.
+    extern "system" fn native_done(mut env: JNIEnv<'_>, _class: JObject<'_>, result: jni::objects::JString<'_>) {
+        let text = env.get_string(&result).map(String::from).unwrap_or_default();
+        deliver(text);
+    }
+
+    fn open(cancel: &str) -> anyhow::Result<()> {
+        let ctx = ndk_context::android_context();
+        // SAFETY: android-activity set the VM and its Activity up before the app started.
+        let vm = unsafe { JavaVM::from_raw(ctx.vm().cast()) }?;
+        let mut env = vm.attach_current_thread()?;
+        // SAFETY: the Activity outlives the call, and a local reference is enough for it.
+        let activity = unsafe { JObject::from_raw(ctx.context().cast()) };
+        let helper = helper(&mut env, &activity)?;
+        // The same local reference, as the class JNI registration wants it.
+        let class = jni::objects::JClass::from(unsafe { JObject::from_raw(helper.as_raw()) });
+        env.register_native_methods(
+            &class,
+            &[jni::NativeMethod {
+                name: "nativeDone".into(),
+                sig: "(Ljava/lang/String;)V".into(),
+                fn_ptr: native_done as *mut std::ffi::c_void,
+            }],
+        )?;
+        let label = env.new_string(cancel)?;
+        env.call_method(&helper, "open", "(Landroid/app/Activity;Ljava/lang/String;)V", &[JValue::Object(&activity), JValue::Object(&label)])?;
+        checked(&mut env)
+    }
+
+    fn clear_cookies() -> anyhow::Result<()> {
+        let ctx = ndk_context::android_context();
+        // SAFETY: android-activity set the VM and its Activity up before the app started.
+        let vm = unsafe { JavaVM::from_raw(ctx.vm().cast()) }?;
+        let mut env = vm.attach_current_thread()?;
+        // SAFETY: the Activity outlives the call, and a local reference is enough for it.
+        let activity = unsafe { JObject::from_raw(ctx.context().cast()) };
+        let helper = helper(&mut env, &activity)?;
+        env.call_method(&helper, "forget", "()V", &[])?;
+        checked(&mut env)
+    }
+
+    /// The app's `GoogleLogin` class, through the Activity's own class loader: FindClass
+    /// can't find an app class from this native thread.
+    fn helper<'local>(env: &mut JNIEnv<'local>, activity: &JObject<'local>) -> anyhow::Result<JObject<'local>> {
+        let class = env.call_method(activity, "getClass", "()Ljava/lang/Class;", &[])?.l()?;
+        let loader = env.call_method(&class, "getClassLoader", "()Ljava/lang/ClassLoader;", &[])?.l()?;
+        let name = env.new_string("app.z4fm.player.GoogleLogin")?;
+        Ok(env.call_method(&loader, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;", &[JValue::Object(&name)])?.l()?)
+    }
+
+    /// A pending Java exception would break every later call into Java: clear it, and fail.
+    fn checked(env: &mut JNIEnv<'_>) -> anyhow::Result<()> {
+        if env.exception_check().unwrap_or(false) {
+            let _ = env.exception_clear();
+            anyhow::bail!("the sign-in page raised a Java exception");
+        }
+        Ok(())
+    }
+}
+
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_app_z4fm_player_GoogleLogin_nativeDone(
+    mut env: jni::JNIEnv<'_>,
+    _class: jni::objects::JObject<'_>,
+    result: jni::objects::JString<'_>,
+) {
+    let text = env.get_string(&result).map(String::from).unwrap_or_default();
+    android::deliver(text);
 }
 
 /// What a webview window's process writes to stderr, in the log as it comes: WebKitGTK,
@@ -272,12 +400,20 @@ fn domain_matches(host: &str, domain: &str) -> bool {
 /// signing in). The browser processes can hold its files for a moment after the
 /// window closes, so it tries again for a few seconds; blocks meanwhile.
 pub fn forget(profile_dir: &std::path::Path) {
-    for tries in 1..=10 {
-        match std::fs::remove_dir_all(profile_dir) {
-            Ok(()) => return,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
-            Err(e) if tries == 10 => log::warn!("couldn't delete the sign-in window's profile {}: {e}", profile_dir.display()),
-            Err(_) => std::thread::sleep(std::time::Duration::from_millis(500)),
+    #[cfg(target_os = "android")]
+    {
+        let _ = profile_dir;
+        android::forget();
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        for tries in 1..=10 {
+            match std::fs::remove_dir_all(profile_dir) {
+                Ok(()) => return,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return,
+                Err(e) if tries == 10 => log::warn!("couldn't delete the sign-in window's profile {}: {e}", profile_dir.display()),
+                Err(_) => std::thread::sleep(std::time::Duration::from_millis(500)),
+            }
         }
     }
 }

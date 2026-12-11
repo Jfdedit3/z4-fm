@@ -43,10 +43,24 @@ echo "APK version $name (version code $version_code)"
 mkdir -p dist
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+# The sign-in page is Java (an Activity with a WebView; the app is NativeActivity plus
+# Rust): compile it and put it in the APK's classes.dex. There's no Gradle build here.
+if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/javac" ]; then
+  javac_bin="$JAVA_HOME/bin/javac"
+else
+  javac_bin=javac
+fi
+mkdir -p "$tmp/classes" "$tmp/dex"
+"$javac_bin" -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$tmp/classes" \
+  android/app/src/main/java/app/z4fm/player/GoogleLogin.java \
+  android/app/src/main/java/app/z4fm/player/GoogleLoginActivity.java
+mapfile -t java_classes < <(find "$tmp/classes" -name '*.class')
+"$build_tools/d8" --lib "$platform" --min-api 26 --output "$tmp/dex" "${java_classes[@]}"
 "$build_tools/aapt2" compile -o "$tmp/resources.zip" --dir android/app/src/main/res
 "$build_tools/aapt2" link -o "$tmp/unsigned.apk" --manifest android/AndroidManifest.xml \
   -I "$platform" -R "$tmp/resources.zip" --auto-add-overlay --min-sdk-version 26 \
   --target-sdk-version 35 --version-code "$version_code" --version-name "$name"
+jar uf "$tmp/unsigned.apk" -C "$tmp/dex" classes.dex
 mkdir -p "$tmp/native/lib/arm64-v8a"
 cp android/app/src/main/jniLibs/arm64-v8a/*.so "$tmp/native/lib/arm64-v8a/"
 # Android's loader requires lib/<abi>/..., not a top-level arm64-v8a/ directory.
@@ -59,6 +73,7 @@ printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$tmp/release.keystor
 "$build_tools/apksigner" verify --verbose dist/z4-fm-android-arm64.apk
 "$build_tools/zipalign" -c -v 4 dist/z4-fm-android-arm64.apk
 entries=$(jar tf dist/z4-fm-android-arm64.apk)
+grep -Fqx 'classes.dex' <<< "$entries"
 grep -Fqx 'lib/arm64-v8a/libz4_fm.so' <<< "$entries"
 grep -Fqx 'lib/arm64-v8a/libc++_shared.so' <<< "$entries"
 "$build_tools/aapt" dump badging dist/z4-fm-android-arm64.apk | head -n 8
