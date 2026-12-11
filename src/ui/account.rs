@@ -149,10 +149,11 @@ pub(super) fn cookie_paste_box(
         }
         ui.add_space(8.0);
         // No Ctrl+V on a touch screen, and the keyboard's own Paste is easy to miss.
-        if cfg!(target_os = "android") && super::widgets::pill(ui, crate::tr!("settings-paste"), None, false).clicked() {
-            if let Some(pasted) = crate::clipboard::text() {
-                text.clone_from(&pasted);
-            }
+        if cfg!(target_os = "android")
+            && super::widgets::pill(ui, crate::tr!("settings-paste"), None, false).clicked()
+            && let Some(pasted) = crate::clipboard::text()
+        {
+            *text = pasted;
         }
         ui.add_space(8.0);
         if ui.add_enabled_ui(can_submit, |ui| super::widgets::pill(ui, crate::tr!("settings-sign-in"), None, true)).inner.clicked() {

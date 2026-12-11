@@ -67,7 +67,8 @@ mod android {
             return None;
         }
         let text = env.call_method(&text, "toString", "()Ljava/lang/String;", &[]).ok()?.l().ok()?;
-        let text = env.get_string(&JString::from(text)).ok()?;
-        Some(text.to_string())
+        let text = JString::from(text);
+        let text = env.get_string(&text).ok()?;
+        Some(String::from(text))
     }
 }
