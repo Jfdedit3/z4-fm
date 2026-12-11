@@ -127,16 +127,18 @@ pub(super) fn cookie_paste_box(
     let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), 38.0), Sense::hover());
     ui.painter().rect_filled(rect, crate::theme::corner(10.0), crate::theme::glass(0.08));
     let inner = rect.shrink2(vec2(12.0, 4.0));
-    let edit = ui.put(
-        inner,
-        egui::TextEdit::singleline(text)
-            .password(true)
-            .hint_text(RichText::new(hint).color(crate::theme::text_faint()))
-            .font(crate::theme::regular(13.5))
-            .frame(egui::Frame::NONE)
-            .align(egui::Align2::LEFT_CENTER)
-            .desired_width(inner.width()),
-    );
+    let mut field = egui::TextEdit::singleline(text)
+        .hint_text(RichText::new(hint).color(crate::theme::text_faint()))
+        .font(crate::theme::regular(13.5))
+        .frame(egui::Frame::NONE)
+        .align(egui::Align2::LEFT_CENTER)
+        .desired_width(inner.width());
+    // Android's keyboards hide Paste in a password field, and the Paste button below has to
+    // show what it read: there the cookie shows as it's typed.
+    if !cfg!(target_os = "android") {
+        field = field.password(true);
+    }
+    let edit = ui.put(inner, field);
     let enter = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
     let can_submit = !busy && !text.trim().is_empty();
     ui.add_space(8.0);
@@ -144,6 +146,13 @@ pub(super) fn cookie_paste_box(
     ui.horizontal(|ui| {
         if super::widgets::pill(ui, crate::tr!("settings-open-in-browser"), Some(crate::theme::icon::LINK), false).clicked() {
             ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+        }
+        ui.add_space(8.0);
+        // No Ctrl+V on a touch screen, and the keyboard's own Paste is easy to miss.
+        if cfg!(target_os = "android") && super::widgets::pill(ui, crate::tr!("settings-paste"), None, false).clicked() {
+            if let Some(pasted) = crate::clipboard::text() {
+                text.clone_from(&pasted);
+            }
         }
         ui.add_space(8.0);
         if ui.add_enabled_ui(can_submit, |ui| super::widgets::pill(ui, crate::tr!("settings-sign-in"), None, true)).inner.clicked() {

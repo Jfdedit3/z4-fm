@@ -10,6 +10,7 @@ mod renderer;
 mod rtss;
 mod airplay;
 mod chromecast;
+mod clipboard;
 mod art;
 mod audio;
 mod awake;

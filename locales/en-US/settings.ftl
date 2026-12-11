@@ -55,6 +55,8 @@ settings-sign-in-finish = Finish signing in in the window that opened.
 settings-sign-in-with-cookies = Sign in with cookies
 settings-sign-in-with-cookies-desc = Paste the Cookie header from music.youtube.com in your browser.
 settings-paste-cookies = Paste cookies
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = Paste
 settings-open-in-browser = Open in browser
 settings-cookie-instructions = Sign in at music.youtube.com in a private browser window and open the developer tools (F12, or ⌥⌘I on a Mac). Under Network, reload the page, click any request and copy its Cookie header. Then close the private window without signing out, so the browser stops using that sign-in.
 settings-cookie-hint = Cookie header (SAPISID=…; SID=…)
