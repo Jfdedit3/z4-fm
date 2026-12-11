@@ -28,12 +28,27 @@ $env:CARGO_PROFILE_RELEASE_CODEGEN_UNITS = '8'
 
 Push-Location $repo
 try {
-    $package = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
-    if ($LASTEXITCODE -ne 0) { throw 'Could not read the app version from Cargo.toml.' }
-    $version = $package.packages | Where-Object { $_.name -eq 'z4-fm' } | Select-Object -First 1 -ExpandProperty version
-    if (-not $version -or $version -notmatch '^(\d+)\.(\d+)\.(\d+)') { throw "Invalid Z4 FM version: $version" }
-    $versionName = $Matches[0]
-    $versionCode = ([int]$Matches[1] * 1000000) + ([int]$Matches[2] * 1000) + [int]$Matches[3]
+    # As android/build-apk.sh: a nightly's YTM_VERSION, else Cargo.toml's.
+    $version = $env:YTM_VERSION
+    if (-not $version) {
+        $package = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0) { throw 'Could not read the app version from Cargo.toml.' }
+        $version = $package.packages | Where-Object { $_.name -eq 'z4-fm' } | Select-Object -First 1 -ExpandProperty version
+    }
+    if (-not $version -or -not ($version -match '^(?<major>\d+)\.(?<minor>\d+)\.(?<patch>\d+)(?:-nightly\.(?<day>\d{8})(?:\.(?<build>\d+))?)?$')) { throw "Invalid Z4 FM version: $version" }
+    $versionName = $version
+    # The release's code ends in 9999, so it replaces the nightlies leading up to it; a
+    # nightly's adds twice the days since 2020 and its build number that day, so each one
+    # is newer than the last, across a new year too.
+    $versionCode = (([int]$Matches['major'] * 10000) + ([int]$Matches['minor'] * 100) + [int]$Matches['patch']) * 10000
+    if ($Matches['day']) {
+        $day = [datetime]::ParseExact($Matches['day'], 'yyyyMMdd', [Globalization.CultureInfo]::InvariantCulture)
+        $days = [int]($day - [datetime]::new(2020, 1, 1)).TotalDays
+        $build = if ($Matches['build']) { [int]$Matches['build'] } else { 1 }
+        $versionCode += $days * 2 + $build
+    } else {
+        $versionCode += 9999
+    }
     # ARM64 is the distributable build. x86_64 is available for local emulator checks.
     cargo ndk -t $androidAbi -P 26 -o android\app\src\main\jniLibs build --release --lib
     if ($LASTEXITCODE -ne 0) { throw 'Android Rust build failed.' }

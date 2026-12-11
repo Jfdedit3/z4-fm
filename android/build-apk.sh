@@ -25,19 +25,19 @@ name=${name#v}
 base=${name%%-nightly.*}
 IFS=. read -r major minor patch <<< "$base"
 # Android compares version codes to decide what installs over what: the release's is
-# <major>.<minor>.<patch> times 1000, plus 999 so it replaces the nightlies leading up to
-# it; a nightly's adds the day of the year twice and its build number that day, so each
-# one is newer than the last.
-version_code=$(((major * 10000 + minor * 100 + patch) * 1000))
+# <major>.<minor>.<patch> times 10000, plus 9999 so it replaces the nightlies leading up
+# to it; a nightly's adds twice the days since 2020 and its build number that day, so each
+# one is newer than the last, across a new year too.
+version_code=$(((major * 10000 + minor * 100 + patch) * 10000))
 if [ "$name" = "$base" ]; then
-  version_code=$((version_code + 999))
+  version_code=$((version_code + 9999))
 else
   rest=${name#*-nightly.}
   day=${rest%%.*}
   build=1
   if [ "$rest" != "$day" ]; then build=${rest#*.}; fi
-  day_of_year=$(date -u -d "${day:0:4}-${day:4:2}-${day:6:2}" +%j)
-  version_code=$((version_code + 10#$day_of_year * 2 + build))
+  days=$((($(date -u -d "${day:0:4}-${day:4:2}-${day:6:2}" +%s) - $(date -u -d 2020-01-01 +%s)) / 86400))
+  version_code=$((version_code + days * 2 + build))
 fi
 echo "APK version $name (version code $version_code)"
 mkdir -p dist
