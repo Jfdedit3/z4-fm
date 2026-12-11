@@ -455,6 +455,23 @@ static DRAGGED_W: AtomicU32 = AtomicU32::new(0);
 /// Whether the saved width was looked for yet: the file is read once, not every frame.
 static WIDTH_READ: AtomicBool = AtomicBool::new(false);
 
+/// A window this narrow is a phone's: the sidebar shows as its rail, and the player bar
+/// keeps only the song, Play/Pause and Next.
+pub const PHONE_W: f32 = 620.0;
+
+/// Whether the window is phone-width, set each frame before the layout that reads it.
+static PHONE: AtomicBool = AtomicBool::new(false);
+
+/// Note this frame's width, before the sidebar and the bar are laid out.
+pub fn set_phone_width(phone: bool) {
+    PHONE.store(phone, Ordering::Relaxed);
+}
+
+/// Whether the window is phone-width (see [`PHONE_W`]).
+pub fn phone_width() -> bool {
+    PHONE.load(Ordering::Relaxed)
+}
+
 /// A saved width, within [`SIDEBAR_RANGE`]; a missing or unreadable file leaves the theme's.
 fn parse_sidebar_w(saved: &str) -> Option<f32> {
     saved.trim().parse::<f32>().ok().filter(|v| v.is_finite()).map(|v| v.clamp(SIDEBAR_RANGE.0, SIDEBAR_RANGE.1))
@@ -523,9 +540,10 @@ pub fn rail_w(app: &App) -> f32 {
 }
 
 /// Whether the sidebar shows as a rail: the listener's choice, turned around in a theme
-/// that starts as one, so the same button opens and closes it either way.
+/// that starts as one, so the same button opens and closes it either way. A phone-width
+/// window always shows the rail: open, the sidebar would leave the page no room.
 pub fn is_rail(app: &App) -> bool {
-    app.sidebar_collapsed != app.look().app.nav_item.rail
+    app.sidebar_collapsed != app.look().app.nav_item.rail || phone_width()
 }
 
 /// How collapsed the sidebar is, 0 (full) to 1 (icon rail), eased over the toggle.
@@ -574,10 +592,13 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         if cfg!(target_os = "macos") {
             ui.add_space(icon_x - 16.0);
         } else {
-            ui.add_space(4.0 + shift);
-            let (r, resp) = ui.allocate_exact_size(vec2(40.0, 32.0), Sense::click());
-            sidebar_button(app, ui, r, resp);
-            ui.add_space(8.0);
+            // A phone-width window has no room to open the sidebar, so no button offers to.
+            if !phone_width() {
+                ui.add_space(4.0 + shift);
+                let (r, resp) = ui.allocate_exact_size(vec2(40.0, 32.0), Sense::click());
+                sidebar_button(app, ui, r, resp);
+                ui.add_space(8.0);
+            }
             ui.multiply_opacity(a);
         }
         let (r, _) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::hover());
@@ -1874,6 +1895,11 @@ fn tempo_slider(ui: &mut Ui, name: &str, value: &str, v: &mut f32, range: (f32, 
 const SEEK_LIP: f32 = 6.0;
 
 pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
+    // A phone's bar has no room for the desktop arrangement: the song, Play/Pause and Next.
+    if phone_width() {
+        phone_bar(app, ui, now);
+        return;
+    }
     let full = ui.max_rect();
     // A click on the bar's empty space opens Now playing, or closes it, as on the website.
     // Registered first, so everything on the bar keeps its own clicks.
@@ -2630,6 +2656,143 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
         let at = pos2(right - g.size().x, cy - g.size().y / 2.0);
         let hit = Rect::from_x_y_ranges(right - time_w..=right, at.y..=at.y + g.size().y);
         widgets::time_toggle(ui, hit, at, g, time_c, &mut app.time_left);
+    }
+}
+
+/// A phone-width window's player bar: the cover and the song, Play/Pause and Next, with the
+/// progress line along the top edge. The other controls are one tap away, in Now playing.
+fn phone_bar(app: &mut App, ui: &mut Ui, now: f64) {
+    let full = ui.max_rect();
+    // A tap on the bar, off its buttons, opens Now playing, as the desktop bar's click does.
+    if ui.interact(full, ui.scope_id().with("bar-np"), Sense::click()).clicked() {
+        app.actions.push(Action::OpenNowPlaying(!app.np_open));
+    }
+    // A finger swiping up the bar opens it too, and down closes it.
+    super::bar_swipe::swipe(app, ui.ctx(), full, "bar", None);
+
+    let status = app.audio.status.clone();
+    let track = app.current().cloned();
+    let playing = app.playing();
+    let total = status
+        .duration()
+        .map(|d| d.as_secs_f32())
+        .or(track.as_ref().and_then(|t| t.duration).map(|d| d as f32))
+        .unwrap_or(0.0);
+    let pos = app.seek_drag.unwrap_or(status.position_smooth().as_secs_f32()).min(total.max(0.0));
+    let look = app.look();
+    let progress_px = look.chrome.progress_px.max(2.0);
+    let track_alpha = look.chrome.progress_track;
+    let mut progress_color = crate::preset::paint(&look.chrome.progress_color, app.accent_color());
+    if look.chrome.progress_color == "white" {
+        progress_color = theme::text();
+    }
+    let progress_color = theme::with_alpha(progress_color, look.chrome.progress_alpha);
+
+    // The progress line, along the top edge and as wide as the bar.
+    let line = Rect::from_min_size(full.min, vec2(full.width(), progress_px));
+    let hit = Rect::from_min_size(full.min, vec2(full.width(), 16.0));
+    let resp = ui.interact(hit, ui.scope_id().with("progress"), Sense::click_and_drag());
+    resp.widget_info(|| egui::WidgetInfo::slider(total > 0.0, pos as f64, crate::tr!("ui-seek")));
+    ui.painter().rect_filled(line, 0.0, theme::glass(track_alpha));
+    let frac = if total > 0.0 { (pos / total).clamp(0.0, 1.0) } else { 0.0 };
+    if frac > 0.0 {
+        let filled = Rect::from_min_size(line.min, vec2(line.width() * frac, progress_px));
+        ui.painter().rect_filled(filled, 0.0, progress_color);
+    }
+    if total > 0.0
+        && let Some(p) = resp.interact_pointer_pos()
+    {
+        let t = ((p.x - line.left()) / line.width()).clamp(0.0, 1.0) * total;
+        if resp.dragged_by(egui::PointerButton::Primary) {
+            app.seek_drag = Some(t);
+        }
+        if resp.drag_stopped_by(egui::PointerButton::Primary) || resp.clicked() {
+            app.seek_drag = None;
+            app.actions.push(Action::Seek(t));
+        }
+    }
+
+    // One row: the cover and the song, Play/Pause, Next.
+    let cy = full.center().y + progress_px / 2.0;
+    let pad = 12.0;
+    let play_w = 52.0;
+    let next_w = 46.0;
+    let cover = (full.height() - 20.0).clamp(34.0, 52.0);
+    let art = Rect::from_center_size(pos2(full.left() + pad + cover / 2.0, cy), Vec2::splat(cover));
+    let play_c = pos2(full.right() - pad - next_w - play_w / 2.0, cy);
+    let next_c = pos2(full.right() - pad - next_w / 2.0, cy);
+    let text_x = art.right() + 12.0;
+    // The song's room: from the cover to Play, and no wider.
+    let room = (play_c.x - play_w / 2.0 - 8.0 - text_x).max(24.0);
+    if let Some(t) = &track {
+        let thumb_r = theme::thumb_radius() + 1.0;
+        widgets::paint_cover(ui, art, &t.thumbs, thumb_r, 1.0);
+        let np_open = app.np_open;
+        let name = if np_open { crate::tr!("ui-close-now-playing") } else { crate::tr!("ui-open-now-playing") };
+        let ar = named(ui.interact(art, ui.scope_id().with("np-art"), Sense::click()), &name);
+        if ar.clicked() {
+            app.actions.push(Action::OpenNowPlaying(!np_open));
+        }
+        widgets::title_at_elided(ui, pos2(text_x, cy - 16.0), &t.title, t.explicit, theme::semibold(15.0), theme::text(), room);
+        widgets::text_at_elided(ui, pos2(text_x, cy + 3.0), &t.artist_line(), theme::regular(12.5), theme::text_dim(), room);
+    }
+
+    // Play/Pause, as big as a finger needs.
+    let pr = Rect::from_center_size(play_c, Vec2::splat(play_w));
+    let presp = ui.interact(pr, ui.scope_id().with("play"), Sense::click());
+    let pname = if playing { crate::tr!("ui-pause") } else { crate::tr!("ui-play") };
+    let presp = named(presp, &pname);
+    let scale = if presp.is_pointer_button_down_on() { 0.92 } else { 1.0 };
+    use crate::preset::PlayButton;
+    let kind = if app.look().app.accent_controls || app.accent_controls { PlayButton::Accent } else { app.look().chrome.play_button };
+    let glyph = match kind {
+        PlayButton::Disc => {
+            ui.painter().circle_filled(play_c, 22.0 * scale, if theme::light() { theme::text() } else { Color32::WHITE });
+            theme::on_text()
+        }
+        PlayButton::Bare => {
+            ui.painter().circle_filled(play_c, 22.0 * scale, theme::glass(0.1));
+            theme::text()
+        }
+        PlayButton::Ghost => {
+            ui.painter().circle_filled(play_c, 22.0 * scale, theme::glass(0.12));
+            ui.painter().circle_stroke(play_c, 22.0 * scale, egui::Stroke::new(1.0, theme::glass(0.2)));
+            theme::text()
+        }
+        PlayButton::Accent => {
+            let a = app.accent_color();
+            ui.painter().circle_filled(play_c, 22.0 * scale, a);
+            theme::on_fill(a)
+        }
+    };
+    let morph = theme::anim_bool(ui.ctx(), "play-morph", playing || app.buffering, 0.18);
+    if app.buffering {
+        let a = now as f32 * 6.0;
+        ui.painter().add(egui::Shape::Path(egui::epaint::PathShape::line(
+            (0..20)
+                .map(|i| {
+                    let t = a + i as f32 * 0.22;
+                    play_c + vec2(t.cos(), t.sin()) * 9.0
+                })
+                .collect(),
+            egui::epaint::PathStroke::new(2.5, glyph),
+        )));
+        ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
+    } else if morph > 0.5 {
+        widgets::pause_bars(ui, play_c, 8.0 * (2.0 * morph - 1.0).max(0.4), glyph);
+    } else {
+        widgets::play_triangle(ui, play_c, 8.5 * (1.0 - 2.0 * morph).max(0.4), glyph);
+    }
+    if presp.clicked() {
+        app.toggle();
+    }
+
+    // Next: the one control a finger reaches past Play for.
+    let nr = Rect::from_center_size(next_c, Vec2::splat(next_w));
+    let nresp = named(ui.interact(nr, ui.scope_id().with("next"), Sense::click()), &crate::tr!("ui-next"));
+    icon_at(ui, next_c, icon::SKIP_FORWARD, 24.0, theme::text());
+    if nresp.clicked() {
+        app.next();
     }
 }
 

@@ -4,7 +4,7 @@ use std::sync::atomic::Ordering;
 
 use crate::backend::Req;
 
-use super::App;
+use super::{Action, App, Page};
 
 impl App {
     /// Open the system file picker for songs to upload; it runs on its own thread.
@@ -82,7 +82,15 @@ impl App {
         });
     }
 
-    pub(super) fn start_sign_in(&self, ctx: &egui::Context) {
+    pub(super) fn start_sign_in(&mut self, ctx: &egui::Context) {
+        // No webview window to open on Android: Settings › Account's cookies box is the way in.
+        if !crate::login::available() {
+            self.settings_tab = super::pages::SettingsTab::Account;
+            self.settings_page = true;
+            self.cookie_import_open = true;
+            self.actions.push(Action::Go(Page::Settings));
+            return;
+        }
         if self.signing_in.swap(true, Ordering::Relaxed) {
             return;
         }

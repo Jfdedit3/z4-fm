@@ -2227,6 +2227,8 @@ impl eframe::App for App {
             return;
         }
         let screen = ctx.content_rect();
+        // A phone-width window, before the sidebar and the bar are laid out for this frame.
+        shell::set_phone_width(screen.width() < shell::PHONE_W);
 
         self.sync_look();
         let look = self.look();

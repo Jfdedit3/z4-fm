@@ -2546,14 +2546,17 @@ fn settings_account(app: &mut App, ui: &mut Ui) {
                 });
             }
         } else {
-            setting_row(ui, tr!("settings-not-signed-in"), Some(tr!("settings-not-signed-in-desc")), |ui| {
-                if busy {
-                    widgets::loader(ui);
-                } else {
-                    sign_in = pill(ui, tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked();
-                }
-            });
-            divider(ui);
+            // Only where a webview window opens: on Android the cookies box below is the way in.
+            if crate::login::available() {
+                setting_row(ui, tr!("settings-not-signed-in"), Some(tr!("settings-not-signed-in-desc")), |ui| {
+                    if busy {
+                        widgets::loader(ui);
+                    } else {
+                        sign_in = pill(ui, tr!("settings-sign-in-with-google"), Some(icon::CIRCLE_USER), true).clicked();
+                    }
+                });
+                divider(ui);
+            }
             setting_row(ui, tr!("settings-sign-in-with-cookies"), Some(tr!("settings-sign-in-with-cookies-desc")), |ui| {
                 if pill(ui, tr!("settings-paste-cookies"), None, false).clicked() {
                     app.cookie_import_open = !app.cookie_import_open;

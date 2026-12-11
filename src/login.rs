@@ -79,6 +79,12 @@ const SAFARI_UA: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWe
 pub const FLAG: &str = "--login";
 pub const SPOTIFY_FLAG: &str = "--login-spotify";
 
+/// Whether this platform can show the sign-in window: a webview in a child process.
+/// Android can do neither, so there the cookies box in Settings is how to sign in.
+pub const fn available() -> bool {
+    !cfg!(target_os = "android")
+}
+
 /// Show the sign-in window in a child process; `done` is called exactly once.
 pub fn spawn(site: Site, profile_dir: PathBuf, done: impl FnOnce(Outcome) + Send + 'static) {
     std::thread::Builder::new()
