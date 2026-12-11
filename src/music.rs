@@ -1,5 +1,5 @@
 //! YouTube Music pages and actions, read from the InnerTube responses music.youtube.com
-//! itself gets (see `z4-fm-api.rs` for the transport): home feed, search, albums,
+//! itself gets (see `music_api.rs` for the transport): home feed, search, albums,
 //! playlists, artists, radio, charts, the library, and edits to it.
 
 use std::collections::HashSet;
@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 use crate::backend::{ArtistPage, ArtistReleaseLoad, ArtistReleasePage, ArtistReleaseShelf, ArtistReleaseSource, Collection};
 use crate::model::{Card, Chip, Link, Shelf, ShelfKind, Target, Thumb, Track};
-use crate::ytmapi::Api;
+use crate::music_api::Api;
 
 pub struct HomePage {
     pub chips: Vec<Chip>,
@@ -902,7 +902,7 @@ pub async fn playlist_start(api: &Api, id: &str, auth: bool, limit: Option<usize
     let v = api.call("browse", json!({ "browseId": browse }), auth).await?;
     let Some((mut pl, token, count)) = parse_playlist(&v, id) else {
         // A session Google has revoked still gets answers, just signed-out ones.
-        anyhow::ensure!(!(auth && api.account().is_some() && crate::ytmapi::logged_out(&v)), "Your YouTube sign-in has expired");
+        anyhow::ensure!(!(auth && api.account().is_some() && crate::music_api::logged_out(&v)), "Your YouTube sign-in has expired");
         if v["contents"].is_null() {
             return Err(NoPlaylist.into());
         }
@@ -1082,7 +1082,7 @@ pub async fn artist(api: &Api, id: &str, auth: bool) -> anyhow::Result<ArtistPag
     // The page is anyone's to see: a session YouTube turns away gets it signed out, the
     // way a revoked one is answered anyway.
     let (v, fell_back) = match api.call("browse", body.clone(), auth).await {
-        Err(e) if auth && api.account().is_some() && crate::ytmapi::session_refused(&e) => {
+        Err(e) if auth && api.account().is_some() && crate::music_api::session_refused(&e) => {
             log::warn!("artist {id} signed in: {e:#}; asking signed out");
             (api.call("browse", body, false).await?, true)
         }
@@ -1098,7 +1098,7 @@ pub async fn artist(api: &Api, id: &str, auth: bool) -> anyhow::Result<ArtistPag
 
 /// A signed-in ask answered as no one: by the fallback, or a session Google revoked.
 fn answered_signed_out(fell_back: bool, v: &Value) -> bool {
-    fell_back || crate::ytmapi::logged_out(v)
+    fell_back || crate::music_api::logged_out(v)
 }
 
 /// Whether the account subscribes isn't known: no pill, rather than a Subscribe that
@@ -1215,7 +1215,7 @@ pub async fn artist_releases(api: &Api, source: &ArtistReleaseSource, auth: bool
         body["continuation"] = json!(token);
     }
     let v = match api.call("browse", body.clone(), auth).await {
-        Err(err) if auth && crate::ytmapi::session_refused(&err) => api.call("browse", body, false).await?,
+        Err(err) if auth && crate::music_api::session_refused(&err) => api.call("browse", body, false).await?,
         result => result?,
     };
     parse_artist_releases(&v, source.continuation.as_deref())
@@ -1379,7 +1379,7 @@ pub struct Credit {
 pub async fn credits(api: &Api, video_id: &str) -> anyhow::Result<Vec<Credit>> {
     match api.call("browse", json!({ "browseId": format!("MPTC{video_id}") }), false).await {
         // What it has no credits page for, YouTube Music says isn't there.
-        Err(e) if e.downcast_ref::<crate::ytmapi::ApiError>().is_some_and(|a| a.status == 404) => Ok(Vec::new()),
+        Err(e) if e.downcast_ref::<crate::music_api::ApiError>().is_some_and(|a| a.status == 404) => Ok(Vec::new()),
         r => Ok(parse_credits(&r?)),
     }
 }
@@ -2495,7 +2495,7 @@ pub async fn set_collaboration(api: &Api, c: &Collaboration, change: CollabChang
             let invite = fallback(json!({"action": "ACTION_CREATE_COLLABORATION_INVITE_LINK"}));
             for _ in 0..8 {
                 match write(api, "browse/edit_playlist", invite.clone()).await {
-                    Err(e) if e.downcast_ref::<crate::ytmapi::ApiError>().is_some_and(|a| a.status == 400) => tokio::time::sleep(std::time::Duration::from_secs(2)).await,
+                    Err(e) if e.downcast_ref::<crate::music_api::ApiError>().is_some_and(|a| a.status == 400) => tokio::time::sleep(std::time::Duration::from_secs(2)).await,
                     r => return r.map(drop),
                 }
             }
@@ -3339,8 +3339,8 @@ mod tests {
             "responseContext": {"serviceTrackingParams": [{"service": "GFEEDBACK", "params": [{"key": "logged_in", "value": "0"}]}]},
         });
         assert!(parse_playlist(&v, "LM").is_none());
-        assert!(crate::ytmapi::logged_out(&v));
-        assert!(!crate::ytmapi::logged_out(&json!({"responseContext": {"serviceTrackingParams": [{"params": [{"key": "logged_in", "value": "1"}]}]}})));
+        assert!(crate::music_api::logged_out(&v));
+        assert!(!crate::music_api::logged_out(&json!({"responseContext": {"serviceTrackingParams": [{"params": [{"key": "logged_in", "value": "1"}]}]}})));
     }
 
     // Trimmed from real music.youtube.com responses (October 2026).
@@ -3819,11 +3819,11 @@ mod tests {
     }
 
     /// Looks up the plays of a real song an album page lists without them. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored ytm::tests::song_plays_live --exact --nocapture`
+    /// `cargo test --bin z4-fm -- --ignored music::tests::song_plays_live --exact --nocapture`
     #[tokio::test]
     #[ignore]
     async fn song_plays_live() {
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-song-plays-test"));
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-song-plays-test"));
         let artist = |name: &str| vec![Link { name: name.into(), id: None }];
         let song = |id: &str, title: &str, by: &str| Track { id: id.into(), title: title.into(), artists: artist(by), ..Default::default() };
         for t in [song("L3XPdkm2F9Q", "独り言 - Hitori Goto", "Asagaya Romantics")] {
@@ -3834,11 +3834,11 @@ mod tests {
     }
 
     /// What a song's id, an artist's handle and an album's list stand for, signed out. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored ytm::tests::links_live --exact`
+    /// `cargo test --bin z4-fm -- --ignored music::tests::links_live --exact`
     #[tokio::test]
     #[ignore]
     async fn links_live() {
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-links-test"));
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-links-test"));
         assert_eq!(super::song(&api, "lYBUbBu4W08", false).await.unwrap().unwrap().title, "Never Gonna Give You Up");
         assert_eq!(super::song(&api, "zzzzzzzzzzz", false).await.unwrap(), None);
         assert_eq!(resolve(&api, "https://music.youtube.com/@RickAstleyYT").await.unwrap(), Some(Target::Artist("UCuAXFkgsw1L7xaCfnd5JJOw".into())));
@@ -3848,21 +3848,21 @@ mod tests {
     }
 
     /// A song's Lyrics tab, signed out. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored ytm::tests::lyrics_live --exact`
+    /// `cargo test --bin z4-fm -- --ignored music::tests::lyrics_live --exact`
     #[tokio::test]
     #[ignore]
     async fn lyrics_live() {
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-lyrics-test"));
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-lyrics-test"));
         let text = lyrics(&api, "fJ9rUzIMcZQ").await.unwrap().expect("Bohemian Rhapsody has lyrics");
         assert!(text.starts_with("Is this the real life?"), "{text}");
     }
 
     /// Asks the Android VR client for a real album (no sign-in). Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored ytm::tests::album_songs_live --exact`
+    /// `cargo test --bin z4-fm -- --ignored music::tests::album_songs_live --exact`
     #[tokio::test]
     #[ignore]
     async fn album_songs_live() {
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-album-songs-test"));
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-album-songs-test"));
         let a = album(&api, "MPREb_dcYZhAh5urI").await.unwrap();
         println!("{:?}", a.tracks.iter().map(|t| (&t.id, &t.title, t.duration)).collect::<Vec<_>>());
         assert_eq!(a.tracks[0].id, "lYBUbBu4W08", "Never Gonna Give You Up should be the song, not the music video");
@@ -4579,11 +4579,11 @@ mod tests {
     }
 
     /// A signed-out search for the songs of a few music videos. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored ytm::tests::searched_song_live --exact --nocapture`
+    /// `cargo test --bin z4-fm -- --ignored music::tests::searched_song_live --exact --nocapture`
     #[tokio::test]
     #[ignore]
     async fn searched_song_live() {
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-album-songs-test"));
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-album-songs-test"));
         for v in [
             video("Never Gonna Give You Up", &["Rick Astley"], 214),
             video("Take On Me (Official Video)", &["a-ha"], 244),
@@ -4630,11 +4630,11 @@ mod tests {
     }
 
     /// A signed-out search for the music videos of a few songs. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored ytm::tests::searched_video_live --exact --nocapture`
+    /// `cargo test --bin z4-fm -- --ignored music::tests::searched_video_live --exact --nocapture`
     #[tokio::test]
     #[ignore]
     async fn searched_video_live() {
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-album-songs-test"));
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-album-songs-test"));
         for s in [
             song("Never Gonna Give You Up", &["Rick Astley"], 214),
             song("Take On Me", &["a-ha"], 226),
@@ -4726,7 +4726,7 @@ mod podcast_tests {
     #[ignore]
     async fn podcasts_live() {
         set_podcasts(true);
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-podcasts-test"));
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-podcasts-test"));
         let page = home(&api, None, false).await.unwrap();
         let chip = page.chips.iter().find(|c| c.title == "Podcasts").expect("no Podcasts chip on Home");
         let feed = home(&api, chip.params.as_deref(), false).await.unwrap();

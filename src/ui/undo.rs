@@ -104,7 +104,7 @@ impl App {
 
     fn confirm_unliked(&mut self, targets: &[String]) {
         for id in targets {
-            self.ratings.confirm(id, crate::ytm::SongRating::Indifferent);
+            self.ratings.confirm(id, crate::music::SongRating::Indifferent);
         }
     }
 

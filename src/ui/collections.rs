@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use crate::backend::{Collection, Req};
 use crate::model::{Card, ShelfKind, Target, Track};
-use crate::ytm::Duplicates;
+use crate::music::Duplicates;
 
 use super::lists::{Arrival, Done, LIBRARY_SONGS, LIKED_MUSIC, Opened, Start, Taken};
 use super::pages::thousands;

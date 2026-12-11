@@ -8,7 +8,7 @@ use egui::{Color32, Context, Id, Key, LayerId, Order, PointerButton, Rect, Respo
 use crate::backend::{Backend, Req};
 use crate::model::Track;
 use crate::theme;
-use crate::ytm::SongRating;
+use crate::music::SongRating;
 
 use super::{Action, App, widgets};
 

@@ -6,7 +6,7 @@ use egui::{Align2, Color32, CornerRadius, Pos2, Rect, Response, Sense, Ui, Vec2,
 use super::Action;
 use crate::model::{Card, Link, Target, Thumb, Track, pick_thumb, sized};
 use crate::theme::{self, icon};
-use crate::ytm::SongRating;
+use crate::music::SongRating;
 
 /// The pointer is over `resp` with no other layer on top there. egui's own `contains_pointer`
 /// looks past the edge of a thin target on a higher layer (the progress line's, just above
@@ -1043,7 +1043,7 @@ pub fn card_menu_contents(ui: &mut Ui, c: &Card, liked: bool, pin: Option<bool>,
                 acts.push(Action::Open(t.clone()));
             }
             if let Target::Album(id) = t
-                && let Some(saved) = super::saved::album(id).filter(|_| !crate::ytm::uploaded(id))
+                && let Some(saved) = super::saved::album(id).filter(|_| !crate::music::uploaded(id))
                 && menu_action(ui, Some(icon::LIBRARY), if saved { crate::tr!("ui-remove-library") } else { crate::tr!("ui-save-library") })
             {
                 acts.push(Action::SaveToLibrary(t.clone(), !saved));
@@ -1298,7 +1298,7 @@ pub fn song_actions(ui: &mut Ui, t: &Track, album: Option<&str>, liked: bool, re
     }
     // Only a song whose own row, signed in, carried YouTube Music's Save to library toggle:
     // an upload's, an episode's and a signed-out one's don't.
-    if let Some(saved) = crate::ytm::in_library(&t.id)
+    if let Some(saved) = crate::music::in_library(&t.id)
         && menu_action(ui, Some(icon::LIBRARY), if saved { crate::tr!("ui-remove-library") } else { crate::tr!("ui-save-library") })
     {
         acts.push(Action::SaveToLibrary(Target::Song(t.clone()), !saved));
@@ -1441,7 +1441,7 @@ pub fn song_actions_rest(ui: &mut Ui, t: &Track, album: Option<&str>, queued: Op
     if crate::jam::is_video_id(&t.id) && menu_action(ui, Some(icon::MUSIC), crate::tr!("ui-song-info")) {
         acts.push(Action::SongInfo(t.clone()));
     }
-    if crate::ytm::upload_entity(&t.id).is_some() {
+    if crate::music::upload_entity(&t.id).is_some() {
         menu_divider(ui);
         if menu_action(ui, Some(icon::TRASH_2), crate::tr!("dialog-delete-upload")) {
             acts.push(Action::DeleteUpload(t.clone()));

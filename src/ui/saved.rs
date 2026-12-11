@@ -1,7 +1,7 @@
 //! What the signed-in account's library holds, for album menus to offer Save to library or
 //! Remove from library. Kept here, as the downloads index is for Download or Show in
 //! folder: those menus are drawn from every list and shelf. A song's own row says whether
-//! it's saved (`ytm::in_library`).
+//! it's saved (`music::in_library`).
 
 use std::collections::HashSet;
 use std::sync::RwLock;
@@ -12,7 +12,7 @@ static ALBUMS: RwLock<Option<HashSet<String>>> = RwLock::new(None);
 /// Signed in (with nothing known saved yet) or out, or another channel.
 pub fn reset(signed_in: bool) {
     *ALBUMS.write().unwrap_or_else(|e| e.into_inner()) = signed_in.then(HashSet::new);
-    crate::ytm::forget_library_toggles();
+    crate::music::forget_library_toggles();
 }
 
 /// Whether the album is in the library; `None` signed out.

@@ -179,7 +179,7 @@ impl Recognizer {
     /// Records, and asks at each of `ASK_AT` about what's new since the last ask, while it
     /// keeps recording (one ask at a time: a slow one makes the next wait). Closing the run
     /// drops this, and so any ask under way.
-    async fn listen(&self, run: u64, mut rx: tokio::sync::mpsc::UnboundedReceiver<Event>, skip: Duration, stop: &AtomicBool, api: &crate::ytmapi::Api, http: &reqwest::Client) -> Phase {
+    async fn listen(&self, run: u64, mut rx: tokio::sync::mpsc::UnboundedReceiver<Event>, skip: Duration, stop: &AtomicBool, api: &crate::music_api::Api, http: &reqwest::Client) -> Phase {
         let start = Instant::now();
         let mut ear = Ear::default();
         // The next of `ASK_AT`; one is due; how much audio the last ask had.
@@ -210,7 +210,7 @@ impl Recognizer {
                             stop.store(true, Ordering::Relaxed);
                             self.set(run, Phase::Identifying);
                             let found = tokio::select! {
-                                found = crate::ytm::recognized_song(api, &h.title, &h.artist) => found,
+                                found = crate::music::recognized_song(api, &h.title, &h.artist) => found,
                                 _ = self.closing(run) => return Phase::NoMatch,
                             };
                             return match found {
@@ -341,7 +341,7 @@ mod tests {
     use super::*;
 
     /// Fingerprints 12 s of a downloaded song, resampled as the app does, and asks Shazam. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored recognize::tests::shazam_live --exact --nocapture`
+    /// `cargo test --bin z4-fm -- --ignored recognize::tests::shazam_live --exact --nocapture`
     /// (`YTM_RECOGNIZE_FILE` picks the file; else the first song in downloads.json).
     #[tokio::test]
     #[ignore]
@@ -365,15 +365,15 @@ mod tests {
         let heard = shazam::identify(&http, &sig).await.unwrap();
         println!("Shazam heard: {heard:?}");
         let h = heard.unwrap();
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-recognize-test"));
-        let song = crate::ytm::recognized_song(&api, &h.title, &h.artist).await.unwrap();
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-recognize-test"));
+        let song = crate::music::recognized_song(&api, &h.title, &h.artist).await.unwrap();
         // Ok: a sure match; Err: the top hit, if any.
         println!("YouTube Music: {:?}", song.map(|t| (t.id, t.title)).map_err(|top| top.map(|t| (t.id, t.title))));
     }
 
     /// Recognizes what plays the way the app does, off the recording: `YTM_RECOGNIZE_FILE`
     /// played out loud (quietly, from its middle), or else whatever is playing. Run alone:
-    /// `cargo test --bin ytm-rs -- --ignored recognize::tests::listen_live --exact --nocapture`
+    /// `cargo test --bin z4-fm -- --ignored recognize::tests::listen_live --exact --nocapture`
     #[tokio::test(flavor = "multi_thread")]
     #[ignore]
     async fn listen_live() {
@@ -390,7 +390,7 @@ mod tests {
         let stop = Arc::new(AtomicBool::new(false));
         let recording = stop.clone();
         std::thread::spawn(move || capture::record(&recording, &tx));
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-recognize-test"));
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-recognize-test"));
         let t = Instant::now();
         let phase = r.listen(0, rx, Duration::ZERO, &stop, &api, &crate::proxy::http()).await;
         stop.store(true, Ordering::Relaxed);

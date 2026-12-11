@@ -7,7 +7,7 @@ pub enum Link {
     /// A song or video, perhaps as one of a playlist's; `start`: the seconds in it starts at.
     Song { id: String, list: Option<String>, start: Option<u32> },
     Page(Target),
-    /// Only YouTube Music knows what this address stands for (`ytm::resolve`).
+    /// Only YouTube Music knows what this address stands for (`music::resolve`).
     Resolve(String),
 }
 

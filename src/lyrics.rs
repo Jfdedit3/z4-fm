@@ -6,7 +6,7 @@
 //!   (Apple-style TTML), BiniLyrics (TTML), LRCLib (LRC and plain), Legato (KuGou LRC) and
 //!   Portato (QQ QRC). It dropped Musixmatch, as the extension did.
 //! - Unison, the community lyrics service, answers a plain GET.
-//! - YouTube Music's own Lyrics tab, plain text (see `ytm::lyrics`).
+//! - YouTube Music's own Lyrics tab, plain text (see `music::lyrics`).
 //! - LRCLib directly, by the song's bare title, when the stream brought nothing from it.
 //! - The original's LRCLib lyrics, retimed for a speed edit with no synced lyrics.
 //!
@@ -426,7 +426,7 @@ pub struct Query<'a> {
     pub artist: &'a str,
     pub album: Option<&'a str>,
     pub duration: Option<u32>,
-    /// The title and artist to match by name alone (LRCLib): see `ytm::lyrics_names`.
+    /// The title and artist to match by name alone (LRCLib): see `music::lyrics_names`.
     pub bare_song: &'a str,
     pub main_artist: &'a str,
 }
@@ -450,7 +450,7 @@ impl Client {
     }
 
     /// Every source's lyrics for a song: the Better Lyrics stream, Unison and `youtube`
-    /// (YouTube Music's own, from `ytm::lyrics`) together, then LRCLib directly if the
+    /// (YouTube Music's own, from `music::lyrics`) together, then LRCLib directly if the
     /// stream brought nothing from it.
     pub async fn fetch(&self, q: &Query<'_>, youtube: impl Future<Output = anyhow::Result<Option<String>>>) -> anyhow::Result<LyricsSet> {
         let netease_on = NETEASE_ENABLED.load(Ordering::Relaxed);

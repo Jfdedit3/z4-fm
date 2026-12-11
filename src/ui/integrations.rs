@@ -35,9 +35,9 @@ impl App {
             title: t.title.clone(),
             artist: t.artist_line(),
             // Not an uploaded song's artist or album: only its uploader can open those.
-            artist_id: t.first_artist_id().filter(|id| !crate::ytm::uploaded(id)).map(str::to_owned),
+            artist_id: t.first_artist_id().filter(|id| !crate::music::uploaded(id)).map(str::to_owned),
             album: t.album.as_ref().map(|a| a.name.clone()),
-            album_id: t.album.as_ref().and_then(|a| a.id.clone()).filter(|id| !crate::ytm::uploaded(id)),
+            album_id: t.album.as_ref().and_then(|a| a.id.clone()).filter(|id| !crate::music::uploaded(id)),
             art: backend::art_url(t),
             artist_pic: t.first_artist_id().and_then(|id| self.artist_pics.get(id).cloned().flatten()),
             app_icon: self.app_icon,
@@ -182,7 +182,7 @@ impl App {
             cover_url: track.and_then(backend::art_url),
             playing: self.playing(),
             liked: self.heard_liked(),
-            disliked: track.is_some_and(|t| self.ratings.get(&t.id) == Some(crate::ytm::SongRating::Dislike)),
+            disliked: track.is_some_and(|t| self.ratings.get(&t.id) == Some(crate::music::SongRating::Dislike)),
             repeat: match self.queue.repeat {
                 super::Repeat::Off => crate::remote::RepeatMode::Off,
                 super::Repeat::All => crate::remote::RepeatMode::All,

@@ -1,6 +1,6 @@
 //! YouTube Music's own InnerTube API, as music.youtube.com calls it (the `WEB_REMIX`
 //! client): request context, signed-in or anonymous headers, visitor data and the
-//! current client version. Parsing lives in `z4-fm.rs`.
+//! current client version. Parsing lives in `music.rs`.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering::Relaxed;
@@ -76,7 +76,7 @@ impl std::error::Error for Unavailable {}
 
 impl Api {
     pub fn new(data_dir: &Path) -> Self {
-        let file = data_dir.join("ytmapi.json");
+        let file = data_dir.join("music_api.json");
         let web = std::fs::read(&file).ok().and_then(|b| serde_json::from_slice::<Web>(&b).ok());
         Self {
             file,

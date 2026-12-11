@@ -69,7 +69,7 @@ use crate::media::Media;
 use crate::model::{Card, Chip, Shelf, Target, Track};
 use crate::shader::Background;
 use crate::theme;
-use crate::ytm::Scope;
+use crate::music::Scope;
 use lists::{LIBRARY_SONGS, LIKED_MUSIC, Lists};
 use queue::Queue;
 use shuffle::{shuffle, shuffle_to_play};
@@ -366,7 +366,7 @@ enum Dialog {
     ConfirmAddDuplicates { playlist_id: String, playlist_title: String, tracks: Vec<Track>, duplicates: Vec<String> },
     /// `info` until it loads; `busy` while a change is on its way; `confirm_off` asks
     /// before turning collaboration off (that removes the collaborators).
-    Collaborate { id: String, info: Option<crate::ytm::Collaboration>, busy: bool, confirm_off: bool },
+    Collaborate { id: String, info: Option<crate::music::Collaboration>, busy: bool, confirm_off: bool },
     /// A song's length and credits (`track`).
     SongInfo { track: Track, credits: SongCredits },
     /// An album's or playlist's description, in full under its `title`.
@@ -377,7 +377,7 @@ enum Dialog {
 enum SongCredits {
     None,
     Loading,
-    Loaded(Vec<crate::ytm::Credit>),
+    Loaded(Vec<crate::music::Credit>),
     Failed,
 }
 
@@ -560,7 +560,7 @@ pub struct App {
     search_text: String,
     /// What was typed, the search terms for it, and the songs, artists and albums it
     /// most likely means.
-    suggestions: (String, Vec<crate::ytm::Suggestion>, Vec<Card>),
+    suggestions: (String, Vec<crate::music::Suggestion>, Vec<Card>),
     /// The suggestion picked with the arrow keys, which Enter searches (or, past the
     /// terms, plays or opens).
     suggest_sel: Option<usize>,
@@ -578,7 +578,7 @@ pub struct App {
     home_mood: bool,
     explore: Option<Explore>,
     /// The Moods & genres category last opened.
-    mood: Option<crate::ytm::MoodPage>,
+    mood: Option<crate::music::MoodPage>,
     search: Option<SearchResults>,
     /// The search tab picked (YT Music, Library, Uploads) and the search it was picked on:
     /// another search starts on YT Music.
@@ -740,7 +740,7 @@ pub struct App {
     video_choice: Option<VideoChoice>,
     /// Songs' music videos, for the Song/Video switch: looked up once each (`None`: it has
     /// none, or the answer hasn't come yet).
-    music_videos: std::collections::HashMap<String, Option<crate::ytm::MusicVideo>>,
+    music_videos: std::collections::HashMap<String, Option<crate::music::MusicVideo>>,
     /// Where the music plays ("Play on"), and its name, for when it's not there; and the
     /// sound cards last listed there.
     destination: crate::destination::Destination,
@@ -1098,7 +1098,7 @@ impl App {
         backend.set_locale(locale);
         let show_podcasts = get("podcasts").is_some_and(|v| v == "1");
         let show_comments = get("comments").is_some_and(|v| v == "1");
-        crate::ytm::set_podcasts(show_podcasts);
+        crate::music::set_podcasts(show_podcasts);
         // Load 1, which Home waits for (`home_load`).
         backend.request_load(Req::Home(None), 1);
         let start_choice = start_choice(&get("start_page").unwrap_or_default());
@@ -1592,7 +1592,7 @@ impl App {
     fn go(&mut self, page: Page) {
         // An episode's show stands where a song's artist does; it opens as the playlist it is.
         let page = match page {
-            Page::Artist(id) if crate::ytm::list_id(&id) != id => Page::Playlist(id),
+            Page::Artist(id) if crate::music::list_id(&id) != id => Page::Playlist(id),
             p => p,
         };
         self.np_open = false;

@@ -327,7 +327,7 @@ impl Session {
     }
 
     /// Upload a picture as a playlist's cover, as the pencil on its artwork does on
-    /// music.youtube.com: the id of the uploaded image, for `ytm::set_playlist_cover`.
+    /// music.youtube.com: the id of the uploaded image, for `music::set_playlist_cover`.
     pub async fn upload_playlist_cover(&self, http: &reqwest::Client, playlist_id: &str, jpeg: Vec<u8>) -> anyhow::Result<String> {
         let referer = format!("https://music.youtube.com/playlist?list={playlist_id}");
         let done = self.resumable(http, "https://music.youtube.com/playlist_image_upload/playlist_custom_thumbnail", &referer, String::new(), jpeg, 60).await?;

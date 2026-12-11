@@ -16,10 +16,8 @@
 # hub: src/ui/responses.rs
 # hub: src/ui/widgets.rs
 # hub: src/tray_android.rs
-# hub: src/z4-fm-api.rs
-# hub: src/z4-fm.rs
-# hub: src/ytm.rs
-# hub: src/ytmapi.rs
+# hub: src/music_api.rs
+# hub: src/music.rs
 # hub: locales/en-US/**
 
 # A single glob lets a PR change both the guide and locale files.

@@ -14,7 +14,7 @@ use super::{Action, App, LibTab, Page, Selection};
 use crate::backend::{ArtistReleaseLoad, PlaylistSort, SearchResults, SearchSection, compact};
 use crate::model::{Card, Link, ShelfKind, Target, Track};
 use crate::theme::{self, icon};
-use crate::ytm::Scope;
+use crate::music::Scope;
 
 const CARD: f32 = 180.0;
 
@@ -763,7 +763,7 @@ pub(super) fn browse_label(title: &str) -> &str {
 }
 
 /// A group of Moods & genres: its categories in as many columns as fit, each opening its page.
-fn mood_grid(ui: &mut Ui, g: &crate::ytm::MoodGroup, acts: &mut Vec<Action>) {
+fn mood_grid(ui: &mut Ui, g: &crate::music::MoodGroup, acts: &mut Vec<Action>) {
     let arr = arrive::group(ui, ("moods", &g.title));
     arrive::item(ui, arr, 0, 10.0, |ui| shelf_header(ui, browse_label(&g.title), None, None, None));
     let gap = 14.0;
@@ -782,7 +782,7 @@ fn mood_grid(ui: &mut Ui, g: &crate::ytm::MoodGroup, acts: &mut Vec<Action>) {
 }
 
 /// A category's button: its name, and the stripe of its own colour down the left edge.
-fn mood_button(ui: &mut Ui, m: &crate::ytm::Mood, w: f32) -> egui::Response {
+fn mood_button(ui: &mut Ui, m: &crate::music::Mood, w: f32) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 48.0), Sense::click());
     let title = browse_label(&m.title);
     let resp = named(resp, title).on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -1522,7 +1522,7 @@ fn artist(app: &mut App, ui: &mut Ui, id: &str, now: f64) {
         }).collect()
     };
     // An artist of your uploads: all your songs by them, as on the website.
-    let uploaded = crate::ytm::uploaded(id);
+    let uploaded = crate::music::uploaded(id);
     // Hero banner fading into the page.
     let w = ui.available_width();
     let hero_h = (w * 0.34).clamp(240.0, 380.0);
@@ -2640,7 +2640,7 @@ fn channel_picker(app: &mut App, ui: &mut Ui) {
     let Some(crate::backend::Channels { list, current, epoch }) = &app.channels else { return };
     // A brand channel often has the account's name: the handle, or "No channel" (as
     // YouTube's switcher says), tells them apart.
-    let label = |c: &crate::ytm::Channel| match (&c.handle, c.has_channel) {
+    let label = |c: &crate::music::Channel| match (&c.handle, c.has_channel) {
         (Some(h), _) => format!("{} ({h})", c.name),
         (None, false) => tr!("settings-no-channel", name = c.name.as_str()),
         (None, true) => c.name.clone(),

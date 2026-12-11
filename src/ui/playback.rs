@@ -395,7 +395,7 @@ impl App {
 
     /// Take up what another device was playing, paused at its start like a restored
     /// session, when it played there after anything played here.
-    pub(super) fn adopt_server_queue(&mut self, q: crate::ytm::ServerQueue) {
+    pub(super) fn adopt_server_queue(&mut self, q: crate::music::ServerQueue) {
         let Some(track) = q.tracks.get(q.index).cloned() else { return };
         let idle = !self.playing() && !self.buffering && !self.jam.active();
         // A minute's slack: this app's own plays reach that queue too.
@@ -568,7 +568,7 @@ impl App {
 
     /// The current song's music video, for its Song/Video switch. Asked for the first
     /// time it's wanted, once per song.
-    pub(super) fn song_video(&mut self) -> Option<&crate::ytm::MusicVideo> {
+    pub(super) fn song_video(&mut self) -> Option<&crate::music::MusicVideo> {
         let t = self.current().filter(|t| !t.has_video() && !self.jam.active())?;
         if !self.music_videos.contains_key(&t.id) {
             let t = t.clone();
@@ -578,7 +578,7 @@ impl App {
             if let Some(id) = &t.stands_for {
                 // A video liked on YouTube, listed as its matched song: that video is its own.
                 let video = Track { id: id.clone(), video: true, stands_for: None, ..t.clone() };
-                self.music_videos.insert(t.id, Some(crate::ytm::MusicVideo { video, offset_ms: 0 }));
+                self.music_videos.insert(t.id, Some(crate::music::MusicVideo { video, offset_ms: 0 }));
             } else {
                 self.music_videos.insert(t.id.clone(), None);
                 self.backend.request(Req::MusicVideo(t));
@@ -988,7 +988,7 @@ impl App {
     /// Settings › Playback › Show podcasts: Home and the library are asked for again, with
     /// or without them.
     pub(super) fn set_show_podcasts(&mut self) {
-        crate::ytm::set_podcasts(self.show_podcasts);
+        crate::music::set_podcasts(self.show_podcasts);
         if !self.show_podcasts && self.page == super::Page::Library(super::LibTab::Podcasts) {
             self.page = super::Page::Library(super::LibTab::Playlists);
         }

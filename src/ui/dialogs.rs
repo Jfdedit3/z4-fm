@@ -7,7 +7,7 @@ use egui::{Color32, Ui};
 use crate::backend::{CoverChange, Req};
 use crate::model::{Target, Track};
 use crate::theme;
-use crate::ytm::Duplicates;
+use crate::music::Duplicates;
 
 use super::{Action, App, Dialog, NewCover, Page, BackupPrompt, SongCredits, notes, pages, widgets};
 
@@ -403,8 +403,8 @@ impl App {
 
     /// The Collaborate dialog's body: the two switches, the invite link and who has
     /// joined. True once it's closed.
-    fn collaborate_dialog(&mut self, ui: &mut Ui, info: &mut Option<crate::ytm::Collaboration>, busy: &mut bool, confirm_off: &mut bool, accent: Color32) -> bool {
-        use crate::ytm::CollabChange;
+    fn collaborate_dialog(&mut self, ui: &mut Ui, info: &mut Option<crate::music::Collaboration>, busy: &mut bool, confirm_off: &mut bool, accent: Color32) -> bool {
+        use crate::music::CollabChange;
         let Some(c) = info.clone() else {
             ui.label(egui::RichText::new(crate::tr!("ui-loading")).font(theme::regular(14.0)).color(theme::text_dim()));
             ui.add_space(24.0);

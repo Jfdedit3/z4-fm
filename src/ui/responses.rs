@@ -9,7 +9,7 @@ use crate::audio::{AudioCmd, AudioEvent};
 use crate::backend::{LinkTo, LinkUse, PlaylistChange, Req, Resp, SearchSection};
 use crate::link::Link;
 use crate::model::{ShelfKind, Target, Track};
-use crate::ytm::{HomePage, Scope};
+use crate::music::{HomePage, Scope};
 
 use crate::remote::{Cmd, RepeatMode};
 
@@ -201,7 +201,7 @@ impl App {
             }
             Cmd::Dislike(v) => {
                 let Some(track) = self.playing_track().cloned() else { return };
-                let disliked = self.ratings.get(&track.id) == Some(crate::ytm::SongRating::Dislike);
+                let disliked = self.ratings.get(&track.id) == Some(crate::music::SongRating::Dislike);
                 let want = v.unwrap_or(!disliked);
                 if want && !disliked {
                     self.apply(Action::Dislike(track));
@@ -295,7 +295,7 @@ impl App {
             Resp::Suggest { query, round, terms, mut hits } => {
                 if round == self.suggest_round && self.search_text.trim() == query {
                     // Explicit songs stay out while those are hidden. (Episodes come only
-                    // with podcasts shown: see `ytm::suggestions`.)
+                    // with podcasts shown: see `music::suggestions`.)
                     hits.retain(|c| !matches!(&c.target, Target::Song(t) if self.hide_explicit && t.explicit));
                     self.suggestions = (query, terms, hits);
                     self.suggest_sel = None;
@@ -590,7 +590,7 @@ impl App {
             Resp::Disliked { video_id, skip_generation, ok } => {
                 let id = std::slice::from_ref(&video_id);
                 if ok {
-                    self.ratings.confirm(&video_id, crate::ytm::SongRating::Dislike);
+                    self.ratings.confirm(&video_id, crate::music::SongRating::Dislike);
                     self.lists.edits.confirm_likes(id, &[]);
                     if self.rating_settings.dislike_notices {
                         self.toast(crate::tr!("status-disliked"));
@@ -610,7 +610,7 @@ impl App {
             }
             Resp::RatingRemoved { video_id, was_disliked, ok } => {
                 if ok {
-                    self.ratings.confirm(&video_id, crate::ytm::SongRating::Indifferent);
+                    self.ratings.confirm(&video_id, crate::music::SongRating::Indifferent);
                     if was_disliked {
                         if self.rating_settings.dislike_notices {
                             self.toast(crate::tr!("status-undisliked"));

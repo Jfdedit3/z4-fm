@@ -9,6 +9,7 @@
 
 use std::path::Path;
 
+/// Kept as ytm-rs: existing sign-ins are stored under this service name.
 const SERVICE: &str = "ytm-rs";
 
 /// The credential names for `name`, scoped to the data folder when it isn't the

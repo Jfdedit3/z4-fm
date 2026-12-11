@@ -18,8 +18,8 @@ use anyhow::{Context, Result, bail};
 use futures_util::{StreamExt, stream};
 
 use crate::model::Track as YtTrack;
-use crate::ytm;
-use crate::ytmapi::Api;
+use crate::music;
+use crate::music_api::Api;
 use spotify::{Source, Track};
 
 /// Doubtful songs looked up at once for review (two signed-in searches each). More gets
@@ -839,7 +839,7 @@ impl Transfer {
                     let part_title = if parts.len() > 1 { format!("{title} ({})", n + 1) } else { title.to_owned() };
                     let first = &part[..part.len().min(BATCH)];
                     // Not retried here: one that timed out may still have made the playlist.
-                    let id = ytm::create_playlist_with(api, &part_title, first).await.context(crate::tr!("transfer-error-create"))?;
+                    let id = music::create_playlist_with(api, &part_title, first).await.context(crate::tr!("transfer-error-create"))?;
                     self.with_job(|j| {
                         j.created.push(id.clone());
                         j.added = base + first.len();
@@ -858,7 +858,7 @@ impl Transfer {
                 self.checkpoint().await?;
                 let batch = &part[done..(done + BATCH).min(part.len())];
                 // Adding skips songs already in the playlist, so a repeated batch is harmless.
-                retry(|| ytm::add_videos(api, &id, batch, ytm::Duplicates::Skip)).await.context(crate::tr!("transfer-error-add"))?;
+                retry(|| music::add_videos(api, &id, batch, music::Duplicates::Skip)).await.context(crate::tr!("transfer-error-add"))?;
                 self.with_job(|j| {
                     j.added = base + done + batch.len();
                     j.saving.0 = j.added;
@@ -886,7 +886,7 @@ impl Transfer {
             }
         };
         let read_liked = || async {
-            let lm = retry(|| ytm::playlist(api, "LM", true, Some(20_000))).await.context(crate::tr!("transfer-error-read-liked"))?;
+            let lm = retry(|| music::playlist(api, "LM", true, Some(20_000))).await.context(crate::tr!("transfer-error-read-liked"))?;
             anyhow::Ok(lm.tracks.into_iter().map(|t| t.id).collect::<HashSet<String>>())
         };
         let liked = read_liked().await?;
@@ -945,7 +945,7 @@ impl Transfer {
         loop {
             // Refusals are held seconds before they're answered: send a slow one again
             // right away (it isn't a refusal yet, so no pause).
-            let Ok(sent) = tokio::time::timeout(crate::backend::LIKE_WAIT, ytm::set_like(api, id, true)).await else {
+            let Ok(sent) = tokio::time::timeout(crate::backend::LIKE_WAIT, music::set_like(api, id, true)).await else {
                 log::debug!("like {id}: no answer in {:?}; sending it again", crate::backend::LIKE_WAIT);
                 hung += 1;
                 if hung == 10 {
@@ -1002,7 +1002,7 @@ async fn retry<T, F: std::future::Future<Output = Result<T>>>(mut f: impl FnMut(
 }
 
 fn signed_out(e: &anyhow::Error) -> bool {
-    e.chain().any(|c| c.downcast_ref::<crate::ytmapi::ApiError>().is_some_and(|a| a.status == 401))
+    e.chain().any(|c| c.downcast_ref::<crate::music_api::ApiError>().is_some_and(|a| a.status == 401))
 }
 
 /// What to search for, best first: the plain title and the main artist, the way a
@@ -1046,12 +1046,12 @@ async fn search_song(api: &Api, t: &Track) -> Result<Option<(YtTrack, bool)>> {
     };
     let queries = queries(t);
     for q in &queries {
-        let found = match ytm::search_songs_in_english(api, q, false).await {
+        let found = match music::search_songs_in_english(api, q, false).await {
             Ok(found) => found,
             // Refused even after retries: the account's search may still answer.
             Err(e) => {
                 log::debug!("transfer: signed-out search refused ({e:#}); searching signed in");
-                ytm::search_songs_in_english(api, q, true).await?
+                music::search_songs_in_english(api, q, true).await?
             }
         };
         add(&mut hits, found);
@@ -1060,7 +1060,7 @@ async fn search_song(api: &Api, t: &Track) -> Result<Option<(YtTrack, bool)>> {
         }
     }
     if api.account().is_some() {
-        match ytm::search_songs_in_english(api, &queries[0], true).await {
+        match music::search_songs_in_english(api, &queries[0], true).await {
             Ok(found) => add(&mut hits, found),
             Err(e) if hits.is_empty() => return Err(e),
             Err(e) => log::debug!("transfer: signed-in search: {e:#}"),
@@ -1082,9 +1082,9 @@ fn best(hits: &[YtTrack], t: &Track) -> Option<(YtTrack, bool)> {
 async fn candidates(api: &Api, t: &Track) -> Result<Vec<(YtTrack, bool)>> {
     let q = queries(t).swap_remove(0);
     let (songs, videos, signed_out) = tokio::join!(
-        ytm::search_songs_in_english(api, &q, true),
-        ytm::search_tracks_signed_in(api, &q, ytm::Filter::Videos),
-        ytm::search_songs_in_english(api, &q, false)
+        music::search_songs_in_english(api, &q, true),
+        music::search_tracks_signed_in(api, &q, music::Filter::Videos),
+        music::search_songs_in_english(api, &q, false)
     );
     let (songs, videos) = (songs?, videos?);
     let songs = songs.into_iter().take(5).chain(signed_out.unwrap_or_default().into_iter().take(5));
@@ -1380,7 +1380,7 @@ mod live {
     #[ignore]
     async fn session_live() {
         let dir = std::path::PathBuf::from(std::env::var("YTM_DATA_DIR").unwrap());
-        let api = crate::ytmapi::Api::new(&dir);
+        let api = crate::music_api::Api::new(&dir);
         let a = api.account().expect("no session in the vault");
         let names = |c: &str| c.split(';').filter_map(|kv| kv.trim().split_once('=').map(|(k, _)| k.to_owned())).collect::<Vec<_>>().join(",");
         println!("cookies: {}", names(&a.cookie));
@@ -1391,7 +1391,7 @@ mod live {
                 Err(e) => println!("[{round}] youtube.com check: {e:#}"),
             }
             match api.call("browse", serde_json::json!({"browseId": "FEmusic_liked_playlists"}), true).await {
-                Ok(v) => println!("[{round}] signed-in browse: logged_out={}", crate::ytmapi::logged_out(&v)),
+                Ok(v) => println!("[{round}] signed-in browse: logged_out={}", crate::music_api::logged_out(&v)),
                 Err(e) => println!("[{round}] signed-in browse: {e:#}"),
             }
             if round == 0 {
@@ -1412,19 +1412,19 @@ mod live {
     async fn bulk_live() {
         use futures_util::{StreamExt, stream};
         use std::time::Instant;
-        let _ = env_logger::builder().filter_level(log::LevelFilter::Warn).filter_module("ytm_rs::ytmapi", log::LevelFilter::Info).try_init();
+        let _ = env_logger::builder().filter_level(log::LevelFilter::Warn).filter_module("ytm_rs::music_api", log::LevelFilter::Info).try_init();
         let dir = std::path::PathBuf::from(std::env::var("YTM_DATA_DIR").unwrap());
-        let api = crate::ytmapi::Api::new(&dir);
+        let api = crate::music_api::Api::new(&dir);
         assert!(api.account().is_some(), "no session in the vault");
         let n: usize = std::env::var("YTM_BULK_N").ok().and_then(|v| v.parse().ok()).unwrap_or(150);
-        async fn listed(api: &crate::ytmapi::Api) -> std::collections::HashSet<String> {
-            crate::ytm::playlist(api, "LM", true, None).await.map(|p| p.tracks.into_iter().map(|t| t.id).collect()).unwrap_or_default()
+        async fn listed(api: &crate::music_api::Api) -> std::collections::HashSet<String> {
+            crate::music::playlist(api, "LM", true, None).await.map(|p| p.tracks.into_iter().map(|t| t.id).collect()).unwrap_or_default()
         }
 
         // Songs to work with, from a few searches.
         let mut tracks: Vec<super::Track> = Vec::new();
         for q in ["drake", "taylor swift", "the weeknd", "kendrick lamar", "billie eilish", "travis scott", "sza", "bad bunny", "doja cat", "post malone", "ariana grande", "frank ocean", "tyler the creator", "lana del rey", "j cole"] {
-            for t in crate::ytm::search_songs(&api, q, false).await.unwrap_or_default() {
+            for t in crate::music::search_songs(&api, q, false).await.unwrap_or_default() {
                 if tracks.len() < n && !tracks.iter().any(|x| x.name == t.title) {
                     tracks.push(super::Track { name: t.title.clone(), artists: t.artists.iter().map(|a| a.name.clone()).collect(), local: false, art: None, duration: None });
                 }
@@ -1468,11 +1468,11 @@ mod live {
     #[ignore]
     async fn unlike_all_live() {
         let dir = std::path::PathBuf::from(std::env::var("YTM_DATA_DIR").unwrap());
-        let api = crate::ytmapi::Api::new(&dir);
-        let ids: Vec<String> = crate::ytm::playlist(&api, "LM", true, None).await.unwrap().tracks.into_iter().map(|t| t.id).collect();
+        let api = crate::music_api::Api::new(&dir);
+        let ids: Vec<String> = crate::music::playlist(&api, "LM", true, None).await.unwrap().tracks.into_iter().map(|t| t.id).collect();
         let t = std::time::Instant::now();
         let (done, failed, _) = crate::backend::like_many(&api, ids.clone(), false, &Default::default(), |_, _| {}).await;
-        let left = crate::ytm::playlist(&api, "LM", true, None).await.map(|p| p.tracks.len()).unwrap_or(usize::MAX);
+        let left = crate::music::playlist(&api, "LM", true, None).await.map(|p| p.tracks.len()).unwrap_or(usize::MAX);
         println!("unlike all: {} listed, {} taken, {} refused in {:.1}s; Liked Music now lists {left}", ids.len(), done.len(), failed.len(), t.elapsed().as_secs_f32());
     }
 
@@ -1483,7 +1483,7 @@ mod live {
     #[ignore]
     async fn refusals_live() {
         let dir = std::env::temp_dir().join("ytm-rs-refusals-test");
-        let api = crate::ytmapi::Api::new(&dir);
+        let api = crate::music_api::Api::new(&dir);
         let visitor = api.visitor_data(false).await.unwrap();
         let http = crate::proxy::http();
         let queries = ["drake", "sza", "adele", "queen", "abba", "eminem", "rihanna", "beyonce", "coldplay", "muse"];
@@ -1528,8 +1528,8 @@ mod live {
         let n: usize = std::env::var("YTM_MATCH_N").ok().and_then(|v| v.parse().ok()).unwrap_or(200);
         let tracks: Vec<super::Track> = serde_json::from_value(v["tracks"].clone()).unwrap();
         let tracks: Vec<super::Track> = tracks.into_iter().filter(|t| !t.local).skip(std::env::var("YTM_MATCH_SKIP").ok().and_then(|v| v.parse().ok()).unwrap_or(0)).take(n).collect();
-        let _ = env_logger::builder().filter_level(log::LevelFilter::Warn).filter_module("ytm_rs::ytmapi", log::LevelFilter::Info).is_test(false).try_init();
-        let api = crate::ytmapi::Api::new(&std::env::temp_dir().join("ytm-rs-match-speed"));
+        let _ = env_logger::builder().filter_level(log::LevelFilter::Warn).filter_module("ytm_rs::music_api", log::LevelFilter::Info).is_test(false).try_init();
+        let api = crate::music_api::Api::new(&std::env::temp_dir().join("ytm-rs-match-speed"));
         assert!(api.account().is_none());
         let t0 = std::time::Instant::now();
         let results: Vec<_> = stream::iter(tracks.iter()).map(|t| super::search_song(&api, t)).buffer_unordered(std::env::var("YTM_CONC").ok().and_then(|v| v.parse().ok()).unwrap_or(super::SEARCHES)).collect().await;
@@ -1546,8 +1546,8 @@ mod live {
     #[ignore]
     async fn artist_thumbs_live() {
         let dir = std::env::temp_dir().join("ytm-rs-thumbs-test");
-        let api = crate::ytmapi::Api::new(&dir);
-        for c in crate::ytm::search_cards(&api, "drake", crate::ytm::Filter::Artists, false).await.unwrap().iter().take(5) {
+        let api = crate::music_api::Api::new(&dir);
+        for c in crate::music::search_cards(&api, "drake", crate::music::Filter::Artists, false).await.unwrap().iter().take(5) {
             println!("{}: {:?}", c.title, c.thumbs.iter().map(|t| format!("{}x{} {}", t.width, t.height, t.url)).collect::<Vec<_>>());
         }
     }
@@ -1558,7 +1558,7 @@ mod live {
     #[ignore]
     async fn liked_menu_live() {
         let dir = std::path::PathBuf::from(std::env::var("YTM_DATA_DIR").unwrap());
-        let api = crate::ytmapi::Api::new(&dir);
+        let api = crate::music_api::Api::new(&dir);
         assert!(api.account().is_some(), "no session in the vault");
         let v = api.call("browse", serde_json::json!({ "browseId": "VLLM" }), true).await.unwrap();
         let shelf = &v["contents"]["twoColumnBrowseResultsRenderer"]["secondaryContents"]["sectionListRenderer"]["contents"][0];
@@ -1585,12 +1585,12 @@ mod live {
     async fn removal_methods_live() {
         use std::time::{Duration, Instant};
         let dir = std::path::PathBuf::from(std::env::var("YTM_DATA_DIR").unwrap());
-        let api = crate::ytmapi::Api::new(&dir);
+        let api = crate::music_api::Api::new(&dir);
         assert!(api.account().is_some(), "no session in the vault");
-        async fn liked(api: &crate::ytmapi::Api) -> crate::backend::Collection {
-            crate::ytm::playlist(api, "LM", true, None).await.unwrap()
+        async fn liked(api: &crate::music_api::Api) -> crate::backend::Collection {
+            crate::music::playlist(api, "LM", true, None).await.unwrap()
         }
-        async fn watch(api: &crate::ytmapi::Api, ids: &[String], t: Instant) {
+        async fn watch(api: &crate::music_api::Api, ids: &[String], t: Instant) {
             for _ in 0..8 {
                 tokio::time::sleep(Duration::from_secs(4)).await;
                 let now: Vec<String> = liked(api).await.tracks.into_iter().map(|t| t.id).collect();
@@ -1603,7 +1603,7 @@ mod live {
         }
         let mut songs: Vec<String> = Vec::new();
         for q in ["drake", "taylor swift", "the weeknd", "kendrick lamar", "billie eilish", "travis scott"] {
-            for t in crate::ytm::search_songs(&api, q, true).await.unwrap() {
+            for t in crate::music::search_songs(&api, q, true).await.unwrap() {
                 if !songs.contains(&t.id) {
                     songs.push(t.id);
                 }
@@ -1612,7 +1612,7 @@ mod live {
         songs.truncate(60);
         println!("liking {} songs, 500 ms apart", songs.len());
         for id in songs.iter().rev() {
-            crate::ytm::set_like(&api, id, true).await.unwrap();
+            crate::music::set_like(&api, id, true).await.unwrap();
             tokio::time::sleep(Duration::from_millis(500)).await;
         }
         let t = Instant::now();
@@ -1634,7 +1634,7 @@ mod live {
         println!("A: {} unlikes, no gap", a.len());
         let t = Instant::now();
         for id in a {
-            if let Err(e) = crate::ytm::set_like(&api, id, false).await {
+            if let Err(e) = crate::music::set_like(&api, id, false).await {
                 println!("  unlike {id}: {e:#}");
             }
         }
@@ -1644,7 +1644,7 @@ mod live {
         let items: Vec<(String, String)> = b.iter().filter_map(|id| Some((id.clone(), set_of(id)?))).collect();
         println!("B: one Liked Music edit removing {} ({} had entry ids)", b.len(), items.len());
         let t = Instant::now();
-        match crate::ytm::remove_videos(&api, "LM", &items).await {
+        match crate::music::remove_videos(&api, "LM", &items).await {
             Ok(()) => println!("  edit taken in {:.1}s", t.elapsed().as_secs_f32()),
             Err(e) => println!("  edit: {e:#}"),
         }
@@ -1653,7 +1653,7 @@ mod live {
         println!("C: {} unlikes, 400 ms apart", c.len());
         let t = Instant::now();
         for id in c {
-            if let Err(e) = crate::ytm::set_like(&api, id, false).await {
+            if let Err(e) = crate::music::set_like(&api, id, false).await {
                 println!("  unlike {id}: {e:#}");
             }
             tokio::time::sleep(Duration::from_millis(400)).await;
@@ -1671,16 +1671,16 @@ mod live {
     async fn unlike_lag_live() {
         use std::time::{Duration, Instant};
         let dir = std::path::PathBuf::from(std::env::var("YTM_DATA_DIR").unwrap());
-        let api = crate::ytmapi::Api::new(&dir);
+        let api = crate::music_api::Api::new(&dir);
         assert!(api.account().is_some(), "no session in the vault");
         let n: usize = std::env::var("YTM_LAG_N").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
         let gap = Duration::from_millis(std::env::var("YTM_LAG_GAP").ok().and_then(|v| v.parse().ok()).unwrap_or(0));
-        async fn listed(api: &crate::ytmapi::Api) -> anyhow::Result<Vec<String>> {
-            Ok(crate::ytm::playlist(api, "LM", true, None).await?.tracks.into_iter().map(|t| t.id).collect())
+        async fn listed(api: &crate::music_api::Api) -> anyhow::Result<Vec<String>> {
+            Ok(crate::music::playlist(api, "LM", true, None).await?.tracks.into_iter().map(|t| t.id).collect())
         }
         // YTM_LAG_MODE=edit: one edit of the Liked Music playlist taking the entries out.
         let edit = std::env::var("YTM_LAG_MODE").is_ok_and(|m| m == "edit");
-        let lm = crate::ytm::playlist(&api, "LM", true, None).await.unwrap();
+        let lm = crate::music::playlist(&api, "LM", true, None).await.unwrap();
         let before: Vec<String> = lm.tracks.iter().map(|t| t.id.clone()).collect();
         let pick: Vec<String> = before.iter().take(n).cloned().collect();
         let sets: Vec<(String, String)> = lm.tracks.iter().zip(&lm.set_ids).take(n).filter_map(|(t, s)| Some((t.id.clone(), s.clone()?))).collect();
@@ -1688,13 +1688,13 @@ mod live {
         let t = Instant::now();
         if edit {
             println!("one playlist edit removing {}", sets.len());
-            if let Err(e) = crate::ytm::remove_videos(&api, "LM", &sets).await {
+            if let Err(e) = crate::music::remove_videos(&api, "LM", &sets).await {
                 println!("edit: {e:#}");
             }
         } else {
             println!("unliking one by one, {gap:?} apart");
             for id in &pick {
-                if let Err(e) = crate::ytm::set_like(&api, id, false).await {
+                if let Err(e) = crate::music::set_like(&api, id, false).await {
                     println!("unlike {id}: {e:#}");
                 }
                 tokio::time::sleep(gap).await;
@@ -1716,7 +1716,7 @@ mod live {
         }
         // Back as they were: oldest first, so the newest ends up on top again.
         for id in pick.iter().rev() {
-            if let Err(e) = crate::ytm::set_like(&api, id, true).await {
+            if let Err(e) = crate::music::set_like(&api, id, true).await {
                 println!("like {id}: {e:#}");
             }
             tokio::time::sleep(Duration::from_millis(600)).await;
@@ -1738,7 +1738,7 @@ mod live {
     #[ignore]
     async fn matching_live() {
         let dir = directories::ProjectDirs::from("", "", "ytm-rs").unwrap().data_dir().to_path_buf();
-        let api = crate::ytmapi::Api::new(&dir);
+        let api = crate::music_api::Api::new(&dir);
         assert!(api.account().is_some(), "not signed in");
         let songs: &[(&str, &[&str])] = &[
             ("GO (feat. Juice WRLD)", &["The Kid LAROI", "Juice WRLD"]),
@@ -1763,11 +1763,11 @@ mod live {
     #[ignore]
     async fn liked_music_live() {
         let dir = std::path::PathBuf::from(std::env::var("YTM_DATA_DIR").unwrap());
-        let api = crate::ytmapi::Api::new(&dir);
+        let api = crate::music_api::Api::new(&dir);
         assert!(api.account().is_some(), "no session in the vault");
         for limit in [100, 1000, 20_000] {
             let t = std::time::Instant::now();
-            match crate::ytm::playlist(&api, "LM", true, Some(limit)).await {
+            match crate::music::playlist(&api, "LM", true, Some(limit)).await {
                 Ok(p) => println!("limit {limit}: {} tracks in {:?}", p.tracks.len(), t.elapsed()),
                 Err(e) => println!("limit {limit}: {e:#}"),
             }

@@ -1,4 +1,4 @@
-//! App-side data types, parsed from YouTube Music's responses in `z4-fm.rs`.
+//! App-side data types, parsed from YouTube Music's responses in `music.rs`.
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Thumb {

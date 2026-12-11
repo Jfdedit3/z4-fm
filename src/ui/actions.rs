@@ -432,7 +432,7 @@ impl App {
                     t.duration = self.audio.status.stream_duration(self.generation).map(|d| d.as_secs() as u32);
                 }
                 // Uploads have none to ask for.
-                let credits = if crate::ytm::upload_entity(&t.id).is_none() {
+                let credits = if crate::music::upload_entity(&t.id).is_none() {
                     self.backend.request(Req::Credits(t.clone()));
                     SongCredits::Loading
                 } else {
@@ -442,7 +442,7 @@ impl App {
             }
             Action::Description(title, text) => self.dialog = Some(Dialog::Description { title, text }),
             Action::DeleteUpload(t) => {
-                if let Some(entity) = crate::ytm::upload_entity(&t.id) {
+                if let Some(entity) = crate::music::upload_entity(&t.id) {
                     self.dialog = Some(Dialog::ConfirmDeleteUpload { entity, title: t.title });
                 }
             }
@@ -877,18 +877,18 @@ impl App {
 /// Whether a link to it opens for others: an uploaded album's or artist's page opens
 /// only for the account that uploaded it.
 pub(super) fn shareable(target: &Target) -> bool {
-    !matches!(target, Target::Album(id) | Target::Artist(id) if crate::ytm::uploaded(id))
+    !matches!(target, Target::Album(id) | Target::Artist(id) if crate::music::uploaded(id))
 }
 
 fn share_url(target: &Target, plain: bool) -> String {
     let host = if plain { "www.youtube.com" } else { "music.youtube.com" };
     match target {
         Target::Song(t) => format!("https://{host}/watch?v={}", t.id),
-        Target::Playlist(id) => format!("https://{host}/playlist?list={}", crate::ytm::list_id(id)),
+        Target::Playlist(id) => format!("https://{host}/playlist?list={}", crate::music::list_id(id)),
         Target::Album(id) => {
             // An album's own page only exists on YouTube Music, but its playlist is the same
             // on youtube.com: a plain link uses it when a card or page has named it.
-            let list = if plain { crate::ytm::album_playlist_id(id) } else { None };
+            let list = if plain { crate::music::album_playlist_id(id) } else { None };
             match list {
                 Some(list) => format!("https://www.youtube.com/playlist?list={list}"),
                 None => format!("https://music.youtube.com/browse/{id}"),
@@ -1010,7 +1010,7 @@ mod share_tests {
 
     #[test]
     fn plain_album_links_use_the_albums_youtube_playlist() {
-        crate::ytm::remember_album_playlist("MPREbPLAINTEST", "OLAK5uy_test");
+        crate::music::remember_album_playlist("MPREbPLAINTEST", "OLAK5uy_test");
         assert_eq!(share_url(&Target::Album("MPREbPLAINTEST".into()), true), "https://www.youtube.com/playlist?list=OLAK5uy_test");
         // With the setting off, the album keeps its own YouTube Music page.
         assert_eq!(share_url(&Target::Album("MPREbPLAINTEST".into()), false), "https://music.youtube.com/browse/MPREbPLAINTEST");

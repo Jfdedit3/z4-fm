@@ -65,11 +65,9 @@ mod update;
 mod video;
 mod webmusic;
 mod ytdlp;
-#[path = "z4-fm.rs"]
-mod ytm;
+mod music;
 mod vault;
-#[path = "z4-fm-api.rs"]
-mod ytmapi;
+mod music_api;
 
 use std::sync::{Arc, OnceLock};
 
@@ -651,6 +649,7 @@ pub fn data_dir() -> std::path::PathBuf {
     if let Some(dir) = update::portable_dir() {
         return dir.join("data");
     }
+    // The folder keeps its old name: settings, cache and downloads of existing users live there.
     directories::ProjectDirs::from("", "", "ytm-rs").expect("no home directory").data_dir().to_path_buf()
 }
 
