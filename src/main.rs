@@ -373,6 +373,12 @@ fn main() -> eframe::Result {
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
+    // The sandbox has no $HOME, so the settings folder is the app's own one, set before
+    // anything reads it.
+    if let Some(dir) = app.internal_data_path() {
+        // SAFETY: no other thread is running yet.
+        unsafe { std::env::set_var("YTM_DATA_DIR", dir) };
+    }
     init_logging();
     let data_dir = data_dir();
     let _ = std::fs::create_dir_all(&data_dir);
@@ -650,7 +656,9 @@ pub fn data_dir() -> std::path::PathBuf {
         return dir.join("data");
     }
     // The folder keeps its old name: settings, cache and downloads of existing users live there.
-    directories::ProjectDirs::from("", "", "ytm-rs").expect("no home directory").data_dir().to_path_buf()
+    // A system without a home folder (Android) keeps them in a `data` folder of its own.
+    directories::ProjectDirs::from("", "", "ytm-rs")
+        .map_or_else(|| std::path::PathBuf::from("data"), |d| d.data_dir().to_path_buf())
 }
 
 #[cfg(test)]
