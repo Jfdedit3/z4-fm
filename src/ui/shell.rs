@@ -2729,7 +2729,7 @@ fn phone_bar(app: &mut App, ui: &mut Ui, now: f64) {
         widgets::paint_cover(ui, art, &t.thumbs, thumb_r, 1.0);
         let np_open = app.np_open;
         let name = if np_open { crate::tr!("ui-close-now-playing") } else { crate::tr!("ui-open-now-playing") };
-        let ar = named(ui.interact(art, ui.scope_id().with("np-art"), Sense::click()), &name);
+        let ar = named(ui.interact(art, ui.scope_id().with("np-art"), Sense::click()), name);
         if ar.clicked() {
             app.actions.push(Action::OpenNowPlaying(!np_open));
         }
@@ -2741,7 +2741,7 @@ fn phone_bar(app: &mut App, ui: &mut Ui, now: f64) {
     let pr = Rect::from_center_size(play_c, Vec2::splat(play_w));
     let presp = ui.interact(pr, ui.scope_id().with("play"), Sense::click());
     let pname = if playing { crate::tr!("ui-pause") } else { crate::tr!("ui-play") };
-    let presp = named(presp, &pname);
+    let presp = named(presp, pname);
     let scale = if presp.is_pointer_button_down_on() { 0.92 } else { 1.0 };
     use crate::preset::PlayButton;
     let kind = if app.look().app.accent_controls || app.accent_controls { PlayButton::Accent } else { app.look().chrome.play_button };
@@ -2789,7 +2789,7 @@ fn phone_bar(app: &mut App, ui: &mut Ui, now: f64) {
 
     // Next: the one control a finger reaches past Play for.
     let nr = Rect::from_center_size(next_c, Vec2::splat(next_w));
-    let nresp = named(ui.interact(nr, ui.scope_id().with("next"), Sense::click()), &crate::tr!("ui-next"));
+    let nresp = named(ui.interact(nr, ui.scope_id().with("next"), Sense::click()), crate::tr!("ui-next"));
     icon_at(ui, next_c, icon::SKIP_FORWARD, 24.0, theme::text());
     if nresp.clicked() {
         app.next();
