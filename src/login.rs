@@ -225,11 +225,11 @@ mod android {
         checked(&mut env)
     }
 
-    /// The app's `GoogleLogin` class, through the Activity's own class loader: FindClass
-    /// can't find an app class from this native thread.
+    /// The app's `GoogleLogin` class, through the Activity's package class loader (the
+    /// Activity itself is a framework class, so its own class loader is not the app's).
+    /// FindClass can't find an app class from this native thread either.
     fn helper<'local>(env: &mut JNIEnv<'local>, activity: &JObject<'local>) -> anyhow::Result<JObject<'local>> {
-        let class = env.call_method(activity, "getClass", "()Ljava/lang/Class;", &[])?.l()?;
-        let loader = env.call_method(&class, "getClassLoader", "()Ljava/lang/ClassLoader;", &[])?.l()?;
+        let loader = env.call_method(activity, "getClassLoader", "()Ljava/lang/ClassLoader;", &[])?.l()?;
         let name = env.new_string("app.z4fm.player.GoogleLogin")?;
         Ok(env.call_method(&loader, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;", &[JValue::Object(&name)])?.l()?)
     }
