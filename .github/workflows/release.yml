@@ -48,6 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
+      # The same version as numbers only, which is all the MSI takes.
+      msi: ${{ steps.v.outputs.msi }}
       nightly: ${{ steps.v.outputs.nightly }}
       skip: ${{ steps.v.outputs.skip }}
       android_signing: ${{ steps.android.outputs.configured }}
@@ -157,7 +159,7 @@ jobs:
           $wix = "${env:ProgramFiles(x86)}\WiX Toolset v3.14\bin"
           $wixobj = "installer\Output\z4-fm-${{ matrix.name }}.wixobj"
           $msi = "installer\Output\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.msi"
-          & "$wix\candle.exe" -nologo -arch "${{ matrix.name }}" "-dAppVersion=$env:VERSION" "-dBinDir=${{ matrix.bin }}" -out $wixobj installer\z4-fm.wxs
+          & "$wix\candle.exe" -nologo -arch "${{ matrix.name }}" "-dAppVersion=${{ needs.prepare.outputs.msi }}" "-dBinDir=${{ matrix.bin }}" -out $wixobj installer\z4-fm.wxs
           if ($LASTEXITCODE) { exit 1 }
           & "$wix\light.exe" -nologo -out $msi $wixobj
           if ($LASTEXITCODE) { exit 1 }

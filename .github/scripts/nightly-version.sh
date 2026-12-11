@@ -17,6 +17,7 @@ out=${GITHUB_OUTPUT:-/dev/stdout}
 cargo_ver=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
 if [ "${NIGHTLY:-}" != true ]; then
   echo "version=$cargo_ver" >> "$out"
+  echo "msi=$cargo_ver" >> "$out"
   exit 0
 fi
 if [ -n "$(git tag --points-at HEAD 'v*')" ]; then
@@ -55,3 +56,7 @@ done
 echo "Nightly $base-nightly.$build"
 echo "version=$base-nightly.$build" >> "$out"
 echo "nightly=$build" >> "$out"
+# The Windows MSI takes only numbers (x.x.x or x.x.x.x): the day of the year and the
+# day's build number become its fourth part, so each night's MSI is newer than the last.
+doy=$(date -u -d "${day:0:4}-${day:4:2}-${day:6:2}" +%j)
+echo "msi=$base.$((10#$doy * 100 + n))" >> "$out"
