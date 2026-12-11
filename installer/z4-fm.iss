@@ -74,6 +74,7 @@ Root: HKA; Subkey: "Software\Classes\ytm-rs\DefaultIcon"; ValueType: string; Val
 Root: HKA; Subkey: "Software\Classes\ytm-rs\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
 ; Settings › General › Open when you sign in writes this value; it goes with the app.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "ytm-rs"; Flags: uninsdeletevalue dontcreatekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "z4-fm"; Flags: uninsdeletevalue dontcreatekey
 
 [UninstallDelete]
 ; Installers downloaded by the in-app updater.

@@ -50,6 +50,17 @@ pub fn supported() -> bool {
     !crate::update::flatpak()
 }
 
+/// Remove the old Windows registry value left by previous branded releases.
+#[cfg(windows)]
+pub fn migrate_legacy() -> anyhow::Result<()> {
+    imp::migrate_legacy()
+}
+
+#[cfg(not(windows))]
+pub fn migrate_legacy() -> anyhow::Result<()> {
+    Ok(())
+}
+
 /// Have the system start this copy when the user signs in, or no longer. Copies share
 /// the one entry, so the last one that set it is the one that starts.
 pub fn set(on: bool) -> anyhow::Result<()> {
@@ -91,9 +102,20 @@ mod imp {
 
     const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
     const NAME: &str = "z4-fm";
+    const LEGACY_NAME: &str = "ytm-rs";
+
+    pub fn migrate_legacy() -> anyhow::Result<()> {
+        let (key, name) = (HSTRING::from(KEY), HSTRING::from(LEGACY_NAME));
+        let res = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, &key, &name) };
+        if res.is_err() && res != ERROR_FILE_NOT_FOUND {
+            res.ok()?;
+        }
+        Ok(())
+    }
 
     pub fn set(on: bool, exe: &Path) -> anyhow::Result<()> {
         let (key, name) = (HSTRING::from(KEY), HSTRING::from(NAME));
+        migrate_legacy()?;
         if !on {
             let res = unsafe { RegDeleteKeyValueW(HKEY_CURRENT_USER, &key, &name) };
             // Already gone is what was asked for.

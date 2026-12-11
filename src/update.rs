@@ -1,6 +1,6 @@
 //! Automatic updates from GitHub releases.
 //!
-//! The installed app (Inno Setup, per-user) checks the latest release at startup and
+//! The installed app (Inno Setup per-user or WiX MSI per-machine) checks the latest release at startup and
 //! every few hours, downloads a newer installer in the background, and runs it
 //! silently when the app closes, or right away when the user picks "Restart to
 //! update". The portable build (a `portable.txt` beside the exe) downloads the new
@@ -136,6 +136,10 @@ pub fn installed() -> bool {
         return bundle_of(&exe).is_some() && portable_dir().is_none();
     }
     if appimage_file().is_some() {
+        return true;
+    }
+    #[cfg(windows)]
+    if msi_installed() {
         return true;
     }
     let marker = if cfg!(windows) { "unins000.exe" } else { "install.txt" };
@@ -311,10 +315,35 @@ fn asset_name(version: &str) -> String {
     // ARM64 Windows builds have their own assets; x64 keeps the original names.
     let (suffix, setup) = if cfg!(target_os = "macos") {
         (format!("-macos-{arch}"), "dmg")
+    } else if cfg!(windows) && msi_installed() {
+        (if cfg!(target_arch = "aarch64") { "-arm64" } else { "" }.to_owned(), "msi")
     } else {
         (if cfg!(target_arch = "aarch64") { "-arm64" } else { "" }.to_owned(), "exe")
     };
     if portable { format!("z4-fm-portable-{version}{suffix}.zip") } else { format!("z4-fm-setup-{version}{suffix}.{setup}") }
+}
+
+/// The WiX package records this marker so updates keep the user's install method.
+#[cfg(windows)]
+fn msi_installed() -> bool {
+    use windows::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RegGetValueW};
+    use windows::core::w;
+    let mut installed = 0u32;
+    let mut size = std::mem::size_of_val(&installed) as u32;
+    // SAFETY: the output buffer and size match a DWORD value.
+    unsafe {
+        RegGetValueW(
+            HKEY_LOCAL_MACHINE,
+            w!(r"Software\Jfdedit3\Z4 FM"),
+            w!("Installed"),
+            RRF_RT_REG_DWORD,
+            None,
+            Some((&mut installed as *mut u32).cast()),
+            Some(&mut size),
+        )
+    }
+    .is_ok()
+        && installed == 1
 }
 
 /// The portable build's folder: the download ships a `portable.txt` beside the exe
@@ -415,7 +444,8 @@ fn wait_for_exit(pid: u32) {
 
 /// The staged helper: when this process was started as one, apply the update and
 /// return true (the caller exits). Arguments: the old process's id, the installer, the
-/// folder to install to, `/ALLUSERS` or `/CURRENTUSER`, and `1` to start the app after.
+/// folder to install to, `/ALLUSERS` or `/CURRENTUSER` for Inno Setup, and `1` to start
+/// the app after. MSI updates use msiexec and the package's own install scope.
 pub fn apply_main() -> bool {
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     if args.first().is_none_or(|a| a != APPLY_FLAG) {
@@ -431,12 +461,23 @@ pub fn apply_main() -> bool {
             a.push(value);
             a
         };
-        let status = Command::new(installer)
-            .args(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"])
-            .arg(scope)
-            .arg(arg("/DIR=", dir.as_os_str()))
-            .arg(arg("/LOG=", updates.join("install.log").as_os_str()))
-            .status();
+        let status = if installer.extension().is_some_and(|e| e.eq_ignore_ascii_case("msi")) {
+            let system = std::env::var_os("SystemRoot").map_or_else(|| PathBuf::from(r"C:\Windows"), PathBuf::from);
+            Command::new(system.join(r"System32\msiexec.exe"))
+                .args(["/i"])
+                .arg(installer)
+                .args(["/passive", "/norestart"])
+                .arg("/l*v")
+                .arg(updates.join("install.log"))
+                .status()
+        } else {
+            Command::new(installer)
+                .args(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"])
+                .arg(scope)
+                .arg(arg("/DIR=", dir.as_os_str()))
+                .arg(arg("/LOG=", updates.join("install.log").as_os_str()))
+                .status()
+        };
         // The next launch logs it (this process has no log of its own).
         let failed = match status {
             Ok(s) if s.success() => None,

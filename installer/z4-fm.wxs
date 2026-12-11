@@ -25,6 +25,14 @@
         <File Id="Z4FMExecutable" Source="$(var.BinDir)\z4-fm.exe" KeyPath="yes" />
         <File Id="Readme" Source="README.md" />
         <File Id="License" Source="LICENSE" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\ytm-rs" Type="string"
+                       Value="URL:ytm-rs Protocol" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\ytm-rs" Name="URL Protocol"
+                       Type="string" Value="" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\ytm-rs\DefaultIcon"
+                       Type="string" Value="[INSTALLFOLDER]z4-fm.exe,0" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\ytm-rs\shell\open\command"
+                       Type="string" Value="&quot;[INSTALLFOLDER]z4-fm.exe&quot; &quot;%1&quot;" />
       </Component>
     </ComponentGroup>
 
@@ -34,6 +42,8 @@
       <RemoveFolder Id="RemoveProgramMenuDir" On="uninstall" />
       <RegistryValue Root="HKLM" Key="Software\Jfdedit3\Z4 FM" Name="Installed"
                      Type="integer" Value="1" KeyPath="yes" />
+      <RemoveRegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                           Name="ytm-rs" Action="removeOnInstall" />
     </Component>
   </Product>
 </Wix>

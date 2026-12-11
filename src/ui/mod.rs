@@ -1571,6 +1571,9 @@ impl App {
         app.audio.set_skip_silence(app.skip_silence);
         app.set_eq();
         app.audio.set_stereo(app.stereo);
+        if crate::autostart::supported() && let Err(e) = crate::autostart::migrate_legacy() {
+            log::warn!("open when signing in: couldn't remove the old startup entry: {e:#}");
+        }
         // The entry starts the copy that wrote it: point it at this one, in case it moved.
         if app.autostart != crate::autostart::Start::Off
             && crate::autostart::supported()

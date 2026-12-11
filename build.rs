@@ -18,8 +18,15 @@ fn main() {
             // Export `RTSSHooksCompatibility` from the executable so RTSS can read it.
             println!("cargo:rustc-link-arg-bin=z4-fm=/EXPORT:RTSSHooksCompatibility,DATA");
         }
+        println!("cargo:rerun-if-env-changed=YTM_VERSION");
+        let app_version = std::env::var("YTM_VERSION").unwrap_or_else(|_| env!("CARGO_PKG_VERSION").to_owned());
         winresource::WindowsResource::new()
             .set_icon("assets/icon/icon.ico")
+            .set("FileDescription", "Z4 FM")
+            .set("ProductName", "Z4 FM")
+            .set("CompanyName", "Jfdedit3")
+            .set("FileVersion", &app_version)
+            .set("ProductVersion", &app_version)
             .set_manifest(MANIFEST)
             .compile()
             .expect("failed to embed Windows icon");

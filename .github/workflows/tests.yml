@@ -73,6 +73,24 @@ jobs:
         if: ${{ !cancelled() }}
         run: cargo clippy --locked --all-targets -- -D warnings
 
+  windows-arm64:
+    name: Windows ARM64 compile
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
+          targets: aarch64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: windows-arm64
+
+      - name: Compile Windows ARM64 app
+        run: cargo check --locked --target aarch64-pc-windows-msvc --bin z4-fm
+
   lyrics-worker:
     name: Lyrics Worker tests and Clippy
     runs-on: ubuntu-latest

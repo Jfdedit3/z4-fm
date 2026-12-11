@@ -109,7 +109,7 @@ This table reflects the artifacts and automated checks in the current GitHub Act
 
 | Platform | Release artifacts built | Automated checks |
 | --- | --- | --- |
-| Windows x64 and ARM64 | Setup EXE, MSI and portable ZIP for both architectures | Tests and Clippy run on Windows x64. ARM64 is built, but not run through the test job. |
+| Windows x64 and ARM64 | Setup EXE, MSI and portable ZIP for both architectures | Tests and Clippy run on Windows x64; the ARM64 target is cross-compiled in Tests. |
 | Linux x86-64 and ARM64 | x86-64 packages; ARM64 tarball and Debian package | Tests and Clippy run on Ubuntu x86-64. ARM64 packages are built, but not run through the test job. |
 | macOS Apple silicon (ARM64) | DMG installer | The release workflow builds and packages it; it does not run the app's test suite on macOS. No Intel DMG or macOS portable package is built by that workflow. |
 | Android ARM64 | APK when Android signing is configured | CI checks that the app compiles; it does not install or run the APK. |

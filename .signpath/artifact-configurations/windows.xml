@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The files the release workflow signs, as one artifact.
+
+  Copy this into the SignPath web app: your project, Artifact Configurations, Add,
+  Custom. Use the slug you give it as the SIGNPATH_ARTIFACT_CONFIGURATION_SLUG
+  repository variable. The zip is the artifact the workflow uploads: the app and the
+  two installers, in its root.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="z4-fm.exe">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="z4-fm-setup-*.exe">
+      <authenticode-sign />
+    </pe-file>
+    <msi-file path="z4-fm-setup-*.msi">
+      <authenticode-sign />
+    </msi-file>
+  </zip-file>
+</artifact-configuration>
