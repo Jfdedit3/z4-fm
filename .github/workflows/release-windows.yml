@@ -21,23 +21,18 @@ jobs:
   windows:
     needs: prepare
     runs-on: windows-latest
-    strategy:
-      matrix:
-        include:
-          - { target: "x86_64-pc-windows-msvc", suffix: "" }
-          - { target: "aarch64-pc-windows-msvc", suffix: "-arm64" }
     steps:
       - uses: actions/checkout@v5
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@master
         with:
-          target: ${{ matrix.target }}
+          target: x86_64-pc-windows-msvc
 
       - name: Build
         shell: pwsh
         run: |
-          cargo build --release --target ${{ matrix.target }}
+          cargo build --release --target x86_64-pc-windows-msvc
           if ($LASTEXITCODE) { exit 1 }
 
       - name: Build installer
@@ -52,14 +47,14 @@ jobs:
           WIN_PWD: ${{ secrets.WIN_PWD }}
         shell: pwsh
         run: |
-          $exe = "target\${{ matrix.target }}\release\z4-fm.exe"
+          $exe = "target\x86_64-pc-windows-msvc\release\z4-fm.exe"
           if ($null -ne $env:WIN_CER -and $null -ne $env:WIN_PWD) {
             [System.IO.File]::WriteAllBytes("$env:RUNNER_TEMP\win.pfx", [Convert]::FromBase64String($env:WIN_CER))
             & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $exe
             if ($LASTEXITCODE -ne 0) { exit 1 }
-            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-${{ needs.prepare.outputs.version }}${{ matrix.suffix }}.exe"
+            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-${{ needs.prepare.outputs.version }}.exe"
             if ($LASTEXITCODE -ne 0) { exit 1 }
-            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-${{ needs.prepare.outputs.version }}${{ matrix.suffix }}.msi"
+            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-${{ needs.prepare.outputs.version }}.msi"
             if ($LASTEXITCODE -ne 0) { exit 1 }
           } else {
             Write-Output "No signing cert configured — skipping signature"
@@ -68,9 +63,9 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: z4-fm-windows-${{ matrix.suffix }}-${{ needs.prepare.outputs.version }}
+          name: z4-fm-windows-x64-${{ needs.prepare.outputs.version }}
           path: |
-            target/${{ matrix.target }}/release/z4-fm.exe
-            installer/Output/z4-fm-setup-${{ needs.prepare.outputs.version }}${{ matrix.suffix }}.exe
-            installer/Output/z4-fm-setup-${{ needs.prepare.outputs.version }}${{ matrix.suffix }}.msi
+            target/x86_64-pc-windows-msvc/release/z4-fm.exe
+            installer/Output/z4-fm-setup-${{ needs.prepare.outputs.version }}.exe
+            installer/Output/z4-fm-setup-${{ needs.prepare.outputs.version }}.msi
           if-no-files-found: error
