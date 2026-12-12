@@ -390,19 +390,25 @@ mod win {
     }
 
     /// Register the `ytm-rs:` URL protocol for this user, pointing at this exe.
+    /// Register the `z4-fm:` URL protocol for this user, pointing at this exe.
+    /// Also keeps `ytm-rs:` pointing here so old links still work.
     /// Call only from an installed copy, so dev builds don't take the protocol over.
     pub fn register_protocol() {
         match std::env::current_exe() {
             Ok(exe) => {
-                if let Err(e) = register_at(HKEY_CURRENT_USER, r"Software\Classes\ytm-rs", &exe.to_string_lossy()) {
+                let exe = &exe.to_string_lossy();
+                if let Err(e) = register_at(HKEY_CURRENT_USER, r"Software\Classes\z4-fm", exe, "z4-fm") {
+                    log::warn!("registering the z4-fm: protocol: {e}");
+                }
+                if let Err(e) = register_at(HKEY_CURRENT_USER, r"Software\Classes\ytm-rs", exe, "ytm-rs") {
                     log::warn!("registering the ytm-rs: protocol: {e}");
                 }
             }
-            Err(e) => log::warn!("registering the ytm-rs: protocol: {e}"),
+            Err(e) => log::warn!("registering the z4-fm: protocol: {e}"),
         }
     }
 
-    pub(super) fn register_at(root: HKEY, key: &str, exe: &str) -> windows::core::Result<()> {
+    pub(super) fn register_at(root: HKEY, key: &str, exe: &str, protocol: &str) -> windows::core::Result<()> {
         let set = |sub: &str, name: &str, value: &str| -> windows::core::Result<()> {
             let path = if sub.is_empty() { key.to_string() } else { format!(r"{key}\{sub}") };
             let data: Vec<u16> = value.encode_utf16().chain(Some(0)).collect();
@@ -419,7 +425,7 @@ mod win {
             }
             .ok()
         };
-        set("", "", "URL:ytm-rs Protocol")?;
+        set("", "", &format!("URL:{protocol} Protocol"))?;
         set("", "URL Protocol", "")?;
         set("DefaultIcon", "", &format!("\"{exe}\",0"))?;
         set(r"shell\open\command", "", &format!("\"{exe}\" \"%1\""))

@@ -164,6 +164,26 @@ jobs:
           & "$wix\light.exe" -nologo -out $msi $wixobj
           if ($LASTEXITCODE) { exit 1 }
 
+      - name: Sign Windows binaries
+        env:
+          WIN_CER: ${{ secrets.WIN_CER_BASE64 }}
+          WIN_PWD: ${{ secrets.WIN_PWD }}
+        shell: pwsh
+        run: |
+          $exe = "${{ matrix.bin }}\z4-fm.exe"
+          if ($null -ne $env:WIN_CER -and $null -ne $env:WIN_PWD) {
+            [System.IO.File]::WriteAllBytes("$env:RUNNER_TEMP\win.pfx", [Convert]::FromBase64String($env:WIN_CER))
+            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $exe
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.exe"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.msi"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          } else {
+            Write-Output "No signing cert configured â€” skipping signature"
+          }
+          if ($LASTEXITCODE) { exit 1 }
+
       # The portable zip: the exe, the marker that makes it portable, README and LICENSE.
       - name: Build portable zip
         run: |

@@ -45,6 +45,7 @@ mod macos;
 mod m4a;
 mod media;
 mod model;
+mod migration;
 mod node;
 mod notify;
 mod open;
@@ -136,12 +137,14 @@ fn main() -> eframe::Result {
     } else if deeplink::forward_show() {
         return Ok(());
     }
+    migration::migrate_ytm_rs();
     init_logging();
     settle_window_system();
     trim_heap_periodically();
     update::clean_portable();
     stream::init_dev_hooks();
     proxy::init(&data_dir());
+    node::fetch_later(&reqwest::Client::new(), &data_dir());
     rtss::init(&data_dir());
 
     // Dev hook: YTM_BACKGROUND opens the window off-screen, unfocused and off the
@@ -380,6 +383,7 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
         // SAFETY: no other thread is running yet.
         unsafe { std::env::set_var("YTM_DATA_DIR", dir) };
     }
+    migration::migrate_ytm_rs();
     init_logging();
     let data_dir = data_dir();
     let _ = std::fs::create_dir_all(&data_dir);
