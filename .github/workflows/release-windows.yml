@@ -2,37 +2,31 @@ name: Release Windows
 
 on:
   workflow_dispatch:
-    inputs:
-      nightly:
-        description: 'Build a nightly'
-        type: boolean
-        default: false
 
 jobs:
   prepare:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
-      skip: ${{ steps.v.outputs.skip }}
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - id: v
-        env:
-          NIGHTLY: ${{ github.event_name == 'schedule' || inputs.nightly == true }}
-        run: bash .github/scripts/nightly-version.sh
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          echo "version=$version" >> $GITHUB_OUTPUT
+          echo "msi=$version" >> $GITHUB_OUTPUT
 
   windows:
     needs: prepare
-    if: needs.prepare.outputs.skip != 'true'
     runs-on: windows-latest
     strategy:
       matrix:
         include:
-          - { target: "x86_64-pc-windows-msvc", exe: "x64compatible", suffix: "" }
-          - { target: "aarch64-pc-windows-msvc", exe: "arm64", suffix: "-arm64" }
+          - { target: "x86_64-pc-windows-msvc", suffix: "" }
+          - { target: "aarch64-pc-windows-msvc", suffix: "-arm64" }
     steps:
       - uses: actions/checkout@v5
 
@@ -44,14 +38,13 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          $env:CARGO_TARGET_DIR = "target"
           cargo build --release --target ${{ matrix.target }}
           if ($LASTEXITCODE) { exit 1 }
 
       - name: Build installer
         shell: pwsh
         run: |
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q installer\z4-fm.iss "/DAppVersion=$env:VERSION"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q installer\z4-fm.iss "/DAppVersion=${{ needs.prepare.outputs.version }}"
           if ($LASTEXITCODE) { exit 1 }
 
       - name: Sign Windows binaries
@@ -65,9 +58,9 @@ jobs:
             [System.IO.File]::WriteAllBytes("$env:RUNNER_TEMP\win.pfx", [Convert]::FromBase64String($env:WIN_CER))
             & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $exe
             if ($LASTEXITCODE -ne 0) { exit 1 }
-            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.exe"
+            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-${{ needs.prepare.outputs.version }}${{ matrix.suffix }}.exe"
             if ($LASTEXITCODE -ne 0) { exit 1 }
-            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-$env:VERSION${{ matrix.suffix }}.msi"
+            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-${{ needs.prepare.outputs.version }}${{ matrix.suffix }}.msi"
             if ($LASTEXITCODE -ne 0) { exit 1 }
           } else {
             Write-Output "No signing cert configured — skipping signature"
@@ -76,9 +69,9 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: z4-fm-windows-${{ matrix.exe }}-${{ env.VERSION }}
+          name: z4-fm-windows-${{ matrix.suffix }}-${{ needs.prepare.outputs.version }}
           path: |
             target/${{ matrix.target }}/release/z4-fm.exe
-            installer/Output/z4-fm-setup-${{ env.VERSION }}${{ matrix.suffix }}.exe
-            installer/Output/z4-fm-setup-${{ env.VERSION }}${{ matrix.suffix }}.msi
+            installer/Output/z4-fm-setup-${{ needs.prepare.outputs.version }}${{ matrix.suffix }}.exe
+            installer/Output/z4-fm-setup-${{ needs.prepare.outputs.version }}${{ matrix.suffix }}.msi
           if-no-files-found: error
