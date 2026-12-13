@@ -48,20 +48,60 @@ jobs:
       - name: Check release executable startup
         shell: pwsh
         run: |
-          $profileDir = Join-Path $env:RUNNER_TEMP "z4-fm-startup-$env:GITHUB_RUN_ID"
+          $ErrorActionPreference = 'Stop'
+          $profileDir = Join-Path $env:RUNNER_TEMP ("z4-fm-startup-" + [Guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Force $profileDir | Out-Null
           $env:Z4_FM_DATA_DIR = $profileDir
           $env:YTM_DATA_DIR = $profileDir
           $env:YTM_LOG = Join-Path $profileDir 'startup.log'
           $env:RUST_BACKTRACE = '1'
-          $p = Start-Process -FilePath (Resolve-Path 'target/release/z4-fm.exe').Path -PassThru
+          $env:RUST_LOG = 'warn,z4_fm=info'
+          $exe = (Resolve-Path 'target/release/z4-fm.exe').Path
+          $startedAt = Get-Date
+          function Get-StartupProcesses {
+            @(Get-Process -Name 'z4-fm' -ErrorAction SilentlyContinue | Where-Object {
+              $_.Path -eq $exe -and $_.StartTime -ge $startedAt
+            })
+          }
+          $p = Start-Process -FilePath $exe -PassThru
           try {
-            Start-Sleep -Seconds 10
-            $p.Refresh()
-            if ($p.HasExited) { throw "Release executable exited during startup: $($p.ExitCode)" }
+            # On CI OpenGL may fail, causing the app to relaunch with --renderer-retry.
+            # Follow the actual executable, not only the original PID.
+            $deadline = (Get-Date).AddSeconds(45)
+            $readySince = $null
+            $readyPid = $null
+            $passed = $false
+            while ((Get-Date) -lt $deadline) {
+              Start-Sleep -Seconds 1
+              $p.Refresh()
+              if ($p.HasExited -and $p.ExitCode -ne 0) {
+                throw "Original executable exited with code $($p.ExitCode)."
+              }
+              $logs = if (Test-Path $env:YTM_LOG) { Get-Content $env:YTM_LOG -Raw -ErrorAction SilentlyContinue } else { '' }
+              if ($logs -match "thread 'main' panicked|crash: exception|fallback failed:") {
+                throw 'Fatal startup error in application log.'
+              }
+              $live = @(Get-StartupProcesses)
+              $window = $live | Where-Object { $_.MainWindowHandle -ne [IntPtr]::Zero } | Select-Object -First 1
+              if ($window -and $logs -match 'INFO\s+z4_fm\]\s+(gl|wgpu):') {
+                if ($readyPid -ne $window.Id) {
+                  $readyPid = $window.Id
+                  $readySince = Get-Date
+                }
+                if (((Get-Date) - $readySince).TotalSeconds -ge 5) {
+                  $passed = $true
+                  Write-Host "Startup passed: window and graphics initialized, PID $readyPid."
+                  break
+                }
+              } else {
+                $readySince = $null
+                $readyPid = $null
+              }
+            }
+            if (!$passed) { throw 'No initialized application window remained alive during startup.' }
           } finally {
-            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
-            if (Test-Path $env:YTM_LOG) { Get-Content $env:YTM_LOG -Tail 80 }
+            Get-StartupProcesses | Stop-Process -Force -ErrorAction SilentlyContinue
+            if (Test-Path $env:YTM_LOG) { Get-Content $env:YTM_LOG -Tail 100 }
           }
       - name: Sign Windows executable
         env:
