@@ -17,6 +17,8 @@ use openh264::formats::YUVSource;
 
 #[cfg(target_os = "android")]
 mod android;
+#[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+mod desktop;
 
 use crate::audio::AudioStatus;
 use crate::innertube::VideoStream;
@@ -495,14 +497,14 @@ pub struct Player {
 }
 
 impl Player {
-    pub fn start(stream: VideoStream, http: reqwest::Client, status: Arc<AudioStatus>) -> Self {
+    pub fn start(stream: VideoStream, http: reqwest::Client, status: Arc<AudioStatus>, hardware_decode: bool) -> Self {
         let height = stream.height;
         let shared = Arc::new(Shared::default());
         let (s, clock) = (shared.clone(), status.clone());
         std::thread::Builder::new()
             .name("video".into())
             .spawn(move || {
-                if let Err(e) = run(&stream, &http, &clock, &s) {
+                if let Err(e) = run(&stream, &http, &clock, &s, hardware_decode) {
                     log::warn!("video: {e:#}");
                     s.failed.store(true, Ordering::Relaxed);
                 }
@@ -645,7 +647,7 @@ fn to_image(yuv: &openh264::decoder::DecodedYUV, colors: Colors) -> egui::ColorI
     egui::ColorImage { size: [w, h], source_size: egui::vec2(w as f32, h as f32), pixels }
 }
 
-fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, shared: &Shared) -> anyhow::Result<()> {
+fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, shared: &Shared, hardware_decode: bool) -> anyhow::Result<()> {
     let rt = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
     // One for all of the video's requests: once on the second host, each goes there.
     let url = RefCell::new(stream.url.clone());
@@ -658,6 +660,12 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
     let fragments = find(index, &["sidx"]).and_then(|s| parse_index(s, stream.index.1 + 1)).filter(|f| !f.is_empty()).ok_or_else(|| anyhow::anyhow!("no index"))?;
     log::info!("video: {}x{}, {} fragments", stream.width, stream.height, fragments.len());
 
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+    let mut desktop_hardware = hardware_decode;
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+    let mut desktop_reported = false;
+    #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+    let _ = hardware_decode;
     let mut software_only = false;
     let mut decoder = new_stream_decoder(&track, stream.width, stream.height, software_only)?;
     let mut next = fragment_at(&fragments, status.position_smooth().as_secs_f64());
@@ -686,6 +694,51 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
         }
         let f = fragments[next];
         next += 1;
+        #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+        if desktop_hardware {
+            let attempt = (|| -> anyhow::Result<bool> {
+                anyhow::ensure!(f.size > 0 && f.size <= 32 * 1024 * 1024, "Unsupported hardware fragment size");
+                let bytes = download(f.offset, f.offset + f.size as u64 - 1).all()?;
+                desktop::decode_fragment(&track, &bytes, stream.width, stream.height, |frame| {
+                    if shared.stop.load(Ordering::Relaxed) { return false; }
+                    let now = status.position_smooth().as_secs_f64();
+                    if let Some(at) = seek_target(&fragments, next - 1, now, showing_from(last_out)) {
+                        restart = Some(at);
+                        return false;
+                    }
+                    if let Some(frame) = frame {
+                        last_out = frame.pts;
+                        if frame.pts < now - LATE { return true; }
+                        loop {
+                            if shared.stop.load(Ordering::Relaxed) { return false; }
+                            let now = status.position_smooth().as_secs_f64();
+                            if let Some(at) = seek_target(&fragments, next - 1, now, showing_from(frame.pts).min(frame.pts)) {
+                                restart = Some(at);
+                                return false;
+                            }
+                            if shared.frames.lock().unwrap().len() < READY { break; }
+                            std::thread::sleep(Duration::from_millis(10));
+                        }
+                        shared.frames.lock().unwrap().push_back(frame);
+                        if !desktop_reported {
+                            log::info!("video: FFmpeg hardware decoder is producing frames");
+                            desktop_reported = true;
+                        }
+                    }
+                    true
+                })
+            })();
+            match attempt {
+                Ok(true) => continue 'play,
+                Ok(false) => continue 'play,
+                Err(error) => {
+                    log::warn!("video: desktop hardware decoding failed ({error:#}); restarting with OpenH264");
+                    desktop_hardware = false;
+                    restart = Some(fragment_at(&fragments, status.position_smooth().as_secs_f64()));
+                    continue 'play;
+                }
+            }
+        }
         // Decoded as it arrives: each picture once its bytes are in, not after all of them.
         let mut dl = download(f.offset, f.offset + f.size as u64 - 1);
         let (mut bytes, mut done) = (Vec::with_capacity(f.size as usize), 0);

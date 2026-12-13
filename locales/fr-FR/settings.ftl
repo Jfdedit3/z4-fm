@@ -618,3 +618,6 @@ settings-profile-restore-desc = Restaure une sauvegarde Z4 FM au prochain lancem
 settings-profile-exported = Sauvegarde du profil enregistrée.
 settings-profile-restore-confirm = Remplacer les paramètres et fichiers de profil inclus au prochain démarrage ? Les fichiers actuels seront sauvegardés auparavant.
 settings-profile-restore-staged = Restauration programmée. Quittez complètement Z4 FM et relancez-le.
+
+settings-hardware-video = Décodage vidéo matériel (expérimental)
+settings-hardware-video-desc = Utilise FFmpeg depuis le PATH avec D3D11VA, VA-API ou VideoToolbox. Revient au décodage CPU en cas d’échec. Nécessite un GPU et un pilote compatibles.

@@ -702,6 +702,7 @@ pub struct App {
     mini_video: bool,
     /// The tallest a music video plays at, one of [`VIDEO_QUALITIES`].
     video_quality: u32,
+    hardware_decode: bool,
     /// The video on show or on its way, by id.
     video: Option<(String, Option<crate::video::Player>)>,
     video_frame: Option<egui::TextureHandle>,
@@ -1261,6 +1262,7 @@ impl App {
             show_video: dev_var("YTM_VIDEO").is_some() || get("show_video").is_some_and(|v| v == "1"),
             mini_video: get("mini_video").is_none_or(|v| v == "1"),
             video_quality: get("video_quality").and_then(|v| v.parse().ok()).filter(|h| VIDEO_QUALITIES.contains(h)).unwrap_or(720),
+            hardware_decode: get("hardware_decode").is_some_and(|v| v == "1"),
             video: None,
             video_frame: None,
             video_fill: get("video_fill").is_some_and(|v| v == "1"),
@@ -2648,6 +2650,7 @@ impl eframe::App for App {
         storage.set_string("show_video", b(self.show_video));
         storage.set_string("mini_video", b(self.mini_video));
         storage.set_string("video_quality", self.video_quality.to_string());
+        storage.set_string("hardware_decode", b(self.hardware_decode));
         storage.set_string("video_fill", b(self.video_fill));
         storage.set_string("ambient_light", b(self.ambient_light));
         storage.set_string("animated_covers", b(self.animated_covers));

@@ -346,3 +346,7 @@ New desktop profiles use the Z4 FM data directory; existing `ytm-rs` profiles an
 ### Profile backup (desktop)
 
 In Settings › Advanced › Storage, export a ZIP containing the last saved settings, offline playlists, the download index and custom theme. It does not contain OS credentials, secret files, cached media or downloaded songs. The archive is not encrypted; keep it private. Restore from the same section and fully quit and restart the app. A recovery ZIP is saved in the profile directory before replacement. The backup restores local metadata, not media files on another disk.
+
+### Experimental desktop hardware video decoding
+
+Enable it in Settings › Music videos. Install a recent FFmpeg build on PATH with D3D11VA (Windows), VA-API (Linux) or VideoToolbox (macOS). Z4 FM decodes H.264 fragments through that backend and transfers frames to its existing renderer; it does not use a zero-copy GPU pipeline. The option is off by default and falls back to OpenH264 if hardware setup, decoding, timing or the frame count fails. Android retains its existing MediaCodec backend. Actual performance depends on the GPU, driver and FFmpeg build.

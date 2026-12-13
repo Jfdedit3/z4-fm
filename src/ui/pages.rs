@@ -2930,6 +2930,16 @@ fn settings_videos(app: &mut App, ui: &mut Ui) {
             });
         });
         divider(ui);
+        #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
+        {
+            setting_row(ui, tr!("settings-hardware-video"), Some(tr!("settings-hardware-video-desc")), |ui| {
+                if toggle(ui, &mut app.hardware_decode, tr!("settings-hardware-video")).changed() {
+                    app.video = None;
+                    app.video_frame = None;
+                }
+            });
+            divider(ui);
+        }
         setting_row(ui, tr!("settings-mini-video"), Some(tr!("settings-mini-video-desc")), |ui| {
             toggle(ui, &mut app.mini_video, tr!("settings-mini-video"));
         });

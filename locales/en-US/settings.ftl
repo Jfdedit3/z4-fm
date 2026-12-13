@@ -650,3 +650,6 @@ settings-profile-restore-desc = Restore a Z4 FM backup on the next launch. Exist
 settings-profile-exported = Profile backup saved.
 settings-profile-restore-confirm = Replace the included settings and local profile files on the next launch? Your current files will be backed up first.
 settings-profile-restore-staged = Restore scheduled. Quit Z4 FM completely and reopen it.
+
+settings-hardware-video = Hardware video decoding (experimental)
+settings-hardware-video-desc = Use FFmpeg from PATH with D3D11VA, VA-API or VideoToolbox. Falls back to CPU decoding when unavailable. Requires a compatible GPU and driver.
