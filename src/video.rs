@@ -729,8 +729,7 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
                 })
             })();
             match attempt {
-                Ok(true) => continue 'play,
-                Ok(false) => continue 'play,
+                Ok(_) => continue 'play,
                 Err(error) => {
                     log::warn!("video: desktop hardware decoding failed ({error:#}); restarting with OpenH264");
                     desktop_hardware = false;

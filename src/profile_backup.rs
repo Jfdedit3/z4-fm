@@ -59,7 +59,7 @@ fn decode(bytes: &[u8]) -> Result<Entries> {
     let mut marker = false;
     for i in 0..zip.len() {
         let entry = zip.by_index(i)?;
-        let name = entry.name().to_owned();
+        let name = entry.name()?.into_owned();
         ensure!(!entry.is_dir() && entry.size() <= MAX_FILE, "Invalid or oversized backup entry");
         ensure!(name == MARKER || FILES.contains(&name.as_str()), "Unexpected backup entry: {name}");
         let mut data = Vec::new();
@@ -161,7 +161,7 @@ pub fn apply_pending(dir: &Path) -> Result<()> {
             }
             return Err(error).with_context(|| format!("Restore failed; recovery: {}", recovery.display()));
         }
-        replaced.push(name);
+        replaced.push(name.as_str());
     }
     fs::remove_file(working)?;
     log::info!("Profile restored; previous files: {}", recovery.display());

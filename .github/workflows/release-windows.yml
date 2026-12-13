@@ -28,6 +28,9 @@ jobs:
           & $rustup -y --default-toolchain 1.100.1 --default-host x86_64-pc-windows-msvc
           if ($LASTEXITCODE -ne 0) { throw 'Rust installation failed.' }
           "$env:CARGO_HOME\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: standalone-windows-x64
       - name: Determine version
         shell: pwsh
         run: |
