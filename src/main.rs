@@ -148,7 +148,6 @@ fn main() -> eframe::Result {
     update::clean_portable();
     stream::init_dev_hooks();
     proxy::init(&data_dir());
-    node::fetch_later(&reqwest::Client::new(), &data_dir());
     rtss::init(&data_dir());
 
     // Dev hook: YTM_BACKGROUND opens the window off-screen, unfocused and off the

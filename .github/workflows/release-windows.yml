@@ -8,6 +8,9 @@ on:
       - '.github/workflows/release-windows.yml'
       - '.github/scripts/sign-windows.ps1'
       - 'installer/**'
+      - 'src/node.rs'
+      - 'src/main.rs'
+      - 'src/backend.rs'
 
 permissions:
   contents: read
@@ -42,6 +45,24 @@ jobs:
         run: cargo test --locked
       - name: Build
         run: cargo build --release --locked --bin z4-fm
+      - name: Check release executable startup
+        shell: pwsh
+        run: |
+          $profileDir = Join-Path $env:RUNNER_TEMP "z4-fm-startup-$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory -Force $profileDir | Out-Null
+          $env:Z4_FM_DATA_DIR = $profileDir
+          $env:YTM_DATA_DIR = $profileDir
+          $env:YTM_LOG = Join-Path $profileDir 'startup.log'
+          $env:RUST_BACKTRACE = '1'
+          $p = Start-Process -FilePath (Resolve-Path 'target/release/z4-fm.exe').Path -PassThru
+          try {
+            Start-Sleep -Seconds 10
+            $p.Refresh()
+            if ($p.HasExited) { throw "Release executable exited during startup: $($p.ExitCode)" }
+          } finally {
+            if (!$p.HasExited) { Stop-Process -Id $p.Id -Force }
+            if (Test-Path $env:YTM_LOG) { Get-Content $env:YTM_LOG -Tail 80 }
+          }
       - name: Sign Windows executable
         env:
           WIN_CER: ${{ secrets.WIN_CER_BASE64 }}

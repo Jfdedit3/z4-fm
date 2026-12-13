@@ -1205,6 +1205,9 @@ impl Backend {
             log::warn!("proxy relay: {e:#}");
         }
         let backend = Self { rt: Arc::new(rt), api, tx, audio, wake, prefetched: Default::default(), staged: Default::default(), current: Default::default(), data_dir, lyrics, translate, jsc, premium: Arc::new(tokio::sync::Mutex::new(Err(None))), hq: Default::default(), backup_stream: Default::default(), clean: Default::default(), visionos_hls: Default::default(), refusals: Default::default(), songs: Default::default(), batch: Default::default(), new_playlists: Default::default() };
+        // The network runtime is ready now; scheduling from main() before this
+        // point panics because the GUI thread has no Tokio reactor.
+        crate::node::fetch_on(backend.rt.handle(), &crate::proxy::http(), &backend.data_dir);
         backend.keep_signed_in();
         Ok(backend)
     }

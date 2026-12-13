@@ -92,16 +92,31 @@ pub fn installed(http: &reqwest::Client, data_dir: &Path) -> Option<PathBuf> {
 /// Fetches Node in the background, if this platform has a build and a fetch isn't going
 /// already. A failure is only logged: songs go on with QuickJS, and the next one tries again.
 pub fn fetch_later(http: &reqwest::Client, data_dir: &Path) {
+    // Some callers run on the GUI thread, not in an async task.
+    // Never panic or claim the fetch slot when no runtime is available.
+    let Ok(runtime) = tokio::runtime::Handle::try_current() else { return };
+    fetch_on(&runtime, http, data_dir);
+}
+
+/// Schedule the optional download on the application's existing network runtime.
+pub fn fetch_on(runtime: &tokio::runtime::Handle, http: &reqwest::Client, data_dir: &Path) {
     if BUILD.is_none() || FETCHING.swap(true, Ordering::SeqCst) {
         return;
     }
+    struct FetchGuard;
+    impl Drop for FetchGuard {
+        fn drop(&mut self) {
+            FETCHING.store(false, Ordering::SeqCst);
+        }
+    }
+    let guard = FetchGuard;
     let (http, data_dir) = (http.clone(), data_dir.to_owned());
-    tokio::spawn(async move {
+    runtime.spawn(async move {
+        let _guard = guard;
         match fetch(&http, &data_dir).await {
             Ok(v) => log::info!("node: {v} ready"),
             Err(e) => log::warn!("node: couldn't fetch it: {e:#}"),
         }
-        FETCHING.store(false, Ordering::SeqCst);
     });
 }
 
@@ -185,6 +200,15 @@ fn extract(archive: &[u8], top: &str, zip: bool) -> anyhow::Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fetch_later_without_tokio_runtime_does_not_panic_or_claim_slot() {
+        assert!(tokio::runtime::Handle::try_current().is_err());
+        let dir = std::env::temp_dir().join(format!("z4-fm-node-no-runtime-{}", uuid::Uuid::new_v4()));
+        fetch_later(&reqwest::Client::new(), &dir);
+        assert!(!FETCHING.load(Ordering::SeqCst));
+        assert!(!dir.exists());
+    }
 
     #[test]
     fn picks_the_newest_lts_with_this_build() {
