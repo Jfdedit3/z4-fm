@@ -3063,6 +3063,29 @@ fn settings_storage(app: &mut App, ui: &mut Ui) {
                 app.dialog = Some(super::Dialog::ConfirmClearCache);
             }
         });
+        #[cfg(not(target_os = "android"))]
+        {
+            divider(ui);
+            setting_row(ui, tr!("settings-profile-export"), Some(tr!("settings-profile-export-desc")), |ui| {
+                if pill(ui, tr!("settings-download"), Some(icon::DOWNLOAD), false).clicked() {
+                    match crate::profile_backup::export_dialog(app.backend.data_dir()) {
+                        Ok(true) => app.toast(tr!("settings-profile-exported")),
+                        Ok(false) => {}
+                        Err(e) => app.toast(e.to_string()),
+                    }
+                }
+            });
+            divider(ui);
+            setting_row(ui, tr!("settings-profile-restore"), Some(tr!("settings-profile-restore-desc")), |ui| {
+                if pill(ui, tr!("settings-open"), Some(icon::FOLDER_OPEN), false).clicked() {
+                    match crate::profile_backup::restore_dialog(app.backend.data_dir()) {
+                        Ok(true) => app.toast(tr!("settings-profile-restore-staged")),
+                        Ok(false) => {}
+                        Err(e) => app.toast(e.to_string()),
+                    }
+                }
+            });
+        }
     });
 }
 

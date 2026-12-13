@@ -342,3 +342,7 @@ See everyone on the [contributors page](https://github.com/Jfdedit3/z4-fm/graphs
 ### Profile compatibility and energy saving
 
 New desktop profiles use the Z4 FM data directory; existing `ytm-rs` profiles and keyring entries stay in place to preserve settings and sign-ins. Both `Z4_FM_DATA_DIR` and the legacy `YTM_DATA_DIR` override are supported. Android checks for APK updates and offers the official download; Android's package installer handles installation and consent. Low power mode also suspends animated covers, reactive backdrops, the visualizer, and video ambient effects, while preserving the original preferences.
+
+### Profile backup (desktop)
+
+In Settings › Advanced › Storage, export a ZIP containing the last saved settings, offline playlists, the download index and custom theme. It does not contain OS credentials, secret files, cached media or downloaded songs. The archive is not encrypted; keep it private. Restore from the same section and fully quit and restart the app. A recovery ZIP is saved in the profile directory before replacement. The backup restores local metadata, not media files on another disk.

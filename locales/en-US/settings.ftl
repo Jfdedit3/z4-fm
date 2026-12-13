@@ -629,7 +629,7 @@ settings-log-files = Log files
 settings-log-files-desc = This run's z4-fm.log and the previous run's z4-fm.prev.log, to attach to a bug report.
 settings-export-logs = Export logs as ZIP
 settings-low-power = Low-power mode
-settings-low-power-desc = Reduce screen updates while music plays to use less CPU and battery. Controls remain responsive.
+settings-low-power-desc = Reduce visual refresh during music playback and suspend animated covers, reactive backgrounds, the visualizer and ambient effects. Audio quality is unchanged.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou and Better Lyrics TTML
 settings-about-themes-credit = Adapted from the Better Lyrics theme store; each card credits its creators
 settings-background = Background
@@ -642,3 +642,11 @@ settings-downloads-and-counting = { $count ->
    *[other] { $shown } downloads and counting
 }
 settings-counting-downloads = Counting downloads…
+
+settings-profile-export = Export profile (ZIP)
+settings-profile-export-desc = Save the last persisted settings, offline playlists, download index and custom theme. No credentials or media. The ZIP is not encrypted.
+settings-profile-restore = Restore profile (ZIP)
+settings-profile-restore-desc = Restore a Z4 FM backup on the next launch. Existing files are backed up first.
+settings-profile-exported = Profile backup saved.
+settings-profile-restore-confirm = Replace the included settings and local profile files on the next launch? Your current files will be backed up first.
+settings-profile-restore-staged = Restore scheduled. Quit Z4 FM completely and reopen it.

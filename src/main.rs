@@ -25,6 +25,8 @@ mod discord;
 #[cfg(target_os = "macos")]
 mod dock_icon;
 mod downloads;
+#[cfg(not(target_os = "android"))]
+mod profile_backup;
 mod hotkeys;
 mod images;
 mod jam;
@@ -138,6 +140,9 @@ fn main() -> eframe::Result {
         return Ok(());
     }
     init_logging();
+    if let Err(e) = profile_backup::apply_pending(&data_dir()) {
+        log::error!("profile restore: {e:#}");
+    }
     settle_window_system();
     trim_heap_periodically();
     update::clean_portable();

@@ -597,7 +597,7 @@ settings-log-files = Fichiers journaux
 settings-log-files-desc = z4-fm.log pour cette session et z4-fm.prev.log pour la précédente, à joindre à un rapport de bogue.
 settings-export-logs = Exporter les journaux en ZIP
 settings-low-power = Mode économie d’énergie
-settings-low-power-desc = Réduit la fréquence d’affichage pendant la lecture pour économiser le processeur et la batterie. Les commandes restent réactives.
+settings-low-power-desc = Réduit la fréquence d’affichage pendant la lecture et suspend les pochettes animées, les arrière-plans réactifs, le visualiseur et les effets ambiants. La qualité audio reste inchangée.
 settings-about-lyrics-sources = Better Lyrics API : LRCLIB, QQ, KuGou et Better Lyrics TTML
 settings-about-themes-credit = Adaptés du catalogue Better Lyrics. Chaque carte indique les auteurs du thème.
 settings-background = Arrière-plan
@@ -610,3 +610,11 @@ settings-downloads-and-counting = { $count ->
    *[other] Déjà { $shown } téléchargements
 }
 settings-counting-downloads = Comptage des téléchargements…
+
+settings-profile-export = Exporter le profil (ZIP)
+settings-profile-export-desc = Enregistre les derniers paramètres sauvegardés, les playlists hors ligne, l’index des téléchargements et le thème personnalisé. Aucun identifiant ni média. Le ZIP n’est pas chiffré.
+settings-profile-restore = Restaurer le profil (ZIP)
+settings-profile-restore-desc = Restaure une sauvegarde Z4 FM au prochain lancement. Les fichiers actuels sont sauvegardés auparavant.
+settings-profile-exported = Sauvegarde du profil enregistrée.
+settings-profile-restore-confirm = Remplacer les paramètres et fichiers de profil inclus au prochain démarrage ? Les fichiers actuels seront sauvegardés auparavant.
+settings-profile-restore-staged = Restauration programmée. Quittez complètement Z4 FM et relancez-le.

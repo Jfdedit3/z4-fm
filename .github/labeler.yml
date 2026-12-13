@@ -47,7 +47,7 @@
 "area: library":
   - changed-files:
       - any-glob-to-any-file:
-          - "src/{cache,downloads}.rs"
+          - "src/{cache,downloads,profile_backup}.rs"
           - src/transfer/**
           - "src/ui/{collections,find,lists,offline_playlists,ratings,related,saved,transfer,undo}.rs"
 
