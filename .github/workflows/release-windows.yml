@@ -2,65 +2,95 @@ name: Release Windows
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-windows.yml'
+      - '.github/scripts/sign-windows.ps1'
+      - 'installer/**'
+
+permissions:
+  contents: read
 
 jobs:
   windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
-
       - name: Install Rust
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           $env:RUSTUP_HOME = "$env:USERPROFILE\.rustup"
           $env:CARGO_HOME = "$env:USERPROFILE\.cargo"
-          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-          Invoke-WebRequest -Uri "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe" -OutFile "rustup-init.exe"
-          .\rustup-init.exe -y --default-toolchain stable --default-host x86_64-pc-windows-msvc
-          $env:Path = "$env:CARGO_HOME\bin;$env:Path"
-          rustc --version
-          cargo --version
-
+          $rustup = Join-Path $env:RUNNER_TEMP 'rustup-init.exe'
+          Invoke-WebRequest -Uri "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe" -OutFile $rustup
+          & $rustup -y --default-toolchain 1.100.1 --default-host x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Rust installation failed.' }
+          "$env:CARGO_HOME\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Determine version
+        shell: pwsh
+        run: |
+          $line = Get-Content Cargo.toml | Select-String '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+          if (-not $line) { throw 'Cargo package version not found.' }
+          $version = $line.Matches[0].Groups[1].Value
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Test
+        run: cargo test --locked
       - name: Build
-        shell: pwsh
-        run: |
-          $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"
-          cargo build --release --target x86_64-pc-windows-msvc
-          if ($LASTEXITCODE) { exit 1 }
-
-      - name: Build installer
-        shell: pwsh
-        run: |
-          $version = (Get-Content Cargo.toml | Select-String '^version' | Select-Object -First 1).Line -replace '.*"(.+)"', '$1'
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q installer\z4-fm.iss "/DAppVersion=$version"
-          if ($LASTEXITCODE) { exit 1 }
-
-      - name: Sign Windows binaries
+        run: cargo build --release --locked --bin z4-fm
+      - name: Sign Windows executable
         env:
           WIN_CER: ${{ secrets.WIN_CER_BASE64 }}
           WIN_PWD: ${{ secrets.WIN_PWD }}
         shell: pwsh
         run: |
-          $version = (Get-Content Cargo.toml | Select-String '^version' | Select-Object -First 1).Line -replace '.*"(.+)"', '$1'
-          $exe = "target\x86_64-pc-windows-msvc\release\z4-fm.exe"
-          if ($null -ne $env:WIN_CER -and $null -ne $env:WIN_PWD) {
-            [System.IO.File]::WriteAllBytes("$env:RUNNER_TEMP\win.pfx", [Convert]::FromBase64String($env:WIN_CER))
-            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $exe
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-$version.exe"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-            & signtool.exe sign /f "$env:RUNNER_TEMP\win.pfx" /p "$env:WIN_PWD" /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 "installer\Output\z4-fm-setup-$version.msi"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-          } else {
-            Write-Output "No signing cert configured — skipping signature"
+          & .github/scripts/sign-windows.ps1 -Files @("target\release\z4-fm.exe")
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "$([Environment]::GetFolderPath('ProgramFilesX86'))\Inno Setup 6\ISCC.exe" /Q "/DAppVersion=$env:VERSION" installer\z4-fm.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed.' }
+      - name: Install WiX Toolset
+        run: choco install wixtoolset --version=3.14.1.20250415 --no-progress -y
+      - name: Build MSI
+        shell: pwsh
+        run: |
+          $wix = "$([Environment]::GetFolderPath('ProgramFilesX86'))\WiX Toolset v3.14\bin"
+          $obj = "installer\Output\z4-fm-x64.wixobj"
+          $msi = "installer\Output\z4-fm-setup-$env:VERSION.msi"
+          & "$wix\candle.exe" -nologo -arch x64 "-dAppVersion=$env:VERSION" "-dBinDir=target\release" -out $obj installer\z4-fm.wxs
+          if ($LASTEXITCODE -ne 0) { throw 'WiX candle failed.' }
+          & "$wix\light.exe" -nologo -out $msi $obj
+          if ($LASTEXITCODE -ne 0) { throw 'WiX light failed.' }
+      - name: Sign Windows installers
+        env:
+          WIN_CER: ${{ secrets.WIN_CER_BASE64 }}
+          WIN_PWD: ${{ secrets.WIN_PWD }}
+        shell: pwsh
+        run: |
+          & .github/scripts/sign-windows.ps1 -Files @("installer\Output\z4-fm-setup-$env:VERSION.exe", "installer\Output\z4-fm-setup-$env:VERSION.msi")
+      - name: Build portable ZIP
+        shell: pwsh
+        run: |
+          $out = 'installer\Output\portable'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item 'target\release\z4-fm.exe', 'installer\portable.txt', 'README.md', 'LICENSE' $out
+          Compress-Archive -Path "$out\*" -DestinationPath "installer\Output\z4-fm-portable-$env:VERSION.zip"
+      - name: Verify required artifacts
+        shell: pwsh
+        run: |
+          foreach ($file in @("target\release\z4-fm.exe", "installer\Output\z4-fm-setup-$env:VERSION.exe", "installer\Output\z4-fm-setup-$env:VERSION.msi", "installer\Output\z4-fm-portable-$env:VERSION.zip")) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing artifact: $file" }
           }
-
-      - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: z4-fm-windows-x64
           path: |
-            target/x86_64-pc-windows-msvc/release/z4-fm.exe
+            target/release/z4-fm.exe
             installer/Output/z4-fm-setup-*.exe
             installer/Output/z4-fm-setup-*.msi
+            installer/Output/z4-fm-portable-*.zip
           if-no-files-found: error
