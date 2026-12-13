@@ -1564,7 +1564,7 @@ impl App {
         jam::dev_hooks(&mut app);
         app.audio.set_normalize(app.normalize);
         app.set_gapless();
-        app.audio.set_spectrum(app.visualizer);
+        app.audio.set_spectrum(app.visualizer && !app.low_power);
         app.set_crossfade();
         app.audio.set_crossfade_style(app.crossfade_style);
         app.audio.set_pause_fade(app.pause_fade);
@@ -2672,7 +2672,6 @@ impl eframe::App for App {
         storage.set_string("language", self.language.clone().unwrap_or_default());
         storage.set_string("auto_update", b(self.auto_update));
         storage.set_string("low_power", b(self.low_power));
-        storage.set_string("update_channel", String::from(if self.update_nightly { "nightly" } else { "stable" }));
         storage.set_string("update_channel", if self.update_nightly { "nightly" } else { "stable" }.to_owned());
         // eframe has just saved the window's geometry. Minimized or in the tray that's
         // 0×0 at -32000, which would reopen as a speck: keep the last real one instead.

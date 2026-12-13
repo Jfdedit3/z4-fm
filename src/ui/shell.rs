@@ -172,6 +172,7 @@ pub fn background_clock(app: &mut App, now: f64) {
     let elapsed = (now - app.last_frame).max(0.0);
     let dt = elapsed.min(0.1);
     app.last_frame = now;
+    if app.low_power { return; }
     // A theme's turning or pulsing cover keeps the wall clock's pace (paused too), times Background speed.
     app.layer_time += elapsed * app.bg_speed as f64;
     let b = &app.look().background;
@@ -243,7 +244,7 @@ pub fn background(app: &mut App, ui: &mut Ui, screen: Rect, now: f64) {
             // The crossfade to new art finishes even while paused.
             ui.ctx().request_repaint_after(std::time::Duration::from_millis(33));
         }
-        let level = if app.reactive_bg && app.playing() { (app.audio.status.level() - b.beat_threshold).max(0.0) * b.reactive } else { 0.0 };
+        let level = if !app.low_power && app.reactive_bg && app.playing() { (app.audio.status.level() - b.beat_threshold).max(0.0) * b.reactive } else { 0.0 };
         let still = mode == BgMode::CoverStatic;
         bg.paint(
             &painter,

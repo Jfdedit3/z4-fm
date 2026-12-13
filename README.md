@@ -118,7 +118,7 @@ This table reflects the artifacts and automated checks in the current GitHub Act
 
 Downloads are on the [latest release](https://github.com/Jfdedit3/z4-fm/releases/latest). Once installed, z4-fm keeps itself up to date; you can turn this off, or switch to nightly builds, in **Settings › About › Updates**.
 
-Update checks use GitHub's API, which allows 60 requests an hour without a token, shared by everyone on your IP address. Behind a busy VPN, proxy or shared network, that can run out. If Settings says GitHub is limiting update checks, create a [personal access token](https://github.com/settings/personal-access-tokens/new) (it needs no permissions; public repositories only) and set it as the `YTM_GITHUB_TOKEN` environment variable. z4-fm sends it only to `api.github.com`.
+Update checks use GitHub's API, which allows 60 requests an hour without a token, shared by everyone on your IP address. Behind a busy VPN, proxy or shared network, that can run out. If Settings says GitHub is limiting update checks, create a [personal access token](https://github.com/settings/personal-access-tokens/new) (it needs no permissions; public repositories only) and set it as the `Z4_FM_GITHUB_TOKEN` environment variable (the old `YTM_GITHUB_TOKEN` is still accepted). z4-fm sends it only to `api.github.com`.
 
 Z4 FM has no accounts of its own and collects no analytics, telemetry or crash reports. Some features send data to third-party services to work. See [Privacy](PRIVACY.md) for details on what each service receives and why.
 
@@ -338,3 +338,7 @@ Thanks to everyone who has sent code, features and fixes to z4-fm.
 </p>
 
 See everyone on the [contributors page](https://github.com/Jfdedit3/z4-fm/graphs/contributors).
+
+### Profile compatibility and energy saving
+
+New desktop profiles use the Z4 FM data directory; existing `ytm-rs` profiles and keyring entries stay in place to preserve settings and sign-ins. Both `Z4_FM_DATA_DIR` and the legacy `YTM_DATA_DIR` override are supported. Android checks for APK updates and offers the official download; Android's package installer handles installation and consent. Low power mode also suspends animated covers, reactive backdrops, the visualizer, and video ambient effects, while preserving the original preferences.

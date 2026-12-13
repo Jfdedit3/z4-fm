@@ -152,7 +152,7 @@ fn backdrop(app: &mut App, ui: &mut Ui, rect: Rect, clip: Rect, now: f64, behind
         // Turning, it needs room for its corners.
         let room = if layer.rotate_secs > 0.0 { 1.45 } else { 1.0 };
         bg.paint(&painter, rect, Params { time: 0.0, blend: 1.0, intensity: 0.0, saturation: layer.saturate.unwrap_or(b.saturation), dim: (layer.opacity * layer.brightness.unwrap_or(1.0) * auto_dim).min(1.0) * readable, scale: (b.scale * room) + pulse, contrast: 1.0, dither: b.dither, rotate, alpha: 1.0 });
-        if (layer.pulse_secs > 0.0 || layer.rotate_secs > 0.0) && app.playing() {
+        if !app.low_power && (layer.pulse_secs > 0.0 || layer.rotate_secs > 0.0) && app.playing() {
             ctx.request_repaint_after(std::time::Duration::from_millis(33));
         }
     }
@@ -160,7 +160,7 @@ fn backdrop(app: &mut App, ui: &mut Ui, rect: Rect, clip: Rect, now: f64, behind
         painter.rect_filled(rect, 0.0, look.solid());
     } else if themed && let Some(bg) = app.bg.as_ref().filter(|_| art) {
         let blend = theme::ease_in_out(((now - app.art_changed - b.crossfade_delay as f64) / b.crossfade_secs.max(0.05) as f64) as f32);
-        let level = if app.reactive_bg && app.playing() && b.mode != BgMode::CoverStatic { (app.audio.status.level() - b.beat_threshold).max(0.0) * b.reactive } else { 0.0 };
+        let level = if !app.low_power && app.reactive_bg && app.playing() && b.mode != BgMode::CoverStatic { (app.audio.status.level() - b.beat_threshold).max(0.0) * b.reactive } else { 0.0 };
         // Over a layer the dim is the canvas's opacity (the theme's `opacity`): the
         // layer shows through instead of black, so only `auto_dim` darkens it.
         let (dim, alpha) = if b.layer.is_some() { (auto_dim.min(1.0) * readable, b.np_dim) } else { ((b.np_dim * auto_dim).min(1.0) * readable, 1.0) };
@@ -233,10 +233,10 @@ fn backdrop(app: &mut App, ui: &mut Ui, rect: Rect, clip: Rect, now: f64, behind
             super::shell::overlay_light(&painter, rect, o, app.accent_color());
         }
     }
-    if themed && app.ambient_light && app.shown_video().is_some() {
+    if themed && !app.low_power && app.ambient_light && app.shown_video().is_some() {
         paint_glow(app, ui, rect, clip);
     }
-    if app.visualizer && app.playing() && app.shown_video().is_none() {
+    if !app.low_power && app.visualizer && app.playing() && app.shown_video().is_none() {
         visualizer(app, &painter, rect);
         // The bars change every ~21 ms: 30 fps, like the animated layer, without drawing
         // Now playing at the screen's full rate.
@@ -1995,7 +1995,7 @@ impl CoverClip {
 /// The animated cover's latest frame, and how far it has faded in. Keeps the clip in step
 /// with the song.
 fn cover_clip(app: &mut App, ctx: &egui::Context, track: &crate::model::Track, px: u32, now: f64) -> Option<(egui::TextureHandle, f32)> {
-    if !app.animated_covers {
+    if app.low_power || !app.animated_covers {
         app.drop_cover_clip(now);
         return None;
     }
@@ -2094,7 +2094,7 @@ pub(super) fn video_frame(app: &mut App, ctx: &egui::Context, track: &crate::mod
     }
     if let Some(frame) = player.take_due() {
         // The background following the picture, a few times a second.
-        if app.look().background.video_backdrop && ctx.input(|i| i.time) - app.video_art_at > 0.25 {
+        if !app.low_power && app.look().background.video_backdrop && ctx.input(|i| i.time) - app.video_art_at > 0.25 {
             app.video_art_at = ctx.input(|i| i.time);
             if let (Some(bg), Some(mut art)) = (&app.bg, crate::art::from_frame(&frame.image)) {
                 let v = crate::preset::active().background.video;
@@ -2106,7 +2106,7 @@ pub(super) fn video_frame(app: &mut App, ctx: &egui::Context, track: &crate::mod
                 bg.set_live(art);
             }
         }
-        if app.ambient_light {
+        if !app.low_power && app.ambient_light {
             let colors = crate::video::glow_colors(&frame.image);
             match &mut app.glow {
                 Some(glow) => glow.target = colors,
@@ -2255,7 +2255,9 @@ fn synced(app: &mut App, ui: &mut Ui, rect: Rect, id: &str, lyrics: &Lyrics, now
         app.actions.push(Action::Seek(at.max(0.0) as f32));
     }
     if out.animating && !app.window_hidden {
-        if app.lyrics_full_rate {
+        if app.low_power {
+            super::pace::repaint_after(ui.ctx(), std::time::Duration::from_millis(100));
+        } else if app.lyrics_full_rate {
             // As fast as the screen shows them: vsync, or `pace::frame`, sets the rate.
             app.full_rate_frame = true;
             ui.ctx().request_repaint();

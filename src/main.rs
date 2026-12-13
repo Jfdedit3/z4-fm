@@ -137,7 +137,6 @@ fn main() -> eframe::Result {
     } else if deeplink::forward_show() {
         return Ok(());
     }
-    migration::migrate_ytm_rs();
     init_logging();
     settle_window_system();
     trim_heap_periodically();
@@ -383,7 +382,6 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
         // SAFETY: no other thread is running yet.
         unsafe { std::env::set_var("YTM_DATA_DIR", dir) };
     }
-    migration::migrate_ytm_rs();
     init_logging();
     let data_dir = data_dir();
     let _ = std::fs::create_dir_all(&data_dir);
@@ -473,7 +471,7 @@ fn hwnd(_: &eframe::CreationContext) -> Option<*mut std::ffi::c_void> {
 fn init_logging() {
     let mut builder = env_logger::Builder::from_env(
         // A test build can be made more talkative: YTM_DEFAULT_LOG=warn,ytm_rs=debug cargo build.
-        env_logger::Env::default().default_filter_or(option_env!("YTM_DEFAULT_LOG").unwrap_or("warn,ytm_rs=info")),
+        env_logger::Env::default().default_filter_or(option_env!("YTM_DEFAULT_LOG").unwrap_or("warn,z4_fm=info")),
     );
     // Dev hook: YTM_LOG=<path> logs there (test runs beside a running copy).
     if let Some(path) = std::env::var_os("YTM_LOG") {
@@ -654,16 +652,13 @@ fn settle_window_system() {
 }
 
 pub fn data_dir() -> std::path::PathBuf {
-    if let Some(d) = std::env::var_os("YTM_DATA_DIR") {
+    if let Some(d) = std::env::var_os("Z4_FM_DATA_DIR").or_else(|| std::env::var_os("YTM_DATA_DIR")) {
         return d.into();
     }
     if let Some(dir) = update::portable_dir() {
         return dir.join("data");
     }
-    // The folder keeps its old name: settings, cache and downloads of existing users live there.
-    // A system without a home folder (Android) keeps them in a `data` folder of its own.
-    directories::ProjectDirs::from("", "", "ytm-rs")
-        .map_or_else(|| std::path::PathBuf::from("data"), |d| d.data_dir().to_path_buf())
+    migration::default_data_dir()
 }
 
 #[cfg(test)]

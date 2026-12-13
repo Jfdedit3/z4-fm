@@ -18,8 +18,9 @@ fn main() {
             // Export `RTSSHooksCompatibility` from the executable so RTSS can read it.
             println!("cargo:rustc-link-arg-bin=z4-fm=/EXPORT:RTSSHooksCompatibility,DATA");
         }
+        println!("cargo:rerun-if-env-changed=Z4_FM_VERSION");
         println!("cargo:rerun-if-env-changed=YTM_VERSION");
-        let app_version = std::env::var("YTM_VERSION").unwrap_or_else(|_| env!("CARGO_PKG_VERSION").to_owned());
+        let app_version = std::env::var("Z4_FM_VERSION").ok().filter(|v| !v.is_empty()).or_else(|| std::env::var("YTM_VERSION").ok().filter(|v| !v.is_empty())).unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_owned());
         winresource::WindowsResource::new()
             .set_icon("assets/icon/icon.ico")
             .set("FileDescription", "Z4 FM")
@@ -54,7 +55,10 @@ fn lastfm_key() {
     println!("cargo:rerun-if-env-changed=YTM_LASTFM_API_KEY");
     println!("cargo:rerun-if-env-changed=YTM_LASTFM_API_SECRET");
     let var = |name| std::env::var(name).map(|v| v.trim().to_owned()).unwrap_or_default();
-    let (key, secret) = (var("YTM_LASTFM_API_KEY"), var("YTM_LASTFM_API_SECRET"));
+    println!("cargo:rerun-if-env-changed=Z4_FM_LASTFM_API_KEY");
+    println!("cargo:rerun-if-env-changed=Z4_FM_LASTFM_API_SECRET");
+    let prefer = |new, old| { let value = var(new); if value.is_empty() { var(old) } else { value } };
+    let (key, secret) = (prefer("Z4_FM_LASTFM_API_KEY", "YTM_LASTFM_API_KEY"), prefer("Z4_FM_LASTFM_API_SECRET", "YTM_LASTFM_API_SECRET"));
     let out = if key.is_empty() || secret.is_empty() {
         "None".to_owned()
     } else {

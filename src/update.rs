@@ -112,11 +112,11 @@ const NIGHTLY: &str = "-nightly.";
 /// nightly is the version it leads up to with its build number
 /// (`0.4.1-nightly.20261126` from Cargo.toml's 0.4.0), or Cargo.toml's.
 pub fn build_version() -> String {
-    option_env!("YTM_VERSION").filter(|v| !v.is_empty()).unwrap_or(env!("CARGO_PKG_VERSION")).to_owned()
+    option_env!("Z4_FM_VERSION").filter(|v| !v.is_empty()).or_else(|| option_env!("YTM_VERSION").filter(|v| !v.is_empty())).unwrap_or(env!("CARGO_PKG_VERSION")).to_owned()
 }
 
 pub fn current_version() -> String {
-    std::env::var("YTM_UPDATE_AS").unwrap_or_else(|_| build_version())
+    std::env::var("Z4_FM_UPDATE_AS").or_else(|_| std::env::var("YTM_UPDATE_AS")).unwrap_or_else(|_| build_version())
 }
 
 /// Whether `version` is a nightly build's.
@@ -223,7 +223,7 @@ fn in_flatpak(info: &Path, pretend: bool) -> bool {
 /// Whether a package manager owns this copy (the .deb, the Arch package, the .rpm or a
 /// Flatpak), or it's an AppImage with no file to replace: it only says a new version is out.
 pub fn packaged() -> bool {
-    flatpak() || deb() || pacman() || rpm() || (appimage() && appimage_file().is_none())
+    cfg!(target_os = "android") || flatpak() || deb() || pacman() || rpm() || (appimage() && appimage_file().is_none())
 }
 
 /// What to do with the new version, for a copy a package manager owns. A Flatpak
@@ -293,6 +293,9 @@ pub(crate) fn bundle_of(exe: &Path) -> Option<&Path> {
 
 /// The release asset this copy updates from.
 fn asset_name(version: &str) -> String {
+    if cfg!(target_os = "android") {
+        return "z4-fm-android-arm64.apk".to_owned();
+    }
     let portable = portable_dir().is_some();
     let arch = std::env::consts::ARCH;
     if cfg!(target_os = "linux") && pacman() {
@@ -725,7 +728,7 @@ impl Updater {
         let http = client()?;
         // The list, on stable too: GitHub's latest release is the one copies before 2.0.3
         // read, so it can stay the 2.0.3 that brings 2.0.2 back to 0.x while 0.x goes on.
-        let feed = std::env::var("YTM_UPDATE_FEED").unwrap_or_else(|_| format!("{ALL_RELEASES}?per_page=30"));
+        let feed = std::env::var("Z4_FM_UPDATE_FEED").or_else(|_| std::env::var("YTM_UPDATE_FEED")).unwrap_or_else(|_| format!("{ALL_RELEASES}?per_page=30"));
         let feed: serde_json::Value = github_api(&http, &feed).await?.json().await?;
         let release = pick_release(feed, nightly).ok_or_else(|| anyhow::anyhow!("no releases found"))?;
         let tag = release["tag_name"].as_str().unwrap_or_default();
@@ -1071,12 +1074,14 @@ impl std::error::Error for RateLimited {}
 
 /// A GitHub token for a higher API rate limit. Not `GITHUB_TOKEN`: plenty of people have
 /// one of those set for other tools, with more access than this needs.
-const TOKEN_VAR: &str = "YTM_GITHUB_TOKEN";
+const TOKEN_VAR: &str = "Z4_FM_GITHUB_TOKEN";
 
 /// GET `url`, with the token in `YTM_GITHUB_TOKEN` if it's for GitHub's API (never for a
 /// download or another feed). A refusal for the rate limit is a [`RateLimited`] error.
 pub(crate) async fn github_api(http: &reqwest::Client, url: &str) -> anyhow::Result<reqwest::Response> {
-    let token = std::env::var(TOKEN_VAR).ok().map(|t| t.trim().to_owned()).filter(|t| !t.is_empty() && url.starts_with("https://api.github.com/"));
+    let token = std::env::var(TOKEN_VAR).ok().filter(|t| !t.trim().is_empty())
+        .or_else(|| std::env::var("YTM_GITHUB_TOKEN").ok())
+        .map(|t| t.trim().to_owned()).filter(|t| !t.is_empty() && url.starts_with("https://api.github.com/"));
     let mut req = http.get(url).timeout(Duration::from_secs(60));
     if let Some(t) = &token {
         req = req.bearer_auth(t);

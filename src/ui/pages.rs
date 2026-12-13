@@ -2765,6 +2765,7 @@ fn settings_playback(app: &mut App, ui: &mut Ui) {
         divider(ui);
         setting_row(ui, tr!("settings-low-power"), Some(tr!("settings-low-power-desc")), |ui| {
             if toggle(ui, &mut app.low_power, tr!("settings-low-power")).changed() {
+                app.audio.set_spectrum(app.visualizer && !app.low_power);
                 ui.ctx().request_repaint();
             }
         });
@@ -3437,7 +3438,7 @@ fn settings_appearance(app: &mut App, ui: &mut Ui) {
         divider(ui);
         setting_row(ui, tr!("settings-visualizer"), Some(tr!("settings-visualizer-desc")), |ui| {
             if toggle(ui, &mut app.visualizer, tr!("settings-visualizer")).changed() {
-                app.audio.set_spectrum(app.visualizer);
+                app.audio.set_spectrum(app.visualizer && !app.low_power);
             }
         });
         divider(ui);

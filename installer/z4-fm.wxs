@@ -25,6 +25,14 @@
         <File Id="Z4FMExecutable" Source="$(var.BinDir)\z4-fm.exe" KeyPath="yes" />
         <File Id="Readme" Source="README.md" />
         <File Id="License" Source="LICENSE" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\z4-fm" Type="string"
+                       Value="URL:z4-fm Protocol" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\z4-fm" Name="URL Protocol"
+                       Type="string" Value="" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\z4-fm\DefaultIcon"
+                       Type="string" Value="[INSTALLFOLDER]z4-fm.exe,0" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\z4-fm\shell\open\command"
+                       Type="string" Value="&quot;[INSTALLFOLDER]z4-fm.exe&quot; &quot;%1&quot;" />
         <RegistryValue Root="HKLM" Key="Software\Classes\ytm-rs" Type="string"
                        Value="URL:ytm-rs Protocol" />
         <RegistryValue Root="HKLM" Key="Software\Classes\ytm-rs" Name="URL Protocol"
