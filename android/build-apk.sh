@@ -18,7 +18,7 @@ cp "$ndk/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-and
 
 # The version the release workflow builds, which is what the app says it is (Settings ›
 # About, its build version): a nightly's is <version>-nightly.<date>, so the APK must be
-# named that too, not Cargo.toml's 0.4.6 it leads up to. Without the workflow (run by
+# named that too, not Cargo.toml's 0.4.7 it leads up to. Without the workflow (run by
 # hand), Cargo.toml's.
 name=${YTM_VERSION:-$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "z4-fm") | .version')}
 name=${name#v}
