@@ -52,6 +52,10 @@ status-subscribers = { $count ->
     [one] { $shown } suscriptor
    *[other] { $shown } suscriptores
 }
+status-monthly-audience = { $count ->
+    [one] { $shown } oyente mensual
+   *[other] { $shown } oyentes mensuales
+}
 status-download-quoted-title = «{ $title }»
 discord-view-artist = Ir al artista
 discord-view-album = Ir al álbum

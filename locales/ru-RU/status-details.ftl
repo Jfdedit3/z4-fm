@@ -60,6 +60,12 @@ status-subscribers = { $count ->
     [many] { $shown } подписчиков
    *[other] { $shown } подписчика
 }
+status-monthly-audience = { $count ->
+    [one] { $shown } слушатель в месяц
+    [few] { $shown } слушателя в месяц
+    [many] { $shown } слушателей в месяц
+   *[other] { $shown } слушателя в месяц
+}
 status-download-quoted-title = «{ $title }»
 discord-view-artist = К исполнителю
 discord-view-album = К альбому

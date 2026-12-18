@@ -38,6 +38,12 @@ settings-restart-to-apply = 다시 시작하여 적용
 
 settings-signed-in-desc = Google로 로그인했습니다. 홈 피드, 라이브러리 및 좋아요는 이 계정에서 제공됩니다. Windows Credential Manager에 암호화되어 저장되었습니다.
 settings-signed-in-desc-system = Google로 로그인했습니다. 홈 피드, 라이브러리 및 좋아요는 이 계정에서 제공됩니다. 시스템 키링에 저장됩니다. 키링을 쓸 수 없으면 본인만 읽을 수 있는 파일에 저장됩니다.
+settings-account-connected = Google 계정 연결됨
+settings-account-profile = Google 프로필
+settings-account-active-channel = 활성 채널: { $name }
+settings-account-channel-count = { $count ->
+   *[other] 사용 가능한 채널 { $count }개
+}
 settings-sign-out = 로그아웃
 settings-channel = 채널
 settings-channel-desc = 귀하의 Google 계정과 이 계정이 관리하는 각 YouTube 채널에는 자체 라이브러리, 좋아요, 기록 및 권장 사항이 있습니다.
@@ -45,6 +51,15 @@ settings-not-signed-in = 로그인되지 않음
 settings-not-signed-in-desc = 홈피드, 라이브러리, 좋아요를 받으려면 로그인하세요.
 settings-sign-in-with-google = Google로 로그인
 settings-sign-in-finish = 열린 창에서 로그인을 완료하세요.
+settings-sign-in-with-cookies = 쿠키로 로그인
+settings-sign-in-with-cookies-desc = 브라우저에서 music.youtube.com의 Cookie 헤더를 붙여넣으세요.
+settings-paste-cookies = 쿠키 붙여넣기
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = 붙여넣기
+settings-open-in-browser = 브라우저에서 열기
+settings-cookie-instructions = 브라우저의 시크릿 창에서 music.youtube.com에 로그인하고 개발자 도구를 엽니다(F12, Mac에서는 ⌥⌘I). Network에서 페이지를 새로고침하고 아무 요청이나 클릭한 다음 Cookie 헤더를 복사하세요. 그런 다음 브라우저가 그 로그인을 더 이상 사용하지 않도록 로그아웃하지 말고 시크릿 창을 닫으세요.
+settings-cookie-hint = Cookie 헤더 (SAPISID=…; SID=…)
+settings-sign-in = 로그인
 settings-no-channel = { $name }(채널 없음)
 settings-another-channel = 다른 채널
 settings-channel-not-during-transfer = 전송이 실행되는 동안은 아님
@@ -58,6 +73,8 @@ settings-pick-up-queue = 다른 기기의 대기열 이어받기
 settings-pick-up-queue-desc = 여기서 아무것도 재생 중이 아닐 때, 휴대폰이나 다른 곳에서 마지막으로 재생하던 대기열을 일시정지 상태로 가져옵니다. Premium이 필요합니다.
 settings-resume-on-open = 앱을 열 때 재생 재개
 settings-resume-on-open-desc = 마지막으로 재생한 곡을 멈춘 곳부터 재생합니다. 로그인 시 앱이 트레이에서 시작될 때도 마찬가지입니다.
+settings-shuffle-unplayed-albums = 재생하지 않은 앨범 트랙만 셔플
+settings-shuffle-unplayed-albums-desc = 앨범 재생 중에 셔플을 켜면, 이 대기열에서 아직 재생을 시작하지 않은 트랙만 다음에 섞입니다.
 settings-smart-shuffle = 스마트 셔플
 settings-smart-shuffle-desc = 셔플 중에는 재생 중인 곡과 비슷한 곡이 세 곡마다 하나씩 섞입니다. 셔플을 끄면 다시 빠집니다.
 settings-gapless-playback = 끊김 없는 재생
@@ -65,6 +82,11 @@ settings-gapless-playback-desc = 앨범이나 이어지는 라이브처럼 곡�
 settings-crossfade-songs = 크로스페이드 노래
 settings-crossfade-songs-desc = 각 노래의 끝 부분을 다음 노래의 시작 부분에 섞습니다.
 settings-crossfade-length = 크로스페이드 길이
+settings-crossfade-style = 크로스페이드 방식
+settings-crossfade-style-desc = 일정한 속도로 섞거나, 페이드의 시작과 끝을 부드럽게 하거나, 중간쯤에서 저음을 바꿉니다.
+settings-crossfade-linear = 선형
+settings-crossfade-smooth = 부드럽게
+settings-crossfade-bass-swap = 저음 교체
 settings-crossfade-when-skipping = 건너뛸 때 크로스페이드
 settings-crossfade-when-skipping-desc = 또한 앞으로 건너뛰면 다음 곡으로 페이드됩니다. 돌아가거나 노래를 선택하는 것은 여전히 ​​즉시 전환됩니다.
 settings-skip-silence = 끝부분 무음 건너뛰기
@@ -105,6 +127,8 @@ settings-sound = 소리
 settings-volume-normalization = 볼륨 정규화
 settings-logarithmic-volume = 로그 볼륨
 settings-logarithmic-volume-desc = 귀가 큰 소리를 들을 수 있도록 볼륨 슬라이더의 간격을 조정하여 조용한 레벨이 처음 몇 픽셀에 압축되지 않도록 합니다.
+settings-volume-step = 볼륨 단계
+settings-volume-step-desc = 마우스 휠 한 칸, 또는 볼륨 높이기 / 낮추기로 볼륨이 얼마나 바뀌는지 정합니다.
 settings-fade-when-pausing = 일시중지 시 소리 서서히 줄이기
 settings-fade-when-pausing-desc = 일시중지할 때 0.2초 동안 소리를 서서히 줄이고, 다시 재생할 때 원래 음량으로 복원합니다. 끄면 즉시 멈추고 재생합니다.
 settings-high-quality-audio = 고품질 오디오
@@ -188,6 +212,8 @@ settings-show-music-videos = 뮤직 비디오 표시
 settings-show-music-videos-desc = 뮤직 비디오는 가사 없이 자체 사운드로 움직이는 비디오로 재생됩니다. 노래가 제자리에서 재생되는 동안에는 꺼져 있으며, 지금 재생 중인 노래에는 노래 및 비디오 스위치가 없습니다. 뮤직 비디오는 그대로 유지됩니다.
 settings-video-quality = 비디오 품질
 settings-video-quality-desc = 뮤직비디오는 영상만큼 선명하게 재생되거나 그 아래로 가깝게 재생됩니다. 1080p는 720p 작업의 약 3배를 차지하므로 느린 컴퓨터에서는 이를 따라잡지 못할 수 있습니다.
+settings-mini-video = 미니 플레이어에 뮤직비디오 표시
+settings-mini-video-desc = 미니 플레이어의 앨범 커버를 재생 중인 뮤직비디오로 바꿉니다.
 settings-ambient-light = 주변광
 settings-ambient-light-desc = 이제 주변의 비디오 색상으로 빛납니다.
 settings-animated-covers = 애니메이션 표지
@@ -318,6 +344,8 @@ settings-mini-cover-bg = 표지 배경
 settings-mini-cover-bg-desc = 곡 표지가 미니 플레이어 카드를 채우고, 가사와 컨트롤 뒤에서 어두워집니다.
 settings-mini-cover-blur = 표지 흐림 지수
 settings-mini-cover-opacity = 표지 불투명도
+settings-mini-pill-opacity = 알약 불투명도
+settings-mini-pill-opacity-desc = 알약 배경과 커버 없는 카드 배경이 얼마나 불투명한지 정합니다. 텍스트, 커버, 버튼은 불투명하게 유지됩니다.
 settings-keep-on-top = 상단에 유지
 settings-keep-on-top-desc = 미니 플레이어는 다른 창 위에 위치합니다.
 settings-pill-mini-player-restart-desc = 미니 플레이어는 다음 시작부터 스타일을 변경합니다.
@@ -390,6 +418,13 @@ settings-song-info-language = 노래 정보 언어
 settings-song-info-language-desc = 번역이 제공되는 경우 노래 제목, 아티스트 및 앨범 이름, YouTube Music 콘텐츠에 사용할 언어입니다.
 settings-song-info-country = 차트 및 추천 국가
 settings-song-info-country-desc = 차트와 추천의 기준이 되는 국가입니다.
+
+settings-sharing = 공유
+settings-youtube-links = YouTube 링크로 복사
+settings-youtube-links-desc = 복사하고 공유한 링크가 music.youtube.com 대신 youtube.com으로 연결됩니다.
+settings-hidden-home = 홈에서 숨김
+settings-hidden-home-none = 숨긴 항목이 없습니다. 홈의 섹션을 숨기려면 제목 옆의 ⋮를 사용하세요.
+settings-hidden-home-show = 표시
 
 ## Window
 
@@ -524,7 +559,10 @@ settings-next-previous-song = 다음/이전곡
 settings-ctrl = Ctrl
 settings-volume-up-down = 볼륨 업/다운
 settings-shortcut-seek = 곡에서 5초 뒤로 / 앞으로
+settings-shortcut-like = 재생 중인 곡 좋아요 또는 좋아요 취소
 settings-shortcut-command-palette = 명령 팔레트: 페이지, 설정, 재생 목록 및 작업
+settings-shortcut-open-settings = 설정 열기
+settings-other-keyboard-shortcuts = 기타 앱 내 키보드 단축키
 settings-search = 찾다
 settings-shortcut-find-in-list = 노래 목록에서 찾기
 settings-shift = 쉬프트
@@ -583,6 +621,9 @@ settings-copy-version-tip = 더블클릭하여 버전 복사
 settings-version-copied = 버전이 복사되었습니다
 settings-log-files = 로그 파일
 settings-log-files-desc = 버그 신고에 첨부할 이번 실행의 z4-fm.log와 이전 실행의 z4-fm.prev.log입니다.
+settings-export-logs = 로그를 ZIP으로 내보내기
+settings-low-power = 저전력 모드
+settings-low-power-desc = 음악 재생 중 화면 갱신을 줄이고 움직이는 커버, 반응형 배경, 시각화, 분위기 효과를 일시 중지합니다. 음질은 그대로입니다.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou 및 Better Lyrics TTML
 settings-about-themes-credit = Better Lyrics 테마 스토어에서 채택되었습니다. 각 카드는 제작자에게 크레딧을 제공합니다.
 settings-background = 배경
@@ -592,3 +633,14 @@ settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrum
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = 현재까지 다운로드 { $shown }회
 settings-counting-downloads = 다운로드 횟수를 계산하는 중…
+
+settings-profile-export = 프로필 내보내기 (ZIP)
+settings-profile-export-desc = 마지막으로 저장된 설정, 오프라인 재생목록, 다운로드 목록, 사용자 테마를 저장합니다. 로그인 정보나 미디어는 포함되지 않습니다. ZIP은 암호화되지 않습니다.
+settings-profile-restore = 프로필 복원 (ZIP)
+settings-profile-restore-desc = 다음 실행 시 Z4 FM 백업을 복원합니다. 기존 파일은 먼저 백업됩니다.
+settings-profile-exported = 프로필 백업을 저장했습니다.
+settings-profile-restore-confirm = 다음 실행 시 포함된 설정과 로컬 프로필 파일을 바꿀까요? 현재 파일은 먼저 백업됩니다.
+settings-profile-restore-staged = 복원이 예약되었습니다. Z4 FM을 완전히 종료한 뒤 다시 여세요.
+
+settings-hardware-video = 하드웨어 동영상 디코딩 (실험적)
+settings-hardware-video-desc = PATH의 FFmpeg를 D3D11VA, VA-API 또는 VideoToolbox와 함께 사용합니다. 사용할 수 없으면 CPU 디코딩으로 돌아갑니다. 호환되는 GPU와 드라이버가 필요합니다.

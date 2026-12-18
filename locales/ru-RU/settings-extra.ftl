@@ -19,3 +19,5 @@ extra-shortcuts-blocked = Система не разрешила Z4 FM заре�
 extra-unavailable-here = Здесь недоступно
 extra-shortcut-app-conflict = Возможно, занято другим приложением
 extra-reset = Сбросить
+extra-shortcut-clear = Очистить
+extra-shortcuts-on = Использовать глобальные сочетания клавиш

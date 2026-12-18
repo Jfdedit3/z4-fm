@@ -9,7 +9,6 @@
     <a href="https://github.com/Jfdedit3/z4-fm/releases"><img src="https://img.shields.io/github/downloads/Jfdedit3/z4-fm/total?style=flat-square&color=ff4e45" alt="Downloads"></a>
     <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-333?style=flat-square" alt="Platforms: Windows, Linux and macOS">
     <a href="LICENSE"><img src="https://img.shields.io/github/license/Jfdedit3/z4-fm?style=flat-square&color=333" alt="License: GPL-3.0"></a>
-    <a href="https://ko-fi.com/grapedjuice"><img src="https://img.shields.io/badge/Ko--fi-support-ff4e45?style=flat-square&logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
   </p>
 
   <p>
@@ -270,6 +269,7 @@ z4-fm is licensed under [GPL-3.0](LICENSE).
 
 ## Acknowledgements
 
+- z4-fm is based on [ytm-rs](https://github.com/grapedjuice/ytm-rs) by [grapedjuice](https://github.com/grapedjuice) and its contributors (GPL-3.0).
 - [egui](https://github.com/emilk/egui) for the interface, [rodio](https://github.com/RustAudio/rodio) and Symphonia for audio.
 - Browsing, search and your library come straight from YouTube Music's own web API, the one music.youtube.com uses.
 - Signed-in stream URLs are decoded with yt-dlp's [EJS](https://github.com/yt-dlp/ejs) solver running in QuickJS.
@@ -280,7 +280,7 @@ z4-fm is licensed under [GPL-3.0](LICENSE).
 
 ## Star History
 
-<a href="https://www.star-history.com/?repos=grapedjuice%2Fz4-fm&type=date&legend=bottom-right">
+<a href="https://www.star-history.com/?repos=Jfdedit3%2Fz4-fm&type=date&legend=bottom-right">
  <picture>
    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Jfdedit3/z4-fm&type=date&theme=dark&legend=bottom-right" />
    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Jfdedit3/z4-fm&type=date&legend=bottom-right" />

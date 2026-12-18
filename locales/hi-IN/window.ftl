@@ -19,6 +19,10 @@ window-system-titlebar = सिस्टम का
 window-app-titlebar = Z4 FM
 window-minimize = न्यूनतम करें
 window-maximize = अधिकतम करें
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = सेटिंग…
+window-mac-window = विंडो
+window-mac-close = बंद करें
 window-restore = पुनर्स्थापित करें
 window-tray-hide = YT संगीत छिपाएँ
 window-tray-show = YT Music दिखाएँ

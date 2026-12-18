@@ -19,3 +19,5 @@ extra-shortcuts-blocked = सिस्टम Z4 FM को शॉर्टकट 
 extra-unavailable-here = यहां उपलब्ध नहीं है
 extra-shortcut-app-conflict = हो सकता है कि कोई अन्य ऐप इसका उपयोग कर रहा हो
 extra-reset = रीसेट करें
+extra-shortcut-clear = साफ़ करें
+extra-shortcuts-on = सिस्टम-भर के शॉर्टकट इस्तेमाल करें

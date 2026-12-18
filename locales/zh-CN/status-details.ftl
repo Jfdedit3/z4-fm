@@ -40,6 +40,9 @@ status-episodes = { $count } 集
 # { $shown } is { $count } written short: "1.2M".
 status-plays = { $shown } 次播放
 status-subscribers = { $shown } 位订阅者
+status-monthly-audience = { $count ->
+   *[other] { $shown } 位月听众
+}
 status-download-quoted-title = “{ $title }”
 discord-view-artist = 查看艺术家
 discord-view-album = 查看相册

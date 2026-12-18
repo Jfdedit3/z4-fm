@@ -12,6 +12,7 @@ login-youtube = 登入 YouTube Music
 login-lyrics = 正在驗證歌詞存取權限
 login-failed = 登入視窗失敗：{ $error }
 login-spotify-failed = Spotify 登入視窗失敗：{ $error }
+login-spotify-unavailable = Android 目前還無法登入 Spotify。
 backend-error = { $operation } 失敗：{ $error }
 backend-unexpected-reply = YouTube 沒有正常回應
 backend-offline = 無法連線至 YouTube Music。已下載的歌曲仍可播放，請前往媒體庫 › 下載內容。

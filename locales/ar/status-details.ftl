@@ -68,6 +68,14 @@ status-subscribers = { $count ->
     [many] { $shown } مشتركاً
    *[other] { $shown } مشترك
 }
+status-monthly-audience = { $count ->
+    [zero] { $shown } مستمع شهري
+    [one] مستمع شهري واحد
+    [two] مستمعان شهريان
+    [few] { $shown } مستمعين شهريين
+    [many] { $shown } مستمعًا شهريًا
+   *[other] { $shown } مستمع شهري
+}
 status-download-quoted-title = «{ $title }»
 discord-view-artist = عرض الفنّان
 discord-view-album = عرض الألبوم

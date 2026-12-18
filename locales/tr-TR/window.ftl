@@ -19,6 +19,10 @@ window-system-titlebar = Sistemin
 window-app-titlebar = Z4 FM'ler
 window-minimize = Küçült
 window-maximize = Büyüt
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = Ayarlar…
+window-mac-window = Pencere
+window-mac-close = Kapat
 window-restore = Geri Yükle
 window-tray-hide = YT Music'i gizle
 window-tray-show = YT Music’i göster

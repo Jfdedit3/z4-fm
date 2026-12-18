@@ -38,6 +38,12 @@ settings-restart-to-apply = เปิดแอปใหม่เพื่อใ�
 
 settings-signed-in-desc = ลงชื่อเข้าใช้ด้วย Google ฟีดหลัก ห้องสมุด และการถูกใจของคุณมาจากบัญชีนี้ บันทึกที่เข้ารหัสใน Windows Credential Manager
 settings-signed-in-desc-system = ลงชื่อเข้าใช้ด้วย Google ฟีดหลัก ห้องสมุด และการถูกใจของคุณมาจากบัญชีนี้ บันทึกในพวงกุญแจของระบบ หรือถ้าใช้ไม่ได้ ก็ในไฟล์ที่มีแต่คุณที่อ่านได้
+settings-account-connected = เชื่อมต่อบัญชี Google แล้ว
+settings-account-profile = โปรไฟล์ Google
+settings-account-active-channel = ช่องที่ใช้งานอยู่: { $name }
+settings-account-channel-count = { $count ->
+   *[other] มี { $count } ช่องให้เลือก
+}
 settings-sign-out = ออกจากระบบ
 settings-channel = ช่อง
 settings-channel-desc = บัญชี Google ของคุณและแต่ละช่อง YouTube ที่จัดการจะมีไลบรารี การถูกใจ ประวัติ และคำแนะนำเป็นของตัวเอง
@@ -45,6 +51,15 @@ settings-not-signed-in = ไม่ได้ลงชื่อเข้าใช�
 settings-not-signed-in-desc = ลงชื่อเข้าใช้เพื่อรับฟีดหน้าแรก ห้องสมุด และรายการที่ชอบ
 settings-sign-in-with-google = ลงชื่อเข้าใช้ด้วย Google
 settings-sign-in-finish = ลงชื่อเข้าใช้ให้เสร็จสิ้นในหน้าต่างที่เปิดขึ้นมา
+settings-sign-in-with-cookies = เข้าสู่ระบบด้วยคุกกี้
+settings-sign-in-with-cookies-desc = วางส่วนหัว Cookie จาก music.youtube.com ในเบราว์เซอร์ของคุณ
+settings-paste-cookies = วางคุกกี้
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = วาง
+settings-open-in-browser = เปิดในเบราว์เซอร์
+settings-cookie-instructions = เข้าสู่ระบบ music.youtube.com ในหน้าต่างส่วนตัวของเบราว์เซอร์ แล้วเปิดเครื่องมือสำหรับนักพัฒนา (F12 หรือ ⌥⌘I บน Mac) ในแท็บ Network ให้โหลดหน้าใหม่ คลิกคำขอใดก็ได้ แล้วคัดลอกส่วนหัว Cookie จากนั้นปิดหน้าต่างส่วนตัวโดยไม่ต้องออกจากระบบ เพื่อให้เบราว์เซอร์เลิกใช้การเข้าสู่ระบบนั้น
+settings-cookie-hint = ส่วนหัว Cookie (SAPISID=…; SID=…)
+settings-sign-in = เข้าสู่ระบบ
 settings-no-channel = { $name } (ไม่มีช่อง)
 settings-another-channel = อีกช่อง
 settings-channel-not-during-transfer = ไม่ใช่ในขณะที่ดำเนินการถ่ายโอน
@@ -58,6 +73,8 @@ settings-pick-up-queue = ดึงคิวจากอุปกรณ์อื�
 settings-pick-up-queue-desc = เมื่อไม่มีอะไรกำลังเล่นที่นี่ ให้นำคิวที่คุณเล่นล่าสุดบนโทรศัพท์หรือที่อื่นมา อยู่ในสถานะหยุดชั่วคราว ต้องใช้ Premium
 settings-resume-on-open = เล่นต่อเมื่อเปิดแอป
 settings-resume-on-open-desc = เล่นเพลงล่าสุดต่อจากจุดที่คุณหยุดไว้ รวมถึงเมื่อแอปเริ่มทำงานในถาดระบบตอนลงชื่อเข้าใช้
+settings-shuffle-unplayed-albums = สุ่มเฉพาะเพลงในอัลบั้มที่ยังไม่ได้เล่น
+settings-shuffle-unplayed-albums-desc = เมื่อเปิดการสุ่มระหว่างฟังอัลบั้ม จะสุ่มเฉพาะเพลงที่ยังไม่เริ่มเล่นในคิวนี้
 settings-smart-shuffle = สุ่มอัจฉริยะ
 settings-smart-shuffle-desc = ขณะสุ่ม จะแทรกเพลงที่คล้ายเพลงที่กำลังเล่น หนึ่งเพลงทุกสามเพลง และจะหายไปเมื่อปิดการสุ่ม
 settings-gapless-playback = เล่นต่อเนื่องไม่มีช่องว่าง
@@ -65,6 +82,11 @@ settings-gapless-playback-desc = เล่นเพลงต่อเนื่�
 settings-crossfade-songs = เพลงครอสเฟด
 settings-crossfade-songs-desc = ผสมผสานตอนจบของแต่ละเพลงเข้ากับจุดเริ่มต้นของเพลงถัดไป
 settings-crossfade-length = ความยาวครอสเฟด
+settings-crossfade-style = รูปแบบการครอสเฟด
+settings-crossfade-style-desc = ผสมด้วยความเร็วคงที่ ค่อยๆ เข้าและออกจากการเฟด หรือสลับเสียงเบสช่วงกลาง
+settings-crossfade-linear = เชิงเส้น
+settings-crossfade-smooth = นุ่มนวล
+settings-crossfade-bass-swap = สลับเบส
 settings-crossfade-when-skipping = ครอสเฟดเมื่อข้าม
 settings-crossfade-when-skipping-desc = และจางหายไปในเพลงถัดไปเมื่อคุณข้ามไปข้างหน้า การย้อนกลับหรือเลือกเพลงจะยังคงสลับไปทันที
 settings-skip-silence = ข้ามความเงียบท้ายเพลง
@@ -105,6 +127,8 @@ settings-sound = เสียง
 settings-volume-normalization = การปรับระดับเสียงให้เป็นมาตรฐาน
 settings-logarithmic-volume = ปริมาตรลอการิทึม
 settings-logarithmic-volume-desc = เว้นระยะห่างของแถบเลื่อนระดับเสียงออกไปจนหูได้ยินเสียงดัง ระดับความเงียบจึงไม่ถูกบีบลงในพิกเซลสองสามพิกเซลแรก
+settings-volume-step = ระดับการปรับเสียง
+settings-volume-step-desc = ระดับเสียงจะเปลี่ยนเท่าใดเมื่อหมุนล้อเมาส์หนึ่งขั้น หรือกดเพิ่ม / ลดเสียง
 settings-fade-when-pausing = ค่อย ๆ ลดเสียงเมื่อหยุดชั่วคราว
 settings-fade-when-pausing-desc = ค่อย ๆ ลดเสียงเมื่อหยุดชั่วคราว และเพิ่มกลับเมื่อเล่นต่อภายใน 0.2 วินาที เมื่อปิดตัวเลือกนี้ เพลงจะหยุดและเล่นต่อทันที
 settings-high-quality-audio = เสียงคุณภาพสูง
@@ -188,6 +212,8 @@ settings-show-music-videos = แสดงมิวสิควิดีโอ
 settings-show-music-videos-desc = มิวสิกวิดีโอเล่นเป็นวิดีโอที่เคลื่อนไหว โดยมีเสียงของตัวเองและไม่มีเนื้อเพลง ปิดในขณะที่เล่นเพลงแทน เพลงไม่มีสวิตช์เพลงและวิดีโอในกำลังเล่น มิวสิควิดีโอเก็บไว้
 settings-video-quality = คุณภาพวิดีโอ
 settings-video-quality-desc = มิวสิควิดีโอเล่นได้คมชัดขนาดนี้ หรือใกล้เคียงด้านล่างสุดเมื่อวิดีโอมา 1080p ใช้เวลาประมาณสามเท่าของ 720p ซึ่งคอมพิวเตอร์ที่ช้ากว่าอาจตามไม่ทัน
+settings-mini-video = แสดงมิวสิกวิดีโอในมินิเพลเยอร์
+settings-mini-video-desc = แทนที่ปกอัลบั้มในมินิเพลเยอร์ด้วยมิวสิกวิดีโอที่กำลังเล่น
 settings-ambient-light = แสงโดยรอบ
 settings-ambient-light-desc = ตอนนี้เล่นเรืองแสงโดยมีสีของวิดีโออยู่รอบๆ
 settings-animated-covers = ปกภาพเคลื่อนไหว
@@ -318,6 +344,8 @@ settings-mini-cover-bg = พื้นหลังภาพปก
 settings-mini-cover-bg-desc = ภาพปกเพลงเต็มการ์ดเครื่องเล่นขนาดเล็ก จางอยู่หลังเนื้อเพลงและตัวควบคุม
 settings-mini-cover-blur = ดัชนีเบลอภาพปก
 settings-mini-cover-opacity = ความทึบของภาพปก
+settings-mini-pill-opacity = ความทึบของยาเม็ด
+settings-mini-pill-opacity-desc = ความทึบของพื้นหลังยาเม็ด และของการ์ดที่ไม่มีปก ข้อความ ปก และปุ่มยังคงทึบ
 settings-keep-on-top = อยู่ด้านบนต่อไป
 settings-keep-on-top-desc = เครื่องเล่นขนาดเล็กอยู่เหนือหน้าต่างอื่นๆ
 settings-pill-mini-player-restart-desc = มินิเพลเยอร์เปลี่ยนสไตล์ตั้งแต่เริ่มครั้งถัดไป
@@ -390,6 +418,13 @@ settings-song-info-language = ภาษาของข้อมูลเพล�
 settings-song-info-language-desc = ภาษาของชื่อเพลง ชื่อศิลปิน ชื่ออัลบั้ม และหมวดหมู่ YouTube Music เมื่อมีคำแปล
 settings-song-info-country = ประเทศสำหรับชาร์ตและเพลงแนะนำ
 settings-song-info-country-desc = ประเทศที่ใช้สำหรับชาร์ตและเพลงแนะนำ
+
+settings-sharing = การแชร์
+settings-youtube-links = คัดลอกเป็นลิงก์ YouTube
+settings-youtube-links-desc = ลิงก์ที่คัดลอกและแชร์จะชี้ไปที่ youtube.com แทน music.youtube.com
+settings-hidden-home = ซ่อนในหน้าแรก
+settings-hidden-home-none = ไม่มีอะไรถูกซ่อน หากต้องการซ่อนส่วนในหน้าแรก ให้ใช้ ⋮ ข้างชื่อส่วน
+settings-hidden-home-show = แสดง
 
 ## Window
 
@@ -524,7 +559,10 @@ settings-next-previous-song = เพลงถัดไป/ก่อนหน้�
 settings-ctrl = กดปุ่มควบคุม
 settings-volume-up-down = เพิ่ม / ลดระดับเสียง
 settings-shortcut-seek = ถอย / ไปข้างหน้า 5 วินาทีในเพลง
+settings-shortcut-like = กดถูกใจเพลงที่กำลังเล่น หรือเลิกถูกใจ
 settings-shortcut-command-palette = ชุดคำสั่ง: หน้า การตั้งค่า เพลย์ลิสต์ และการดำเนินการ
+settings-shortcut-open-settings = เปิดการตั้งค่า
+settings-other-keyboard-shortcuts = แป้นพิมพ์ลัดอื่นๆ ในแอป
 settings-search = ค้นหา
 settings-shortcut-find-in-list = ค้นหาในรายการเพลง
 settings-shift = เลื่อน
@@ -583,6 +621,9 @@ settings-copy-version-tip = ดับเบิลคลิกเพื่อค�
 settings-version-copied = คัดลอกเวอร์ชันแล้ว
 settings-log-files = ไฟล์บันทึก
 settings-log-files-desc = z4-fm.log ของรอบนี้ และ z4-fm.prev.log ของรอบก่อนหน้า สำหรับแนบไปกับรายงานข้อผิดพลาด
+settings-export-logs = ส่งออกบันทึกเป็น ZIP
+settings-low-power = โหมดประหยัดพลังงาน
+settings-low-power-desc = ลดการรีเฟรชภาพขณะเล่นเพลง และหยุดปกแบบเคลื่อนไหว พื้นหลังที่ตอบสนอง ภาพแสดงเสียง และเอฟเฟกต์บรรยากาศชั่วคราว คุณภาพเสียงไม่เปลี่ยน
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou และ Better Lyrics TTML
 settings-about-themes-credit = ดัดแปลงมาจากที่เก็บธีม Better Lyrics การ์ดแต่ละใบให้เครดิตผู้สร้าง
 settings-background = พื้นหลัง
@@ -592,3 +633,14 @@ settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrum
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = ดาวน์โหลดแล้ว { $shown } ครั้ง
 settings-counting-downloads = กำลังนับการดาวน์โหลด...
+
+settings-profile-export = ส่งออกโปรไฟล์ (ZIP)
+settings-profile-export-desc = บันทึกการตั้งค่าที่บันทึกไว้ล่าสุด เพลย์ลิสต์ออฟไลน์ รายการดาวน์โหลด และธีมที่กำหนดเอง ไม่รวมข้อมูลเข้าสู่ระบบหรือไฟล์สื่อ ไฟล์ ZIP ไม่ได้เข้ารหัส
+settings-profile-restore = กู้คืนโปรไฟล์ (ZIP)
+settings-profile-restore-desc = กู้คืนข้อมูลสำรองของ Z4 FM เมื่อเปิดครั้งถัดไป ไฟล์ที่มีอยู่จะถูกสำรองไว้ก่อน
+settings-profile-exported = บันทึกข้อมูลสำรองโปรไฟล์แล้ว
+settings-profile-restore-confirm = แทนที่การตั้งค่าและไฟล์โปรไฟล์ในเครื่องที่รวมอยู่เมื่อเปิดครั้งถัดไปไหม ไฟล์ปัจจุบันของคุณจะถูกสำรองไว้ก่อน
+settings-profile-restore-staged = กำหนดการกู้คืนแล้ว ปิด Z4 FM ให้สนิทแล้วเปิดใหม่
+
+settings-hardware-video = ถอดรหัสวิดีโอด้วยฮาร์ดแวร์ (ทดลอง)
+settings-hardware-video-desc = ใช้ FFmpeg จาก PATH ร่วมกับ D3D11VA, VA-API หรือ VideoToolbox หากใช้ไม่ได้จะกลับไปถอดรหัสด้วย CPU ต้องใช้ GPU และไดรเวอร์ที่รองรับ

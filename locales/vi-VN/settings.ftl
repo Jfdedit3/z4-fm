@@ -38,6 +38,12 @@ settings-restart-to-apply = Khởi động lại để áp dụng
 
 settings-signed-in-desc = Đã đăng nhập bằng Google. Nguồn cấp dữ liệu trang chủ, thư viện và lượt thích của bạn đến từ tài khoản này. Đã lưu mã hóa trong Trình quản lý thông tin xác thực Windows.
 settings-signed-in-desc-system = Đã đăng nhập bằng Google. Nguồn cấp dữ liệu trang chủ, thư viện và lượt thích của bạn đến từ tài khoản này. Được lưu trong vòng khóa của hệ thống, hoặc nếu không dùng được thì trong một tệp chỉ bạn đọc được.
+settings-account-connected = Đã kết nối tài khoản Google
+settings-account-profile = Hồ sơ Google
+settings-account-active-channel = Kênh đang dùng: { $name }
+settings-account-channel-count = { $count ->
+   *[other] { $count } kênh khả dụng
+}
 settings-sign-out = Đăng xuất
 settings-channel = Kênh
 settings-channel-desc = Tài khoản Google của bạn và mỗi kênh YouTube mà tài khoản này quản lý đều có thư viện, lượt thích, lịch sử và đề xuất riêng.
@@ -45,6 +51,15 @@ settings-not-signed-in = Chưa đăng nhập
 settings-not-signed-in-desc = Đăng nhập để nhận nguồn cấp dữ liệu trang chủ, thư viện và lượt thích của bạn.
 settings-sign-in-with-google = Đăng nhập bằng Google
 settings-sign-in-finish = Hoàn tất đăng nhập trong cửa sổ đã mở.
+settings-sign-in-with-cookies = Đăng nhập bằng cookie
+settings-sign-in-with-cookies-desc = Dán tiêu đề Cookie của music.youtube.com từ trình duyệt của bạn.
+settings-paste-cookies = Dán cookie
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = Dán
+settings-open-in-browser = Mở trong trình duyệt
+settings-cookie-instructions = Đăng nhập music.youtube.com trong cửa sổ ẩn danh của trình duyệt và mở công cụ dành cho nhà phát triển (F12, hoặc ⌥⌘I trên Mac). Trong Network, tải lại trang, nhấp vào một yêu cầu bất kỳ và sao chép tiêu đề Cookie của nó. Sau đó đóng cửa sổ ẩn danh mà không đăng xuất, để trình duyệt ngừng dùng phiên đăng nhập đó.
+settings-cookie-hint = Tiêu đề Cookie (SAPISID=…; SID=…)
+settings-sign-in = Đăng nhập
 settings-no-channel = { $name } (Không có kênh)
 settings-another-channel = Một kênh khác
 settings-channel-not-during-transfer = Không trong khi quá trình truyền đang diễn ra
@@ -58,6 +73,8 @@ settings-pick-up-queue = Lấy hàng đợi từ thiết bị khác
 settings-pick-up-queue-desc = Khi không có gì đang phát ở đây, lấy hàng đợi bạn phát lần cuối trên điện thoại hoặc nơi khác, ở trạng thái tạm dừng. Cần Premium.
 settings-resume-on-open = Tiếp tục phát khi mở ứng dụng
 settings-resume-on-open-desc = Phát tiếp bài hát cuối từ chỗ bạn đã dừng, kể cả khi ứng dụng khởi động trong khay hệ thống lúc đăng nhập.
+settings-shuffle-unplayed-albums = Chỉ xáo trộn các bài chưa phát trong album
+settings-shuffle-unplayed-albums-desc = Khi bạn bật xáo trộn giữa chừng một album, chỉ những bài chưa bắt đầu phát trong hàng đợi này mới được xáo trộn tiếp theo.
 settings-smart-shuffle = Phát ngẫu nhiên thông minh
 settings-smart-shuffle-desc = Khi phát ngẫu nhiên, bài giống bài đang phát được xen vào, một sau mỗi ba bài. Chúng biến mất khi tắt phát ngẫu nhiên.
 settings-gapless-playback = Phát liền mạch
@@ -65,6 +82,11 @@ settings-gapless-playback-desc = Phát các bài liên tiếp không ngắt quã
 settings-crossfade-songs = Bài hát xen kẽ
 settings-crossfade-songs-desc = Trộn phần cuối của mỗi bài hát vào phần đầu của bài tiếp theo.
 settings-crossfade-length = Độ dài chéo
+settings-crossfade-style = Kiểu chuyển tiếp
+settings-crossfade-style-desc = Hòa trộn với tốc độ đều, vào và ra khỏi đoạn chuyển tiếp nhẹ nhàng, hoặc đổi tiếng bass ở gần giữa.
+settings-crossfade-linear = Tuyến tính
+settings-crossfade-smooth = Mượt
+settings-crossfade-bass-swap = Đổi bass
 settings-crossfade-when-skipping = Crossfade khi bỏ qua
 settings-crossfade-when-skipping-desc = Cũng mờ dần sang bài hát tiếp theo khi bạn bỏ qua bài hát tiếp theo. Quay lại hoặc chọn bài vẫn chuyển ngay.
 settings-skip-silence = Bỏ qua khoảng lặng cuối bài
@@ -105,6 +127,8 @@ settings-sound = Âm thanh
 settings-volume-normalization = Chuẩn hóa âm lượng
 settings-logarithmic-volume = Khối lượng logarit
 settings-logarithmic-volume-desc = Đặt thanh trượt âm lượng ra xa sao cho tai nghe được âm lượng lớn, sao cho mức độ yên tĩnh không bị dồn nén vào vài pixel đầu tiên.
+settings-volume-step = Bước âm lượng
+settings-volume-step-desc = Mức âm lượng thay đổi sau một nấc con lăn chuột, hoặc khi nhấn Tăng / Giảm âm lượng.
 settings-fade-when-pausing = Giảm dần âm lượng khi tạm dừng
 settings-fade-when-pausing-desc = Giảm dần âm lượng khi tạm dừng và khôi phục khi phát tiếp trong 0,2 giây. Khi tắt, nhạc dừng và phát lại ngay lập tức.
 settings-high-quality-audio = Âm thanh chất lượng cao
@@ -188,6 +212,8 @@ settings-show-music-videos = Hiển thị video ca nhạc
 settings-show-music-videos-desc = Video nhạc phát dưới dạng video chuyển động, có âm thanh riêng và không có lời bài hát. Bị tắt khi các bài hát đang phát ở vị trí của chúng, các bài hát không có nút chuyển Bài hát và Video trong Đang phát; video âm nhạc giữ của họ.
 settings-video-quality = Chất lượng video
 settings-video-quality-desc = Video nhạc phát ở mức sắc nét này hoặc gần như ở mức thấp hơn khi video xuất hiện. 1080p mất khoảng ba lần công việc của 720p, điều mà một máy tính chậm hơn có thể không theo kịp.
+settings-mini-video = Hiển thị video nhạc trong trình phát mini
+settings-mini-video-desc = Thay ảnh bìa album trong trình phát mini bằng video nhạc đang phát.
 settings-ambient-light = Ánh sáng xung quanh
 settings-ambient-light-desc = Hiện đang phát ánh sáng với màu sắc của video xung quanh.
 settings-animated-covers = Bìa hoạt hình
@@ -318,6 +344,8 @@ settings-mini-cover-bg = Nền ảnh bìa
 settings-mini-cover-bg-desc = Ảnh bìa bài hát phủ thẻ máy nghe mini, mờ phía sau lời và điều khiển.
 settings-mini-cover-blur = Chỉ số làm mờ ảnh bìa
 settings-mini-cover-opacity = Độ đục của ảnh bìa
+settings-mini-pill-opacity = Độ mờ đục của viên thuốc
+settings-mini-pill-opacity-desc = Độ đặc của nền viên thuốc, và nền thẻ khi không có ảnh bìa. Chữ, ảnh bìa và nút vẫn đặc.
 settings-keep-on-top = Luôn dẫn đầu
 settings-keep-on-top-desc = Trình phát mini nằm phía trên các cửa sổ khác.
 settings-pill-mini-player-restart-desc = Trình phát mini thay đổi phong cách từ lần khởi động tiếp theo.
@@ -390,6 +418,13 @@ settings-song-info-language = Ngôn ngữ thông tin bài hát
 settings-song-info-language-desc = Ngôn ngữ của tên bài hát, nghệ sĩ, album và các mục nội dung YouTube Music khi có bản dịch.
 settings-song-info-country = Quốc gia cho bảng xếp hạng và đề xuất
 settings-song-info-country-desc = Quốc gia dùng cho bảng xếp hạng và nội dung đề xuất.
+
+settings-sharing = Chia sẻ
+settings-youtube-links = Sao chép dạng liên kết YouTube
+settings-youtube-links-desc = Liên kết được sao chép và chia sẻ trỏ tới youtube.com thay vì music.youtube.com.
+settings-hidden-home = Đã ẩn trên Trang chủ
+settings-hidden-home-none = Không có mục nào bị ẩn. Để ẩn một mục trên Trang chủ, hãy dùng ⋮ bên cạnh tiêu đề của mục đó.
+settings-hidden-home-show = Hiện
 
 ## Window
 
@@ -524,7 +559,10 @@ settings-next-previous-song = Bài hát tiếp theo/trước đó
 settings-ctrl = Ctrl
 settings-volume-up-down = Tăng/giảm âm lượng
 settings-shortcut-seek = Lùi / tiến 5 giây trong bài
+settings-shortcut-like = Thích bài đang phát, hoặc bỏ thích
 settings-shortcut-command-palette = Bảng lệnh: trang, cài đặt, danh sách phát và hành động
+settings-shortcut-open-settings = Mở Cài đặt
+settings-other-keyboard-shortcuts = Các phím tắt khác trong ứng dụng
 settings-search = Tìm kiếm
 settings-shortcut-find-in-list = Tìm trong danh sách bài hát
 settings-shift = Chuyển đổi
@@ -583,6 +621,9 @@ settings-copy-version-tip = Nhấp đúp để sao chép phiên bản
 settings-version-copied = Đã sao chép phiên bản
 settings-log-files = Tệp nhật ký
 settings-log-files-desc = z4-fm.log của lần chạy này và z4-fm.prev.log của lần chạy trước, để đính kèm vào báo cáo lỗi.
+settings-export-logs = Xuất nhật ký dạng ZIP
+settings-low-power = Chế độ tiết kiệm điện
+settings-low-power-desc = Giảm làm mới hình ảnh khi phát nhạc và tạm dừng ảnh bìa động, nền phản ứng, trình hiển thị âm thanh và hiệu ứng không gian. Chất lượng âm thanh không đổi.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou và Better Lyrics TTML
 settings-about-themes-credit = Được chuyển thể từ kho chủ đề Better Lyrics; mỗi thẻ ghi công cho người tạo ra nó
 settings-background = Bối cảnh
@@ -592,3 +633,14 @@ settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrum
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = { $shown } lượt tải xuống tính đến nay
 settings-counting-downloads = Đang đếm số lượt tải xuống…
+
+settings-profile-export = Xuất hồ sơ (ZIP)
+settings-profile-export-desc = Lưu cài đặt được lưu gần nhất, danh sách phát ngoại tuyến, danh mục tải xuống và chủ đề tùy chỉnh. Không gồm thông tin đăng nhập hay nội dung đa phương tiện. Tệp ZIP không được mã hóa.
+settings-profile-restore = Khôi phục hồ sơ (ZIP)
+settings-profile-restore-desc = Khôi phục bản sao lưu Z4 FM ở lần mở tiếp theo. Các tệp hiện có sẽ được sao lưu trước.
+settings-profile-exported = Đã lưu bản sao lưu hồ sơ.
+settings-profile-restore-confirm = Thay thế các cài đặt và tệp hồ sơ cục bộ có trong bản sao lưu ở lần mở tiếp theo? Các tệp hiện tại của bạn sẽ được sao lưu trước.
+settings-profile-restore-staged = Đã lên lịch khôi phục. Hãy thoát hẳn Z4 FM rồi mở lại.
+
+settings-hardware-video = Giải mã video bằng phần cứng (thử nghiệm)
+settings-hardware-video-desc = Dùng FFmpeg trong PATH với D3D11VA, VA-API hoặc VideoToolbox. Quay lại giải mã bằng CPU khi không khả dụng. Cần GPU và trình điều khiển tương thích.

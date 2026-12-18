@@ -56,6 +56,11 @@ status-subscribers = { $count ->
     [two] שני מנויים
    *[other] { $shown } מנויים
 }
+status-monthly-audience = { $count ->
+    [one] מאזין חודשי אחד
+    [two] שני מאזינים חודשיים
+   *[other] { $shown } מאזינים חודשיים
+}
 status-download-quoted-title = “{ $title }”
 discord-view-artist = הצגת האומן
 discord-view-album = הצגת האלבום

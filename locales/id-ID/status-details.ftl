@@ -44,6 +44,9 @@ status-episodes = { $count ->
 # { $shown } is { $count } written short: "1.2M".
 status-plays = { $shown } pemutaran
 status-subscribers = { $shown } subscriber
+status-monthly-audience = { $count ->
+   *[other] { $shown } pendengar bulanan
+}
 status-download-quoted-title = “{ $title }”
 discord-view-artist = Lihat artis
 discord-view-album = Lihat album

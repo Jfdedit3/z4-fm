@@ -19,6 +19,10 @@ window-system-titlebar = Vom System
 window-app-titlebar = Von Z4 FM
 window-minimize = Minimieren
 window-maximize = Maximieren
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = Einstellungen…
+window-mac-window = Fenster
+window-mac-close = Schließen
 window-restore = Wiederherstellen
 window-tray-hide = YT Music ausblenden
 window-tray-show = YT Music anzeigen

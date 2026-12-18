@@ -38,6 +38,12 @@ settings-restart-to-apply = Mulai ulang untuk menerapkan
 
 settings-signed-in-desc = Masuk dengan Google. Beranda, koleksi, dan lagu yang Anda sukai diambil dari akun ini. Disimpan terenkripsi di Windows Credential Manager.
 settings-signed-in-desc-system = Masuk dengan Google. Beranda, koleksi, dan lagu yang Anda sukai diambil dari akun ini. Disimpan di keyring sistem, atau jika tidak tersedia, disimpan dalam file yang hanya dapat dibaca oleh Anda.
+settings-account-connected = Akun Google terhubung
+settings-account-profile = Profil Google
+settings-account-active-channel = Channel aktif: { $name }
+settings-account-channel-count = { $count ->
+   *[other] { $count } channel tersedia
+}
 settings-sign-out = Keluar
 settings-channel = Channel
 settings-channel-desc = Akun Google Anda dan setiap channel YouTube yang dikelolanya memiliki koleksi, lagu yang disukai, riwayat, dan rekomendasi masing-masing.
@@ -45,6 +51,15 @@ settings-not-signed-in = Belum masuk
 settings-not-signed-in-desc = Masuk untuk mengakses beranda, koleksi, dan lagu yang Anda sukai.
 settings-sign-in-with-google = Masuk dengan Google
 settings-sign-in-finish = Selesaikan proses masuk pada jendela yang baru terbuka.
+settings-sign-in-with-cookies = Masuk dengan cookie
+settings-sign-in-with-cookies-desc = Tempel header Cookie dari music.youtube.com di browser Anda.
+settings-paste-cookies = Tempel cookie
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = Tempel
+settings-open-in-browser = Buka di browser
+settings-cookie-instructions = Masuk ke music.youtube.com di jendela browser pribadi dan buka alat developer (F12, atau ⌥⌘I di Mac). Di Network, muat ulang halaman, klik permintaan apa saja, lalu salin header Cookie-nya. Kemudian tutup jendela pribadi tanpa keluar, agar browser berhenti memakai sesi masuk itu.
+settings-cookie-hint = Header Cookie (SAPISID=…; SID=…)
+settings-sign-in = Masuk
 settings-no-channel = { $name } (Tanpa channel)
 settings-another-channel = Channel lain
 settings-channel-not-during-transfer = Tidak dapat dilakukan saat transfer sedang berjalan
@@ -58,6 +73,8 @@ settings-pick-up-queue = Ambil antrean dari perangkat lain
 settings-pick-up-queue-desc = Saat tidak ada yang diputar di sini, ambil antrean yang terakhir diputar di ponsel atau tempat lain, dalam keadaan dijeda. Memerlukan Premium.
 settings-resume-on-open = Lanjutkan pemutaran saat aplikasi dibuka
 settings-resume-on-open-desc = Putar lagu terakhir dari tempat Anda berhenti, juga saat aplikasi dimulai di baki saat Anda masuk ke komputer.
+settings-shuffle-unplayed-albums = Acak hanya lagu album yang belum diputar
+settings-shuffle-unplayed-albums-desc = Saat Anda menyalakan acak di tengah album, hanya lagu yang belum mulai diputar di antrean ini yang diacak berikutnya.
 settings-smart-shuffle = Acak pintar
 settings-smart-shuffle-desc = Saat acak, lagu yang mirip dengan yang lagi diputar diselipkan, satu setiap tiga lagu. Hilang lagi kalau acaknya dimatikan.
 settings-gapless-playback = Putar tanpa jeda
@@ -65,6 +82,11 @@ settings-gapless-playback-desc = Putar lagu berurutan tanpa jeda, untuk album da
 settings-crossfade-songs = Crossfade lagu
 settings-crossfade-songs-desc = Memudarkan akhir setiap lagu dengan awal lagu berikutnya agar transisi mulus.
 settings-crossfade-length = Durasi crossfade
+settings-crossfade-style = Gaya crossfade
+settings-crossfade-style-desc = Membaur dengan kecepatan tetap, masuk dan keluar dari fade dengan halus, atau menukar bass di dekat bagian tengah.
+settings-crossfade-linear = Linear
+settings-crossfade-smooth = Halus
+settings-crossfade-bass-swap = Tukar bass
 settings-crossfade-when-skipping = Crossfade saat lompat lagu
 settings-crossfade-when-skipping-desc = Lagu juga memudar ke lagu berikutnya saat Anda beralih maju. Saat beralih mundur atau memilih lagu secara langsung, pemutaran tetap berpindah seketika.
 settings-skip-silence = Lewati hening di akhir
@@ -105,6 +127,8 @@ settings-sound = Suara
 settings-volume-normalization = Normalisasi volume
 settings-logarithmic-volume = Volume logaritmik
 settings-logarithmic-volume-desc = Kurva penggeser volume disesuaikan dengan persepsi pendengaran manusia terhadap kenyaringan suara, sehingga tingkat volume rendah tidak menumpuk di beberapa piksel pertama.
+settings-volume-step = Langkah volume
+settings-volume-step-desc = Seberapa jauh satu putaran roda mouse, atau Volume naik / turun, mengubah volume.
 settings-fade-when-pausing = Memudar saat jeda
 settings-fade-when-pausing-desc = Volume musik diturunkan perlahan saat dijeda, dan dinaikkan kembali saat diputar, selama seperlima detik. Jika dinonaktifkan, musik langsung berhenti dan mulai seketika.
 settings-high-quality-audio = Audio kualitas tinggi
@@ -188,6 +212,8 @@ settings-show-music-videos = Tampilkan video musik
 settings-show-music-videos-desc = Video musik diputar dengan gambar bergerak dan suara aslinya, tanpa lirik. Jika pengaturan ini dinonaktifkan dan versi lagu diputar sebagai gantinya, tombol untuk beralih antara Lagu dan Video tidak muncul di layar Sedang diputar. Tombol itu tetap tersedia untuk video musik.
 settings-video-quality = Kualitas video
 settings-video-quality-desc = Video musik diputar dengan ketajaman ini, atau sedekat mungkin di bawahnya sesuai ketersediaan. Kualitas 1080p memerlukan daya pemrosesan sekitar tiga kali lipat dibanding 720p, yang mungkin membebani komputer berspesifikasi rendah.
+settings-mini-video = Tampilkan video musik di pemutar mini
+settings-mini-video-desc = Mengganti sampul album di pemutar mini dengan video musik yang sedang diputar.
 settings-ambient-light = Cahaya ambien
 settings-ambient-light-desc = Lampu di belakang yang warnanya berubah sesuai video
 settings-animated-covers = Sampul bergerak
@@ -318,6 +344,8 @@ settings-mini-cover-bg = Latar sampul
 settings-mini-cover-bg-desc = Sampul lagu mengisi kartu mini player, diredupkan di belakang lirik dan kontrol.
 settings-mini-cover-blur = Indeks blur sampul
 settings-mini-cover-opacity = Opasitas sampul
+settings-mini-pill-opacity = Opasitas pil
+settings-mini-pill-opacity-desc = Seberapa pekat latar pil, dan latar kartu tanpa sampul. Teks, sampul, dan tombol tetap pekat.
 settings-keep-on-top = Selalu di atas
 settings-keep-on-top-desc = Mini player tetap di atas jendela lain.
 settings-pill-mini-player-restart-desc = Gaya mini player berubah mulai dari peluncuran berikutnya.
@@ -390,6 +418,13 @@ settings-song-info-language = Bahasa info lagu
 settings-song-info-language-desc = Bahasa yang digunakan untuk judul lagu, nama artis dan album, serta rak YouTube Music, selama YouTube Music menyediakannya.
 settings-song-info-country = Negara info lagu
 settings-song-info-country-desc = Negara yang jadi acuan tangga lagu dan rekomendasi.
+
+settings-sharing = Berbagi
+settings-youtube-links = Salin sebagai link YouTube
+settings-youtube-links-desc = Link yang disalin dan dibagikan mengarah ke youtube.com, bukan music.youtube.com.
+settings-hidden-home = Disembunyikan di Beranda
+settings-hidden-home-none = Tidak ada yang disembunyikan. Untuk menyembunyikan bagian di Beranda, gunakan ⋮ di samping judulnya.
+settings-hidden-home-show = Tampilkan
 
 ## Window
 
@@ -524,7 +559,10 @@ settings-next-previous-song = Lagu berikutnya / sebelumnya
 settings-ctrl = Ctrl
 settings-volume-up-down = Volume naik / turun
 settings-shortcut-seek = Mundur / maju 5 detik di lagu
+settings-shortcut-like = Sukai lagu yang diputar, atau hapus suka
 settings-shortcut-command-palette = Command palette: halaman, pengaturan, playlist, dan aksi
+settings-shortcut-open-settings = Buka Pengaturan
+settings-other-keyboard-shortcuts = Pintasan keyboard lain di aplikasi
 settings-search = Cari
 settings-shortcut-find-in-list = Cari di daftar lagu
 settings-shift = Shift
@@ -583,6 +621,9 @@ settings-copy-version-tip = Klik ganda untuk menyalin versi
 settings-version-copied = Versi disalin
 settings-log-files = Berkas log
 settings-log-files-desc = z4-fm.log sesi ini dan z4-fm.prev.log sesi sebelumnya, untuk dilampirkan ke laporan bug.
+settings-export-logs = Ekspor log sebagai ZIP
+settings-low-power = Mode hemat daya
+settings-low-power-desc = Mengurangi penyegaran tampilan saat musik diputar dan menjeda sampul animasi, latar reaktif, visualizer, dan efek suasana. Kualitas audio tidak berubah.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou, dan Better Lyrics TTML
 settings-about-themes-credit = Diadaptasi dari toko tema Better Lyrics; tiap kartu mencantumkan pembuatnya
 settings-background = Latar belakang
@@ -594,3 +635,14 @@ settings-downloads-and-counting = { $count ->
    *[other] { $shown } unduhan dan terus bertambah
 }
 settings-counting-downloads = Menghitung jumlah unduhan…
+
+settings-profile-export = Ekspor profil (ZIP)
+settings-profile-export-desc = Menyimpan pengaturan yang terakhir disimpan, playlist offline, indeks unduhan, dan tema kustom. Tanpa kredensial atau media. ZIP tidak dienkripsi.
+settings-profile-restore = Pulihkan profil (ZIP)
+settings-profile-restore-desc = Memulihkan cadangan Z4 FM saat aplikasi dibuka berikutnya. File yang ada dicadangkan terlebih dahulu.
+settings-profile-exported = Cadangan profil disimpan.
+settings-profile-restore-confirm = Ganti pengaturan dan file profil lokal yang disertakan saat aplikasi dibuka berikutnya? File Anda saat ini akan dicadangkan terlebih dahulu.
+settings-profile-restore-staged = Pemulihan dijadwalkan. Tutup Z4 FM sepenuhnya lalu buka lagi.
+
+settings-hardware-video = Dekode video perangkat keras (eksperimental)
+settings-hardware-video-desc = Menggunakan FFmpeg dari PATH dengan D3D11VA, VA-API, atau VideoToolbox. Kembali ke dekode CPU jika tidak tersedia. Memerlukan GPU dan driver yang kompatibel.

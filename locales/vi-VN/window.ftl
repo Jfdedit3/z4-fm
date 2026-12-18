@@ -19,6 +19,10 @@ window-system-titlebar = Hệ thống
 window-app-titlebar = Z4 FM
 window-minimize = Giảm thiểu
 window-maximize = Tối đa hóa
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = Cài đặt…
+window-mac-window = Cửa sổ
+window-mac-close = Đóng
 window-restore = Khôi phục
 window-tray-hide = Ẩn nhạc YT
 window-tray-show = Hiện YT Music

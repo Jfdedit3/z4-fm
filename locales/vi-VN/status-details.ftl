@@ -40,6 +40,9 @@ status-episodes = { $count } tập
 # { $shown } is { $count } written short: "1.2M".
 status-plays = { $shown } lượt phát
 status-subscribers = { $shown } người đăng ký
+status-monthly-audience = { $count ->
+   *[other] { $shown } người nghe hằng tháng
+}
 status-download-quoted-title = “{ $title }”
 discord-view-artist = Xem nghệ sĩ
 discord-view-album = Xem album

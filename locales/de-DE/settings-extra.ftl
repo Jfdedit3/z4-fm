@@ -19,3 +19,5 @@ extra-shortcuts-blocked = Das System hat Z4 FM das Einrichten von Kürzeln verwe
 extra-unavailable-here = Hier nicht verfügbar
 extra-shortcut-app-conflict = Möglicherweise von einer anderen App belegt
 extra-reset = Zurücksetzen
+extra-shortcut-clear = Löschen
+extra-shortcuts-on = Systemweite Tastenkürzel verwenden

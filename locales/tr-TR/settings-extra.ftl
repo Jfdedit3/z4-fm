@@ -19,3 +19,5 @@ extra-shortcuts-blocked = Sistem Z4 FM'nin kısayol oluşturmasına izin vermiyo
 extra-unavailable-here = Burada mevcut değil
 extra-shortcut-app-conflict = Başka bir uygulama bunu kullanıyor olabilir
 extra-reset = Sıfırla
+extra-shortcut-clear = Temizle
+extra-shortcuts-on = Sistem genelinde kısayolları kullan

@@ -38,6 +38,13 @@ settings-restart-to-apply = लागू करने के लिए ऐप �
 
 settings-signed-in-desc = Google के साथ साइन इन किया गया। आपका होम फ़ीड, लाइब्रेरी और लाइक इस खाते से आते हैं। Windows क्रेडेंशियल मैनेजर में एन्क्रिप्टेड सहेजा गया।
 settings-signed-in-desc-system = Google के साथ साइन इन किया गया। आपका होम फ़ीड, लाइब्रेरी और लाइक इस खाते से आते हैं। सिस्टम की कीरिंग में सहेजे गए, या अगर उसका इस्तेमाल न हो सके तो एक ऐसी फ़ाइल में जिसे सिर्फ़ आप पढ़ सकते हैं।
+settings-account-connected = Google खाता जुड़ा है
+settings-account-profile = Google प्रोफ़ाइल
+settings-account-active-channel = सक्रिय चैनल: { $name }
+settings-account-channel-count = { $count ->
+    [one] 1 चैनल उपलब्ध
+   *[other] { $count } चैनल उपलब्ध
+}
 settings-sign-out = साइन आउट करें
 settings-channel = चैनल
 settings-channel-desc = आपके Google खाते और उसके द्वारा प्रबंधित प्रत्येक YouTube चैनल की अपनी लाइब्रेरी, पसंद, इतिहास और सिफारिशें हैं।
@@ -45,6 +52,15 @@ settings-not-signed-in = साइन इन नहीं है
 settings-not-signed-in-desc = अपना होम फ़ीड, लाइब्रेरी और लाइक पाने के लिए साइन इन करें।
 settings-sign-in-with-google = Google के साथ साइन इन करें
 settings-sign-in-finish = खुलने वाली विंडो में साइन इन करना समाप्त करें।
+settings-sign-in-with-cookies = कुकी से साइन इन करें
+settings-sign-in-with-cookies-desc = अपने ब्राउज़र से music.youtube.com का Cookie हेडर चिपकाएं।
+settings-paste-cookies = कुकी चिपकाएं
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = चिपकाएं
+settings-open-in-browser = ब्राउज़र में खोलें
+settings-cookie-instructions = किसी प्राइवेट ब्राउज़र विंडो में music.youtube.com पर साइन इन करें और डेवलपर टूल खोलें (F12, या Mac पर ⌥⌘I)। Network में पेज रीलोड करें, किसी भी रिक्वेस्ट पर क्लिक करें और उसका Cookie हेडर कॉपी करें। फिर साइन आउट किए बिना प्राइवेट विंडो बंद करें, ताकि ब्राउज़र वह साइन-इन इस्तेमाल करना बंद कर दे।
+settings-cookie-hint = Cookie हेडर (SAPISID=…; SID=…)
+settings-sign-in = साइन इन करें
 settings-no-channel = { $name } (कोई चैनल नहीं)
 settings-another-channel = एक और चैनल
 settings-channel-not-during-transfer = स्थानांतरण चलने के दौरान नहीं
@@ -58,6 +74,8 @@ settings-pick-up-queue = अन्य डिवाइस से कतार ल
 settings-pick-up-queue-desc = जब यहाँ कुछ न चल रहा हो, तो आपके फ़ोन या कहीं और पर पिछली बार चलाई गई कतार को रोकी हुई अवस्था में लाएँ। Premium आवश्यक है।
 settings-resume-on-open = ऐप खुलने पर प्लेबैक फिर से शुरू करें
 settings-resume-on-open-desc = पिछला गाना वहीं से चलाएँ जहाँ आपने छोड़ा था, तब भी जब ऐप साइन-इन पर ट्रे में शुरू होता है।
+settings-shuffle-unplayed-albums = एल्बम के सिर्फ़ न चले ट्रैक फेरबदल करें
+settings-shuffle-unplayed-albums-desc = किसी एल्बम के दौरान फेरबदल चालू करने पर, इस कतार में जो ट्रैक अभी शुरू नहीं हुए, सिर्फ़ वही आगे फेरबदल होते हैं।
 settings-smart-shuffle = स्मार्ट शफ़ल
 settings-smart-shuffle-desc = शफ़ल के दौरान, चल रहे गाने जैसे गाने बीच में आते हैं, हर तीन के बाद एक। शफ़ल बंद करने पर वे हट जाते हैं।
 settings-gapless-playback = बिना रुकावट प्लेबैक
@@ -65,6 +83,11 @@ settings-gapless-playback-desc = एक के बाद एक गाने ब
 settings-crossfade-songs = क्रॉसफ़ेड गाने
 settings-crossfade-songs-desc = प्रत्येक गीत के अंत को अगले गीत की शुरुआत में मिलाएं।
 settings-crossfade-length = क्रॉसफ़ेड लंबाई
+settings-crossfade-style = क्रॉसफ़ेड शैली
+settings-crossfade-style-desc = एक जैसी रफ़्तार से मिलाएं, फ़ेड में धीरे से जाएं और निकलें, या बीच के पास बेस बदलें।
+settings-crossfade-linear = लीनियर
+settings-crossfade-smooth = स्मूद
+settings-crossfade-bass-swap = बेस स्वैप
 settings-crossfade-when-skipping = स्किप करते समय क्रॉसफ़ेड
 settings-crossfade-when-skipping-desc = जब आप आगे बढ़ते हैं तो यह अगले गीत में भी फीका पड़ जाता है। वापस जाना या कोई गाना चुनना अभी भी तुरंत स्विच हो जाता है।
 settings-skip-silence = अंत की खामोशी छोड़ें
@@ -105,6 +128,8 @@ settings-sound = ध्वनि
 settings-volume-normalization = वॉल्यूम सामान्यीकरण
 settings-logarithmic-volume = लघुगणकीय आयतन
 settings-logarithmic-volume-desc = वॉल्यूम स्लाइडर को उस तरह से बाहर रखें जिस तरह से कान तेज़ आवाज़ सुनते हैं, ताकि शांत स्तर इसके पहले कुछ पिक्सेल में न दबें।
+settings-volume-step = वॉल्यूम स्टेप
+settings-volume-step-desc = माउस व्हील का एक नॉच, या वॉल्यूम ऊपर / नीचे, वॉल्यूम को कितना बदलता है।
 settings-fade-when-pausing = रोकने पर आवाज़ धीरे-धीरे कम करें
 settings-fade-when-pausing-desc = रोकने पर 0.2 सेकंड में आवाज़ धीरे-धीरे कम करता है और दोबारा चलाने पर वापस बढ़ाता है। बंद होने पर गाना तुरंत रुकता है और फिर से चलता है।
 settings-high-quality-audio = उच्च गुणवत्ता वाला ऑडियो
@@ -188,6 +213,8 @@ settings-show-music-videos = संगीत वीडियो दिखाए�
 settings-show-music-videos-desc = संगीत वीडियो गतिशील वीडियो के रूप में चलते हैं, उनकी अपनी ध्वनि होती है और कोई गीत नहीं होता। गाने अपनी जगह पर बजने के दौरान बंद हो जाते हैं, अब बज रहा है में गाने में कोई गाना और वीडियो स्विच नहीं है; संगीत वीडियो उनके पास रहते हैं।
 settings-video-quality = वीडियो गुणवत्ता
 settings-video-quality-desc = संगीत वीडियो इसे तेज गति से चलाते हैं, या वीडियो आते ही इसके करीब आते हैं। 1080p को 720p से लगभग तीन गुना अधिक काम करना पड़ता है, जिसे एक धीमा कंप्यूटर पूरा नहीं कर सकता।
+settings-mini-video = मिनी प्लेयर में म्यूज़िक वीडियो दिखाएं
+settings-mini-video-desc = मिनी प्लेयर में एल्बम कवर की जगह चल रहा म्यूज़िक वीडियो दिखाता है।
 settings-ambient-light = परिवेशीय प्रकाश
 settings-ambient-light-desc = अब इसके चारों ओर वीडियो के रंगों के साथ चमक चल रही है।
 settings-animated-covers = एनिमेटेड कवर
@@ -318,6 +345,8 @@ settings-mini-cover-bg = कवर कला की पृष्ठभूमि
 settings-mini-cover-bg-desc = गाने का कवर मिनी प्लेयर के कार्ड को भरता है, बोल और नियंत्रण के पीछे हल्का।
 settings-mini-cover-blur = कवर धुंधलापन सूचकांक
 settings-mini-cover-opacity = कवर अपारदर्शिता
+settings-mini-pill-opacity = गोली की अपारदर्शिता
+settings-mini-pill-opacity-desc = गोली का बैकग्राउंड, और बिना कवर वाले कार्ड का, कितना ठोस है। टेक्स्ट, कवर और बटन ठोस रहते हैं।
 settings-keep-on-top = शीर्ष पर बने रहें
 settings-keep-on-top-desc = मिनी प्लेयर अन्य विंडो के ऊपर रहता है।
 settings-pill-mini-player-restart-desc = मिनी प्लेयर अगली शुरुआत से शैली बदलता है।
@@ -390,6 +419,13 @@ settings-song-info-language = गानों की जानकारी क�
 settings-song-info-language-desc = गानों के शीर्षक, कलाकारों और एल्बम के नाम और YouTube Music के सेक्शन की भाषा, जहाँ अनुवाद उपलब्ध हो।
 settings-song-info-country = चार्ट और सुझावों के लिए देश
 settings-song-info-country-desc = वह देश जिसके लिए चार्ट और सुझाव दिखाए जाते हैं।
+
+settings-sharing = शेयर करना
+settings-youtube-links = YouTube लिंक के रूप में कॉपी करें
+settings-youtube-links-desc = कॉपी और शेयर किए गए लिंक music.youtube.com के बजाय youtube.com पर ले जाते हैं।
+settings-hidden-home = होम पर छिपे हुए
+settings-hidden-home-none = कुछ भी छिपा नहीं है। होम पर कोई सेक्शन छिपाने के लिए उसके शीर्षक के पास ⋮ इस्तेमाल करें।
+settings-hidden-home-show = दिखाएं
 
 ## Window
 
@@ -524,7 +560,10 @@ settings-next-previous-song = अगला/पिछला गाना
 settings-ctrl = Ctrl
 settings-volume-up-down = वॉल्यूम ऊपर/नीचे
 settings-shortcut-seek = गाने में 5 सेकंड पीछे / आगे
+settings-shortcut-like = चल रहे गाने को लाइक करें, या लाइक हटाएं
 settings-shortcut-command-palette = कमांड पैलेट: पेज, सेटिंग्स, प्लेलिस्ट और क्रियाएं
+settings-shortcut-open-settings = सेटिंग खोलें
+settings-other-keyboard-shortcuts = ऐप के अन्य कीबोर्ड शॉर्टकट
 settings-search = खोजें
 settings-shortcut-find-in-list = गीत सूची में खोजें
 settings-shift = शिफ्ट
@@ -586,6 +625,9 @@ settings-copy-version-tip = संस्करण कॉपी करने क�
 settings-version-copied = संस्करण कॉपी हो गया
 settings-log-files = लॉग फ़ाइलें
 settings-log-files-desc = बग रिपोर्ट के साथ संलग्न करने के लिए इस सत्र की z4-fm.log और पिछले सत्र की z4-fm.prev.log फ़ाइल।
+settings-export-logs = लॉग ZIP के रूप में एक्सपोर्ट करें
+settings-low-power = लो-पावर मोड
+settings-low-power-desc = संगीत चलते समय स्क्रीन रीफ़्रेश कम करता है और ऐनिमेटेड कवर, प्रतिक्रिया देने वाले बैकग्राउंड, विज़ुअलाइज़र और एम्बिएंट इफ़ेक्ट रोक देता है। ऑडियो क्वालिटी नहीं बदलती।
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou और Better Lyrics TTML
 settings-about-themes-credit = Better Lyrics थीम स्टोर से अनुकूलित; प्रत्येक कार्ड अपने रचनाकारों को श्रेय देता है
 settings-background = पृष्ठभूमि
@@ -595,3 +637,14 @@ settings-about-fonts-credit = Inter, DM Sans, Google सैन्स फ्ल�
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = अब तक { $shown } डाउनलोड
 settings-counting-downloads = डाउनलोड की गिनती हो रही है...
+
+settings-profile-export = प्रोफ़ाइल एक्सपोर्ट करें (ZIP)
+settings-profile-export-desc = आखिरी सहेजी गई सेटिंग, ऑफ़लाइन प्लेलिस्ट, डाउनलोड सूची और कस्टम थीम सहेजता है। इसमें कोई क्रेडेंशियल या मीडिया नहीं होता। ZIP एन्क्रिप्ट नहीं होता।
+settings-profile-restore = प्रोफ़ाइल वापस लाएं (ZIP)
+settings-profile-restore-desc = अगली बार खोलने पर Z4 FM का बैकअप वापस लाता है। मौजूदा फ़ाइलों का पहले बैकअप लिया जाता है।
+settings-profile-exported = प्रोफ़ाइल बैकअप सहेजा गया।
+settings-profile-restore-confirm = अगली बार खोलने पर शामिल सेटिंग और लोकल प्रोफ़ाइल फ़ाइलें बदलें? आपकी मौजूदा फ़ाइलों का पहले बैकअप लिया जाएगा।
+settings-profile-restore-staged = रीस्टोर तय हो गया। Z4 FM को पूरी तरह बंद करें और फिर खोलें।
+
+settings-hardware-video = हार्डवेयर वीडियो डिकोडिंग (प्रायोगिक)
+settings-hardware-video-desc = PATH में मौजूद FFmpeg को D3D11VA, VA-API या VideoToolbox के साथ इस्तेमाल करता है। उपलब्ध न होने पर CPU डिकोडिंग पर लौट आता है। संगत GPU और ड्राइवर चाहिए।

@@ -40,6 +40,9 @@ status-episodes = 에피소드 { $count }개
 # { $shown } is { $count } written short: "1.2M".
 status-plays = { $shown }회 재생
 status-subscribers = 구독자 { $shown }명
+status-monthly-audience = { $count ->
+   *[other] 월간 청취자 { $shown }명
+}
 status-download-quoted-title = “{ $title }”
 discord-view-artist = 아티스트 보기
 discord-view-album = 앨범 보기

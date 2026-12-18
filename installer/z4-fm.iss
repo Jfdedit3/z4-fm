@@ -25,7 +25,7 @@
 AppId={{6E0B7C4A-2D1F-4C8E-9B3A-7F5D1E2A9C40}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=grapedjuice
+AppPublisher=Jfdedit3
 AppPublisherURL=https://github.com/Jfdedit3/z4-fm
 AppSupportURL=https://github.com/Jfdedit3/z4-fm/issues
 DefaultDirName={autopf}\{#AppName}

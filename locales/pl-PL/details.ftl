@@ -12,6 +12,7 @@ login-youtube = Zaloguj się do YouTube Music
 login-lyrics = Sprawdzanie dostępu do tekstów
 login-failed = Błąd okna logowania: { $error }
 login-spotify-failed = Błąd okna logowania Spotify: { $error }
+login-spotify-unavailable = Logowanie do Spotify nie jest jeszcze dostępne na Androidzie.
 backend-error = Błąd ({ $operation }): { $error }
 backend-unexpected-reply = Nieoczekiwana odpowiedź YouTube
 backend-offline = Nie można połączyć się z YouTube Music. Pobrane utwory grają dalej, z Biblioteka › Pobrane.

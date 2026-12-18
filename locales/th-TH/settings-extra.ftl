@@ -19,3 +19,5 @@ extra-shortcuts-blocked = ระบบไม่อนุญาตให้ Z4 FM
 extra-unavailable-here = ไม่มีให้บริการที่นี่
 extra-shortcut-app-conflict = แอปอื่นอาจใช้สิ่งนี้อยู่
 extra-reset = รีเซ็ต
+extra-shortcut-clear = ล้าง
+extra-shortcuts-on = ใช้แป้นพิมพ์ลัดทั้งระบบ

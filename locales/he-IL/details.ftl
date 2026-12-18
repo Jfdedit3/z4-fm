@@ -12,6 +12,7 @@ login-youtube = התחברות ל-YouTube Music
 login-lyrics = מאמתים גישה למילים
 login-failed = חלון ההתחברות נכשל: { $error }
 login-spotify-failed = חלון ההתחברות ל-Spotify נכשל: { $error }
+login-spotify-unavailable = ההתחברות ל-Spotify עדיין לא זמינה ב-Android.
 backend-error = הפעולה { $operation } נכשלה: { $error }
 backend-unexpected-reply = YouTube לא הגיב כראוי
 backend-offline = אין חיבור ל-YouTube Music. שירים שהורדו עדיין מתנגנים, דרך ספרייה › הורדות.

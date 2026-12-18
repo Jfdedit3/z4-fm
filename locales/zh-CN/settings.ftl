@@ -38,6 +38,12 @@ settings-restart-to-apply = 重启后应用
 
 settings-signed-in-desc = 使用 Google 登录。您的主页、图书馆和点赞都来自此帐户。在 Windows 凭证管理器中加密保存。
 settings-signed-in-desc-system = 使用 Google 登录。您的主页、图书馆和点赞都来自此帐户。保存在系统密钥环中；如果用不了，就保存在只有你能读取的文件里。
+settings-account-connected = 已连接 Google 账号
+settings-account-profile = Google 个人资料
+settings-account-active-channel = 当前频道：{ $name }
+settings-account-channel-count = { $count ->
+   *[other] { $count } 个可用频道
+}
 settings-sign-out = 退出
 settings-channel = 频道
 settings-channel-desc = 您的 Google 帐户及其管理的每个 YouTube 频道都有自己的库、喜欢、历史记录和推荐。
@@ -45,6 +51,15 @@ settings-not-signed-in = 未登录
 settings-not-signed-in-desc = 登录以获取您的主页、图书馆和点赞。
 settings-sign-in-with-google = 使用 Google 登录
 settings-sign-in-finish = 在打开的窗口中完成登录。
+settings-sign-in-with-cookies = 使用 Cookie 登录
+settings-sign-in-with-cookies-desc = 粘贴浏览器中 music.youtube.com 的 Cookie 请求头。
+settings-paste-cookies = 粘贴 Cookie
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = 粘贴
+settings-open-in-browser = 在浏览器中打开
+settings-cookie-instructions = 在浏览器的无痕窗口中登录 music.youtube.com 并打开开发者工具（F12，Mac 上为 ⌥⌘I）。在“网络”中刷新页面，点击任意请求并复制其 Cookie 请求头。然后不要退出登录，直接关闭无痕窗口，这样浏览器就不再使用这次登录。
+settings-cookie-hint = Cookie 请求头 (SAPISID=…; SID=…)
+settings-sign-in = 登录
 settings-no-channel = { $name }（无通道）
 settings-another-channel = 另一个频道
 settings-channel-not-during-transfer = 传输运行时不会
@@ -58,6 +73,8 @@ settings-pick-up-queue = 从其他设备接续队列
 settings-pick-up-queue-desc = 当此处没有播放时，将您在手机或其他地方上次播放的队列以暂停状态取回。需要 Premium。
 settings-resume-on-open = 打开应用时继续播放
 settings-resume-on-open-desc = 从上次停下的地方继续播放最后一首歌，应用在登录时从托盘启动时也一样。
+settings-shuffle-unplayed-albums = 只随机播放专辑中未播放的曲目
+settings-shuffle-unplayed-albums-desc = 在播放专辑时打开随机播放，接下来只会打乱此队列中尚未开始播放的曲目。
 settings-smart-shuffle = 智能随机播放
 settings-smart-shuffle-desc = 随机播放时，会混入与当前歌曲相近的歌，每三首之后一首。关闭随机播放后，这些歌会去掉。
 settings-gapless-playback = 无缝播放
@@ -65,6 +82,11 @@ settings-gapless-playback-desc = 连续播放歌曲，中间不停顿，适合�
 settings-crossfade-songs = 淡入淡出歌曲
 settings-crossfade-songs-desc = 将每首歌曲的结尾融合到下一首歌曲的开头。
 settings-crossfade-length = 淡入淡出长度
+settings-crossfade-style = 淡入淡出方式
+settings-crossfade-style-desc = 以恒定速度混合、平滑地淡入和淡出，或在中间附近切换低音。
+settings-crossfade-linear = 线性
+settings-crossfade-smooth = 平滑
+settings-crossfade-bass-swap = 低音切换
 settings-crossfade-when-skipping = 跳过时交叉淡入淡出
 settings-crossfade-when-skipping-desc = 当您向前跳时，也会淡入下一首歌曲。返回或选择一首歌曲仍然会立即切换。
 settings-skip-silence = 跳过结尾的静音
@@ -105,6 +127,8 @@ settings-sound = 声音
 settings-volume-normalization = 音量标准化
 settings-logarithmic-volume = 对数体积
 settings-logarithmic-volume-desc = 将音量滑块放置在耳朵听到响度的位置，这样安静的水平就不会被挤压到前几个像素中。
+settings-volume-step = 音量步长
+settings-volume-step-desc = 鼠标滚轮每格或音量加 / 减对音量的调整幅度。
 settings-fade-when-pausing = 暂停时淡出音量
 settings-fade-when-pausing-desc = 暂停时在 0.2 秒内逐渐降低音量，继续播放时恢复音量。关闭后会立即暂停和继续播放。
 settings-high-quality-audio = 高品质音频
@@ -188,6 +212,8 @@ settings-show-music-videos = 显示音乐视频
 settings-show-music-videos-desc = 音乐视频作为移动视频播放，有自己的声音，没有歌词。歌曲原位播放时关闭，歌曲在播放时没有歌曲和视频开关；音乐视频保留他们的。
 settings-video-quality = 视频质量
 settings-video-quality-desc = 音乐视频播放得如此锐利，或者视频播放时最接近它。 1080p 的工作量大约是 720p 的三倍，速度较慢的计算机可能无法跟上。
+settings-mini-video = 在迷你播放器中显示音乐视频
+settings-mini-video-desc = 用正在播放的音乐视频替换迷你播放器中的专辑封面。
 settings-ambient-light = 环境光
 settings-ambient-light-desc = 现在播放带有视频周围颜色的发光效果。
 settings-animated-covers = 动画封面
@@ -318,6 +344,8 @@ settings-mini-cover-bg = 封面背景
 settings-mini-cover-bg-desc = 歌曲封面铺满迷你播放器卡片，在歌词和控件后面变暗。
 settings-mini-cover-blur = 封面模糊指数
 settings-mini-cover-opacity = 封面不透明度
+settings-mini-pill-opacity = 药丸不透明度
+settings-mini-pill-opacity-desc = 药丸背景以及无封面卡片背景的不透明程度。文字、封面和按钮保持不透明。
 settings-keep-on-top = 保持领先
 settings-keep-on-top-desc = 迷你播放器位于其他窗口之上。
 settings-pill-mini-player-restart-desc = 迷你玩家从下一次开始就会改变风格。
@@ -390,6 +418,13 @@ settings-song-info-language = 歌曲信息语言
 settings-song-info-language-desc = 歌曲标题、歌手和专辑名称以及 YouTube Music 内容分区的语言，取决于是否有相应翻译。
 settings-song-info-country = 排行榜和推荐的国家/地区
 settings-song-info-country-desc = 排行榜和推荐内容所面向的国家/地区。
+
+settings-sharing = 分享
+settings-youtube-links = 复制为 YouTube 链接
+settings-youtube-links-desc = 复制和分享的链接指向 youtube.com，而不是 music.youtube.com。
+settings-hidden-home = 首页上已隐藏
+settings-hidden-home-none = 没有隐藏任何内容。要隐藏首页上的版块，请使用其标题旁的 ⋮。
+settings-hidden-home-show = 显示
 
 ## Window
 
@@ -524,7 +559,10 @@ settings-next-previous-song = 下一首/上一首歌曲
 settings-ctrl = Ctrl
 settings-volume-up-down = 音量增大/减小
 settings-shortcut-seek = 在歌曲中后退 / 前进 5 秒
+settings-shortcut-like = 给正在播放的歌曲点赞，或取消点赞
 settings-shortcut-command-palette = 命令选项板：页面、设置、播放列表和操作
+settings-shortcut-open-settings = 打开设置
+settings-other-keyboard-shortcuts = 其他应用内键盘快捷键
 settings-search = 搜索
 settings-shortcut-find-in-list = 在歌曲列表中查找
 settings-shift = 转变
@@ -583,6 +621,9 @@ settings-copy-version-tip = 双击以复制版本
 settings-version-copied = 已复制版本
 settings-log-files = 日志文件
 settings-log-files-desc = 本次运行的 z4-fm.log 和上次运行的 z4-fm.prev.log，可用于附在错误报告中。
+settings-export-logs = 将日志导出为 ZIP
+settings-low-power = 低功耗模式
+settings-low-power-desc = 播放音乐时降低画面刷新，并暂停动态封面、响应式背景、可视化效果和氛围效果。音质不变。
 settings-about-lyrics-sources = Better Lyrics API：LRCLIB、QQ、KuGou 和 Better Lyrics TTML
 settings-about-themes-credit = 改编自Better Lyrics主题商店；每张卡都归功于其创造者
 settings-background = 背景
@@ -592,3 +633,14 @@ settings-about-fonts-credit = Inter、DM Sans、Google Sans Flex、Figtree、Ins
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = 截至目前已下载 { $shown } 次
 settings-counting-downloads = 正在计算下载量...
+
+settings-profile-export = 导出配置文件 (ZIP)
+settings-profile-export-desc = 保存最后存储的设置、离线播放列表、下载索引和自定义主题。不含登录凭据和媒体文件。ZIP 未加密。
+settings-profile-restore = 恢复配置文件 (ZIP)
+settings-profile-restore-desc = 下次启动时恢复 Z4 FM 备份。现有文件会先备份。
+settings-profile-exported = 配置文件备份已保存。
+settings-profile-restore-confirm = 下次启动时替换备份中包含的设置和本地配置文件？你当前的文件会先备份。
+settings-profile-restore-staged = 已安排恢复。请完全退出 Z4 FM 后重新打开。
+
+settings-hardware-video = 硬件视频解码（实验性）
+settings-hardware-video-desc = 使用 PATH 中的 FFmpeg，配合 D3D11VA、VA-API 或 VideoToolbox。不可用时回退到 CPU 解码。需要兼容的 GPU 和驱动。

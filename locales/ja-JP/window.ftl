@@ -19,6 +19,10 @@ window-system-titlebar = システムのタイトルバー
 window-app-titlebar = Z4 FM のタイトルバー
 window-minimize = 最小化
 window-maximize = 最大化
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = 設定…
+window-mac-window = ウインドウ
+window-mac-close = 閉じる
 window-restore = 元に戻す
 window-tray-hide = YT Music を非表示
 window-tray-show = YT Music を表示

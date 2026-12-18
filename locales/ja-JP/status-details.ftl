@@ -40,6 +40,9 @@ status-episodes = { $count } エピソード
 # { $shown } is { $count } written short: "1.2M".
 status-plays = { $shown } 回再生
 status-subscribers = { $shown } 人の登録者
+status-monthly-audience = { $count ->
+   *[other] 月間リスナー { $shown } 人
+}
 status-download-quoted-title = 「{ $title }」
 discord-view-artist = アーティストへ移動
 discord-view-album = アルバムへ移動

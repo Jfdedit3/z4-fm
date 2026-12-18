@@ -19,3 +19,5 @@ extra-shortcuts-blocked = Hệ thống không cho phép Z4 FM thiết lập phí
 extra-unavailable-here = Không có ở đây
 extra-shortcut-app-conflict = Một ứng dụng khác có thể đang sử dụng ứng dụng này
 extra-reset = Đặt lại
+extra-shortcut-clear = Xóa
+extra-shortcuts-on = Dùng phím tắt toàn hệ thống

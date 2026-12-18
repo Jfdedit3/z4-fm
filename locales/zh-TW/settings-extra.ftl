@@ -19,3 +19,5 @@ extra-shortcuts-blocked = 系統不允許 Z4 FM 設定快速鍵。
 extra-unavailable-here = 在這裡無法使用
 extra-shortcut-app-conflict = 可能有別的應用程式也在用這組快速鍵
 extra-reset = 重設
+extra-shortcut-clear = 清除
+extra-shortcuts-on = 使用全系統快速鍵

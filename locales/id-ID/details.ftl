@@ -12,6 +12,7 @@ login-youtube = Masuk ke YouTube Music
 login-lyrics = Memverifikasi akses lirik
 login-failed = Gagal membuka jendela masuk: { $error }
 login-spotify-failed = Gagal membuka jendela masuk Spotify: { $error }
+login-spotify-unavailable = Masuk dengan Spotify belum tersedia di Android.
 backend-error = { $operation } gagal: { $error }
 backend-unexpected-reply = YouTube tidak merespons dengan benar
 backend-offline = Tidak dapat menghubungi YouTube Music. Lagu yang sudah diunduh tetap dapat diputar dari Koleksi › Unduhan.

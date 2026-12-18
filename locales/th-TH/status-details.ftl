@@ -40,6 +40,9 @@ status-episodes = { $count } ตอน
 # { $shown } is { $count } written short: "1.2M".
 status-plays = { $shown } ครั้งที่เล่น
 status-subscribers = ผู้ติดตาม { $shown } คน
+status-monthly-audience = { $count ->
+   *[other] ผู้ฟังรายเดือน { $shown } คน
+}
 status-download-quoted-title = “{ $title }”
 discord-view-artist = ดูศิลปิน
 discord-view-album = ดูอัลบั้ม

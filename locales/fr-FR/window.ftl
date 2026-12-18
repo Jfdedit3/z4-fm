@@ -19,6 +19,10 @@ window-system-titlebar = Du système
 window-app-titlebar = De Z4 FM
 window-minimize = Réduire
 window-maximize = Agrandir
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = Réglages…
+window-mac-window = Fenêtre
+window-mac-close = Fermer
 window-restore = Restaurer
 window-tray-hide = Masquer Z4 FM
 window-tray-show = Afficher Z4 FM

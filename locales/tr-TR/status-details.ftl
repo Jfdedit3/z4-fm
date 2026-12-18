@@ -46,6 +46,10 @@ status-subscribers = { $count ->
     [one] { $shown } abone
    *[other] { $shown } abone
 }
+status-monthly-audience = { $count ->
+    [one] Aylık { $shown } dinleyici
+   *[other] Aylık { $shown } dinleyici
+}
 status-download-quoted-title = “{ $title }”
 discord-view-artist = Sanatçıyı görüntüle
 discord-view-album = Albümü görüntüle

@@ -19,6 +19,10 @@ window-system-titlebar = 系統的
 window-app-titlebar = Z4 FM 的
 window-minimize = 最小化
 window-maximize = 最大化
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = 設定…
+window-mac-window = 視窗
+window-mac-close = 關閉
 window-restore = 還原
 window-tray-hide = 隱藏 YT Music
 window-tray-show = 顯示 YT Music

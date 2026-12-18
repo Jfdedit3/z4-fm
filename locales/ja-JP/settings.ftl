@@ -38,6 +38,12 @@ settings-restart-to-apply = 再起動して適用
 
 settings-signed-in-desc = Google でログインしています。このアカウントのホーム フィード、ライブラリ、高評価が表示されます。ログイン情報は Windows 資格情報マネージャーに暗号化して保存されます。
 settings-signed-in-desc-system = Google でログインしています。このアカウントのホーム フィード、ライブラリ、高評価が表示されます。ログイン情報はシステムのキーリングに保存します。使えないときは、あなただけが読めるファイルに保存します。
+settings-account-connected = Google アカウントを接続済み
+settings-account-profile = Google プロフィール
+settings-account-active-channel = 使用中のチャンネル: { $name }
+settings-account-channel-count = { $count ->
+   *[other] 利用できるチャンネル: { $count } 件
+}
 settings-sign-out = ログアウト
 settings-channel = チャンネル
 settings-channel-desc = Google アカウントと、そのアカウントで管理する各 YouTube チャンネルには、それぞれライブラリ、高評価、履歴、おすすめがあります。
@@ -45,6 +51,15 @@ settings-not-signed-in = 未ログイン
 settings-not-signed-in-desc = ログインすると、ホーム フィード、ライブラリ、高評価を利用できます。
 settings-sign-in-with-google = Google でログイン
 settings-sign-in-finish = 開いたウィンドウでログインを完了してください。
+settings-sign-in-with-cookies = Cookie でログイン
+settings-sign-in-with-cookies-desc = ブラウザーで開いた music.youtube.com の Cookie ヘッダーを貼り付けてください。
+settings-paste-cookies = Cookie を貼り付け
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = 貼り付け
+settings-open-in-browser = ブラウザーで開く
+settings-cookie-instructions = ブラウザーのプライベート ウィンドウで music.youtube.com にログインし、開発者ツールを開きます (F12、Mac では ⌥⌘I)。Network でページを再読み込みし、任意のリクエストをクリックして Cookie ヘッダーをコピーします。その後、ブラウザーがそのログインを使わなくなるよう、ログアウトせずにプライベート ウィンドウを閉じてください。
+settings-cookie-hint = Cookie ヘッダー (SAPISID=…; SID=…)
+settings-sign-in = ログイン
 settings-no-channel = { $name }（チャンネルなし）
 settings-another-channel = 別のチャンネル
 settings-channel-not-during-transfer = 転送中は利用できません
@@ -58,6 +73,8 @@ settings-pick-up-queue = 他のデバイスのキューを引き継ぐ
 settings-pick-up-queue-desc = ここで何も再生していないとき、スマートフォンや他の場所で最後に再生していたキューを一時停止の状態で取り込みます。Premium が必要です。
 settings-resume-on-open = アプリを開いたときに再生を再開
 settings-resume-on-open-desc = 最後に再生していた曲を続きから再生します。サインイン時にアプリが通知領域で起動した場合も同様です。
+settings-shuffle-unplayed-albums = アルバムの未再生の曲だけをシャッフル
+settings-shuffle-unplayed-albums-desc = アルバムの再生中にシャッフルをオンにすると、このキューでまだ再生を始めていない曲だけが次にシャッフルされます。
 settings-smart-shuffle = スマートシャッフル
 settings-smart-shuffle-desc = シャッフル中は、再生中の曲に近い曲を3曲ごとに1曲混ぜます。シャッフルを切ると、それらは外れます。
 settings-gapless-playback = ギャップレス再生
@@ -65,6 +82,11 @@ settings-gapless-playback-desc = アルバムやつながって流れるライ�
 settings-crossfade-songs = 曲をクロスフェード
 settings-crossfade-songs-desc = 曲の終わりと次の曲の始まりを重ねて、なめらかにつなぎます。
 settings-crossfade-length = クロスフェードの長さ
+settings-crossfade-style = クロスフェードの種類
+settings-crossfade-style-desc = 一定の速さで重ねる、フェードの出入りをなめらかにする、または中ほどで低音を切り替えます。
+settings-crossfade-linear = リニア
+settings-crossfade-smooth = スムーズ
+settings-crossfade-bass-swap = 低音スワップ
 settings-crossfade-when-skipping = スキップ時にクロスフェード
 settings-crossfade-when-skipping-desc = 次の曲へのスキップにもクロスフェードを使います。前の曲に戻るときや曲を選ぶときはすぐに切り替わります。
 settings-skip-silence = 末尾の無音をスキップ
@@ -105,6 +127,8 @@ settings-sound = サウンド
 settings-volume-normalization = 音量の正規化
 settings-logarithmic-volume = 対数スケールの音量
 settings-logarithmic-volume-desc = 人の聴覚に合わせて音量スライダーの目盛りを配分し、小さい音量を細かく調整できるようにします。
+settings-volume-step = 音量の刻み
+settings-volume-step-desc = マウス ホイール 1 目盛り、または音量アップ / ダウンで音量がどれだけ変わるか。
 settings-fade-when-pausing = 一時停止時にフェードアウト
 settings-fade-when-pausing-desc = 一時停止時に0.2秒かけて音量を下げ、再開時には元の音量に戻します。オフの場合、すぐに停止・再開します。
 settings-high-quality-audio = 高音質
@@ -188,6 +212,8 @@ settings-show-music-videos = ミュージック ビデオを表示
 settings-show-music-videos-desc = ミュージック ビデオを映像と専用音声で再生します。歌詞は表示されません。この設定をオフにして音源を優先すると、曲の「曲 / 動画」切り替えが非表示になります。ミュージック ビデオでは切り替えられます。
 settings-video-quality = 動画の画質
 settings-video-quality-desc = 指定した画質か、それ以下で最も近い画質を使います。1080p は 720p の約 3 倍の処理が必要なため、性能の低い PC では再生が追いつかないことがあります。
+settings-mini-video = ミニプレーヤーにミュージック ビデオを表示
+settings-mini-video-desc = ミニプレーヤーのアルバム アートを、再生中のミュージック ビデオに置き換えます。
 settings-ambient-light = アンビエント ライト
 settings-ambient-light-desc = 再生中の画面を動画の色で照らします。
 settings-animated-covers = アニメーション カバー
@@ -318,6 +344,8 @@ settings-mini-cover-bg = ジャケットを背景にする
 settings-mini-cover-bg-desc = 曲のジャケットがミニプレーヤーのカードいっぱいになり、歌詞と操作の後ろで暗くなります。
 settings-mini-cover-blur = ジャケットのぼかし
 settings-mini-cover-opacity = ジャケットの不透明度
+settings-mini-pill-opacity = カプセルの不透明度
+settings-mini-pill-opacity-desc = カプセルの背景と、アートのないカードの背景の濃さ。文字、アート、ボタンは不透明のままです。
 settings-keep-on-top = 常に手前に表示
 settings-keep-on-top-desc = ミニプレーヤーをほかのウィンドウより手前に表示します。
 settings-pill-mini-player-restart-desc = ミニプレーヤーのスタイルは次回の起動時に変わります。
@@ -390,6 +418,13 @@ settings-song-info-language = 曲情報の言語
 settings-song-info-language-desc = 曲名、アーティスト名、アルバム名、YouTube Musicのコンテンツを表示する言語です。翻訳がある場合に適用されます。
 settings-song-info-country = ランキングとおすすめの国
 settings-song-info-country-desc = ランキングやおすすめの対象となる国です。
+
+settings-sharing = 共有
+settings-youtube-links = YouTube のリンクとしてコピー
+settings-youtube-links-desc = コピーや共有したリンクを music.youtube.com ではなく youtube.com に向けます。
+settings-hidden-home = ホームで非表示
+settings-hidden-home-none = 非表示のものはありません。ホームのセクションを非表示にするには、タイトル横の ⋮ を使います。
+settings-hidden-home-show = 表示
 
 ## Window
 
@@ -524,6 +559,7 @@ settings-next-previous-song = 次の曲 / 前の曲
 settings-ctrl = Ctrl
 settings-volume-up-down = 音量を上げる / 下げる
 settings-shortcut-seek = 曲を 5 秒戻す / 進める
+settings-shortcut-like = 再生中の曲を高く評価、または評価を取り消す
 settings-shortcut-command-palette = コマンド パレット（ページ、設定、プレイリスト、操作）
 settings-shortcut-open-settings = 設定を開く
 settings-other-keyboard-shortcuts = その他のキーボード ショートカット
@@ -585,6 +621,9 @@ settings-copy-version-tip = ダブルクリックでバージョンをコピー
 settings-version-copied = バージョンをコピーしました
 settings-log-files = ログファイル
 settings-log-files-desc = バグ報告に添付するための、今回の z4-fm.log と前回の z4-fm.prev.log。
+settings-export-logs = ログを ZIP で書き出す
+settings-low-power = 省電力モード
+settings-low-power-desc = 再生中の画面更新を減らし、アニメーション カバー、反応する背景、ビジュアライザー、アンビエント効果を一時停止します。音質は変わりません。
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB、QQ、KuGou、Better Lyrics TTML
 settings-about-themes-credit = Better Lyrics のテーマ ストアから移植。各カードに作者を記載しています。
 settings-background = 背景
@@ -594,3 +633,14 @@ settings-about-fonts-credit = Inter、DM Sans、Google Sans Flex、Figtree、Ins
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = これまでに { $shown } 件のダウンロード
 settings-counting-downloads = ダウンロード数を集計中…
+
+settings-profile-export = プロフィールを書き出す (ZIP)
+settings-profile-export-desc = 最後に保存された設定、オフライン プレイリスト、ダウンロード一覧、カスタム テーマを保存します。認証情報やメディアは含みません。ZIP は暗号化されません。
+settings-profile-restore = プロフィールを復元 (ZIP)
+settings-profile-restore-desc = 次回起動時に Z4 FM のバックアップを復元します。既存のファイルは先にバックアップされます。
+settings-profile-exported = プロフィールのバックアップを保存しました。
+settings-profile-restore-confirm = 次回起動時に、含まれている設定とローカルのプロフィール ファイルを置き換えますか? 現在のファイルは先にバックアップされます。
+settings-profile-restore-staged = 復元を予約しました。Z4 FM を完全に終了してから開き直してください。
+
+settings-hardware-video = ハードウェア動画デコード (試験機能)
+settings-hardware-video-desc = PATH 上の FFmpeg を D3D11VA、VA-API、VideoToolbox で使います。使えない場合は CPU デコードに戻ります。対応する GPU とドライバーが必要です。

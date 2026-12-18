@@ -19,3 +19,5 @@ extra-shortcuts-blocked = Il sistema ha impedito a Z4 FM di configurare le scorc
 extra-unavailable-here = Non disponibile qui
 extra-shortcut-app-conflict = Forse usata da un’altra app
 extra-reset = Ripristina
+extra-shortcut-clear = Cancella
+extra-shortcuts-on = Usa scorciatoie di sistema

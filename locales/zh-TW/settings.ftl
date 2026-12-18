@@ -38,6 +38,12 @@ settings-restart-to-apply = 重新啟動以套用
 
 settings-signed-in-desc = 已用 Google 登入。首頁、媒體庫和喜歡的內容都來自這個帳戶。已加密並儲存在 Windows 認證管理員中。
 settings-signed-in-desc-system = 已用 Google 登入。首頁、媒體庫和喜歡的內容都來自這個帳戶。存在系統鑰匙圈裡；不能用時，就存在只有你能讀的檔案裡。
+settings-account-connected = 已連結 Google 帳戶
+settings-account-profile = Google 個人資料
+settings-account-active-channel = 使用中的頻道：{ $name }
+settings-account-channel-count = { $count ->
+   *[other] { $count } 個可用頻道
+}
 settings-sign-out = 登出
 settings-channel = 頻道
 settings-channel-desc = 你的 Google 帳戶和它管理的每個 YouTube 頻道，都有各自的媒體庫、喜歡、歷史記錄和推薦。
@@ -45,6 +51,15 @@ settings-not-signed-in = 尚未登入
 settings-not-signed-in-desc = 登入以取得你的首頁、媒體庫和喜歡的內容。
 settings-sign-in-with-google = 用 Google 登入
 settings-sign-in-finish = 在剛開啟的視窗裡完成登入。
+settings-sign-in-with-cookies = 使用 Cookie 登入
+settings-sign-in-with-cookies-desc = 貼上瀏覽器中 music.youtube.com 的 Cookie 標頭。
+settings-paste-cookies = 貼上 Cookie
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = 貼上
+settings-open-in-browser = 在瀏覽器中開啟
+settings-cookie-instructions = 在瀏覽器的私密視窗中登入 music.youtube.com，並開啟開發人員工具（F12，Mac 上為 ⌥⌘I）。在「網路」中重新載入頁面，按一下任一請求並複製它的 Cookie 標頭。接著不要登出，直接關閉私密視窗，讓瀏覽器不再使用這次登入。
+settings-cookie-hint = Cookie 標頭 (SAPISID=…; SID=…)
+settings-sign-in = 登入
 settings-no-channel = { $name }（沒有頻道）
 settings-another-channel = 另一個頻道
 settings-channel-not-during-transfer = 轉移執行時不能切換
@@ -58,6 +73,8 @@ settings-pick-up-queue = 從其他裝置接續待播清單
 settings-pick-up-queue-desc = 這裡沒播東西時，將上次在其他裝置上播放的待播清單匯入並暫停。需要 Premium。
 settings-resume-on-open = 開啟應用程式時繼續播放
 settings-resume-on-open-desc = 從上次停下的地方繼續播放最後一首歌，應用程式在登入時從系統匣啟動時也一樣。
+settings-shuffle-unplayed-albums = 只隨機播放專輯中尚未播放的曲目
+settings-shuffle-unplayed-albums-desc = 在播放專輯時開啟隨機播放，接下來只會打亂這個佇列中還沒開始播放的曲目。
 settings-smart-shuffle = 智慧隨機播放
 settings-smart-shuffle-desc = 隨機播放時，每三首會混入一首和現在這首歌相近的歌。關掉隨機播放後，這些歌就不會再出現。
 settings-gapless-playback = 無縫播放
@@ -65,6 +82,11 @@ settings-gapless-playback-desc = 歌和歌之間不停頓直接接著播，適�
 settings-crossfade-songs = 淡入淡出
 settings-crossfade-songs-desc = 把上一首的結尾和下一首的開頭疊起來播。
 settings-crossfade-length = 淡入淡出長度
+settings-crossfade-style = 交叉淡化方式
+settings-crossfade-style-desc = 以固定速度混合、平順地淡入淡出，或在中段附近切換低音。
+settings-crossfade-linear = 線性
+settings-crossfade-smooth = 平順
+settings-crossfade-bass-swap = 低音切換
 settings-crossfade-when-skipping = 跳歌時也淡入淡出
 settings-crossfade-when-skipping-desc = 往前跳歌時也會淡入下一首。倒轉或直接點歌還是馬上切。
 settings-skip-silence = 略過結尾的靜音
@@ -105,6 +127,8 @@ settings-sound = 聲音
 settings-volume-normalization = 音量正規化
 settings-logarithmic-volume = 對數音量
 settings-logarithmic-volume-desc = 照人耳聽到的響度來拉開音量滑桿，小音量才不會全擠在前面幾個像素。
+settings-volume-step = 音量級距
+settings-volume-step-desc = 滑鼠滾輪每一格或調高 / 調低音量時，音量變化的幅度。
 settings-fade-when-pausing = 暫停時淡出
 settings-fade-when-pausing-desc = 暫停時用 0.2 秒把音樂轉小，繼續播再轉回來。關掉就馬上停、馬上播。
 settings-high-quality-audio = 高音質
@@ -188,6 +212,8 @@ settings-show-music-videos = 顯示音樂影片
 settings-show-music-videos-desc = 音樂影片用會動的畫面播，有自己的聲音、沒有歌詞。用歌曲代替播放時關掉的話，歌曲在正在播放裡就沒有歌曲/影片切換；音樂影片保有自己的切換。
 settings-video-quality = 影片畫質
 settings-video-quality-desc = 音樂影片最高播到這個畫質，沒有就播最接近的低一點的。1080p 的工作量大約是 720p 的三倍，慢一點的電腦可能跟不上。
+settings-mini-video = 在迷你播放器顯示音樂影片
+settings-mini-video-desc = 以正在播放的音樂影片取代迷你播放器中的專輯封面。
 settings-ambient-light = 環境光
 settings-ambient-light-desc = 正在播放會跟著影片顏色發光。
 settings-animated-covers = 動態封面
@@ -318,6 +344,8 @@ settings-mini-cover-bg = 封面背景
 settings-mini-cover-bg-desc = 歌曲封面鋪滿迷你播放器卡片，在歌詞和控制項後面調暗。
 settings-mini-cover-blur = 封面模糊程度
 settings-mini-cover-opacity = 封面不透明度
+settings-mini-pill-opacity = 膠囊不透明度
+settings-mini-pill-opacity-desc = 膠囊背景，以及沒有封面的卡片背景有多不透明。文字、封面和按鈕維持不透明。
 settings-keep-on-top = 保持最上層
 settings-keep-on-top-desc = 迷你播放器一直在其他視窗上面。
 settings-pill-mini-player-restart-desc = 下次啟動時迷你播放器才換樣式。
@@ -390,6 +418,13 @@ settings-song-info-language = 歌曲資訊語言
 settings-song-info-language-desc = 歌名、藝人和專輯名，還有 YouTube Music 內容區塊的語言，有那個語言的翻譯才會用。
 settings-song-info-country = 歌曲資訊地區
 settings-song-info-country-desc = 排行榜和推薦要用的地區。
+
+settings-sharing = 分享
+settings-youtube-links = 複製為 YouTube 連結
+settings-youtube-links-desc = 複製和分享的連結會指向 youtube.com，而不是 music.youtube.com。
+settings-hidden-home = 已在首頁隱藏
+settings-hidden-home-none = 沒有隱藏任何內容。若要隱藏首頁上的區塊，請使用標題旁的 ⋮。
+settings-hidden-home-show = 顯示
 
 ## Window
 
@@ -524,7 +559,10 @@ settings-next-previous-song = 下一首 / 上一首歌
 settings-ctrl = Ctrl
 settings-volume-up-down = 調高 / 調低音量
 settings-shortcut-seek = 在歌裡後退 / 前進 5 秒
+settings-shortcut-like = 對正在播放的歌曲按讚，或收回讚
 settings-shortcut-command-palette = 指令面板：頁面、設定、播放清單和動作
+settings-shortcut-open-settings = 開啟設定
+settings-other-keyboard-shortcuts = 其他 App 內鍵盤快速鍵
 settings-search = 搜尋
 settings-shortcut-find-in-list = 在歌曲清單裡找
 settings-shift = Shift
@@ -583,6 +621,9 @@ settings-copy-version-tip = 按兩下複製版本
 settings-version-copied = 已複製版本
 settings-log-files = 記錄檔
 settings-log-files-desc = 這次跑的 z4-fm.log 和上次跑的 z4-fm.prev.log，回報問題時可以附上。
+settings-export-logs = 將記錄匯出為 ZIP
+settings-low-power = 低耗電模式
+settings-low-power-desc = 播放音樂時降低畫面更新，並暫停動態封面、互動背景、視覺效果和氛圍效果。音質不變。
 settings-about-lyrics-sources = Better Lyrics API：LRCLIB、QQ、酷狗和 Better Lyrics TTML
 settings-about-themes-credit = 改編自 Better Lyrics 主題商店；每張卡都有標原作者
 settings-background = 背景
@@ -592,3 +633,14 @@ settings-about-fonts-credit = Inter、DM Sans、Google Sans Flex、Figtree、Ins
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = 已下載 { $shown } 首，還在計算。
 settings-counting-downloads = 正在數下載量…
+
+settings-profile-export = 匯出設定檔 (ZIP)
+settings-profile-export-desc = 儲存最後存下的設定、離線播放清單、下載索引和自訂主題。不含登入憑證與媒體。ZIP 未加密。
+settings-profile-restore = 還原設定檔 (ZIP)
+settings-profile-restore-desc = 下次啟動時還原 Z4 FM 備份。現有檔案會先備份。
+settings-profile-exported = 已儲存設定檔備份。
+settings-profile-restore-confirm = 要在下次啟動時取代備份中的設定和本機設定檔嗎？你目前的檔案會先備份。
+settings-profile-restore-staged = 已排定還原。請完全結束 Z4 FM 後再重新開啟。
+
+settings-hardware-video = 硬體影片解碼（實驗功能）
+settings-hardware-video-desc = 使用 PATH 中的 FFmpeg，搭配 D3D11VA、VA-API 或 VideoToolbox。無法使用時改回 CPU 解碼。需要相容的 GPU 和驅動程式。

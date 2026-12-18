@@ -38,6 +38,17 @@ settings-restart-to-apply = أعد التشغيل للتطبيق
 
 settings-signed-in-desc = تم تسجيل الدخول باستخدام Google. تأتي خلاصتك الرئيسية ومكتبتك وإعجاباتك من هذا الحساب. تُحفظ البيانات مشفّرة في Windows Credential Manager.
 settings-signed-in-desc-system = تم تسجيل الدخول باستخدام Google. تأتي خلاصتك الرئيسية ومكتبتك وإعجاباتك من هذا الحساب. تُحفظ في حلقة مفاتيح النظام، أو في ملف لا يقرأه سواك إذا تعذّر استخدامها.
+settings-account-connected = حساب Google متصل
+settings-account-profile = ملف Google الشخصي
+settings-account-active-channel = القناة النشطة: { $name }
+settings-account-channel-count = { $count ->
+    [zero] لا توجد قنوات متاحة
+    [one] قناة واحدة متاحة
+    [two] قناتان متاحتان
+    [few] { $count } قنوات متاحة
+    [many] { $count } قناة متاحة
+   *[other] { $count } قناة متاحة
+}
 settings-sign-out = تسجيل الخروج
 settings-channel = القناة
 settings-channel-desc = يمتلك حساب Google الخاص بك وكل قناة على YouTube يديرها مكتبةً وإعجاباتٍ وسجلًا وتوصياتٍ خاصة بها.
@@ -48,6 +59,8 @@ settings-sign-in-finish = أكمل تسجيل الدخول في النافذة �
 settings-sign-in-with-cookies = تسجيل الدخول باستخدام ملفات تعريف الارتباط
 settings-sign-in-with-cookies-desc = الصق ترويسة Cookie من music.youtube.com في متصفحك.
 settings-paste-cookies = الصق ملفات تعريف الارتباط
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = لصق
 settings-open-in-browser = فتح في المتصفح
 settings-cookie-instructions = سجّل الدخول في music.youtube.com من نافذة متصفح خاصة وافتح أدوات المطوّر (F12، أو ⌥⌘I على جهاز Mac). ومن Network أعد تحميل الصفحة، ثم انقر على أي طلب وانسخ ترويسة Cookie الخاصة به. بعد ذلك أغلق النافذة الخاصة دون تسجيل الخروج، حتى يتوقف المتصفح عن استخدام تسجيل الدخول هذا.
 settings-cookie-hint = ترويسة Cookie (SAPISID=…; SID=…)
@@ -204,6 +217,8 @@ settings-show-music-videos = عرض مقاطع الفيديو الموسيقية
 settings-show-music-videos-desc = تُشغَّل مقاطع الفيديو الموسيقية كفيديو متحرك بصوتها الخاص ودون كلمات. وعند إيقاف هذا الخيار وتشغيل الأغاني بدلًا منها، لا يظهر مفتاح التبديل بين أغنية وفيديو في شاشة قيد التشغيل الآن للأغاني، بينما تحتفظ به مقاطع الفيديو الموسيقية.
 settings-video-quality = جودة الفيديو
 settings-video-quality-desc = تُشغَّل مقاطع الفيديو الموسيقية بهذه الدقة، أو بأقرب دقة أقل متوفرة للفيديو. تتطلب دقة 1080p نحو ثلاثة أضعاف الجهد مقارنة بدقة 720p، وهو ما قد تعجز عنه الحواسيب البطيئة.
+settings-mini-video = عرض الفيديو الموسيقي في المشغّل المصغّر
+settings-mini-video-desc = استبدال غلاف الألبوم في المشغّل المصغّر بالفيديو الموسيقي قيد التشغيل.
 settings-ambient-light = الإضاءة المحيطية
 settings-ambient-light-desc = تتوهّج شاشة قيد التشغيل الآن بألوان الفيديو من حولها.
 settings-animated-covers = الأغلفة المتحركة
@@ -414,6 +429,9 @@ settings-song-info-country-desc = البلد الذي تُخصَّص له الر
 settings-sharing = المشاركة
 settings-youtube-links = النسخ كروابط YouTube
 settings-youtube-links-desc = تشير الروابط المنسوخة والمشاركة إلى youtube.com بدلاً من music.youtube.com.
+settings-hidden-home = مخفي في الرئيسية
+settings-hidden-home-none = لا يوجد شيء مخفي. لإخفاء قسم في الرئيسية، استخدم ⋮ بجانب عنوانه.
+settings-hidden-home-show = إظهار
 
 ## Window
 
@@ -617,6 +635,9 @@ settings-copy-version-tip = انقر نقراً مزدوجاً لنسخ الإص
 settings-version-copied = تم نسخ الإصدار
 settings-log-files = ملفات السجل
 settings-log-files-desc = ملف z4-fm.log لهذا التشغيل وملف z4-fm.prev.log للتشغيل السابق، لإرفاقهما بتقرير خطأ.
+settings-export-logs = تصدير السجلات كملف ZIP
+settings-low-power = وضع توفير الطاقة
+settings-low-power-desc = يقلل تحديث الصورة أثناء تشغيل الموسيقى ويوقف الأغلفة المتحركة والخلفيات التفاعلية والمؤثرات المرئية ومؤثرات الأجواء مؤقتًا. لا تتغير جودة الصوت.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB وQQ وKuGou وBetter Lyrics TTML
 settings-about-themes-credit = مقتبس من متجر سمات Better Lyrics؛ وتنسب كل بطاقة الفضل إلى منشئيها
 settings-background = الخلفية
@@ -633,3 +654,14 @@ settings-downloads-and-counting = { $count ->
    *[other] { $shown } تنزيل والعدد في ازدياد
 }
 settings-counting-downloads = جارٍ حساب التنزيلات…
+
+settings-profile-export = تصدير الملف الشخصي (ZIP)
+settings-profile-export-desc = يحفظ آخر إعدادات محفوظة وقوائم التشغيل دون اتصال وفهرس التنزيلات والسمة المخصصة. دون بيانات اعتماد أو وسائط. ملف ZIP غير مشفّر.
+settings-profile-restore = استعادة الملف الشخصي (ZIP)
+settings-profile-restore-desc = يستعيد نسخة احتياطية من Z4 FM عند التشغيل التالي. يتم نسخ الملفات الحالية احتياطيًا أولًا.
+settings-profile-exported = تم حفظ النسخة الاحتياطية للملف الشخصي.
+settings-profile-restore-confirm = هل تريد استبدال الإعدادات وملفات الملف الشخصي المحلية المضمّنة عند التشغيل التالي؟ سيتم نسخ ملفاتك الحالية احتياطيًا أولًا.
+settings-profile-restore-staged = تمت جدولة الاستعادة. أغلق Z4 FM تمامًا ثم افتحه من جديد.
+
+settings-hardware-video = فك ترميز الفيديو بالعتاد (تجريبي)
+settings-hardware-video-desc = يستخدم FFmpeg من PATH مع D3D11VA أو VA-API أو VideoToolbox. يعود إلى فك الترميز بالمعالج عند عدم توفره. يتطلب بطاقة رسومات وتعريفًا متوافقين.

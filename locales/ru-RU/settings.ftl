@@ -38,6 +38,15 @@ settings-restart-to-apply = Нужен перезапуск
 
 settings-signed-in-desc = Выполнен вход через Google. Лента, медиатека и лайки загружаются из этого аккаунта. Данные входа хранятся в зашифрованном виде в диспетчере учётных данных Windows.
 settings-signed-in-desc-system = Выполнен вход через Google. Лента, медиатека и лайки загружаются из этого аккаунта. Данные входа хранятся в связке ключей системы или, если ей нельзя воспользоваться, в файле, который можете читать только вы.
+settings-account-connected = Аккаунт Google подключён
+settings-account-profile = Профиль Google
+settings-account-active-channel = Активный канал: { $name }
+settings-account-channel-count = { $count ->
+    [one] { $count } доступный канал
+    [few] { $count } доступных канала
+    [many] { $count } доступных каналов
+   *[other] { $count } доступного канала
+}
 settings-sign-out = Выйти
 settings-channel = Канал
 settings-channel-desc = У аккаунта Google и каждого связанного с ним канала YouTube свои медиатека, лайки, история и рекомендации.
@@ -45,6 +54,15 @@ settings-not-signed-in = Вход не выполнен
 settings-not-signed-in-desc = Войдите, чтобы открыть свою ленту, медиатеку и понравившиеся треки.
 settings-sign-in-with-google = Войти через Google
 settings-sign-in-finish = Завершите вход в открывшемся окне.
+settings-sign-in-with-cookies = Войти с помощью cookie
+settings-sign-in-with-cookies-desc = Вставьте заголовок Cookie с music.youtube.com из браузера.
+settings-paste-cookies = Вставить cookie
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = Вставить
+settings-open-in-browser = Открыть в браузере
+settings-cookie-instructions = Войдите на music.youtube.com в приватном окне браузера и откройте инструменты разработчика (F12 или ⌥⌘I на Mac). На вкладке «Сеть» перезагрузите страницу, нажмите на любой запрос и скопируйте его заголовок Cookie. Затем закройте приватное окно, не выходя из аккаунта, чтобы браузер перестал использовать этот вход.
+settings-cookie-hint = Заголовок Cookie (SAPISID=…; SID=…)
+settings-sign-in = Войти
 settings-no-channel = { $name } (без канала)
 settings-another-channel = Другой канал
 settings-channel-not-during-transfer = Недоступно во время переноса
@@ -58,6 +76,8 @@ settings-pick-up-queue = Подхватывать очередь с других
 settings-pick-up-queue-desc = Когда здесь ничего не играет, подтянуть очередь, которую вы слушали в последний раз на телефоне или в другом месте, на паузе. Нужен Premium.
 settings-resume-on-open = Возобновлять воспроизведение при открытии приложения
 settings-resume-on-open-desc = Продолжает последний трек с места, где вы остановились, в том числе когда приложение запускается в трее при входе в систему.
+settings-shuffle-unplayed-albums = Перемешивать только непрослушанные треки альбома
+settings-shuffle-unplayed-albums-desc = Если включить перемешивание во время альбома, дальше перемешаются только треки, которые ещё не начинали играть в этой очереди.
 settings-smart-shuffle = Умное перемешивание
 settings-smart-shuffle-desc = В режиме перемешивания к очереди добавляются похожие треки, один после каждых трёх. Они пропадают, когда перемешивание выключают.
 settings-gapless-playback = Воспроизведение без пауз
@@ -65,6 +85,11 @@ settings-gapless-playback-desc = Воспроизводит треки подр�
 settings-crossfade-songs = Плавный переход между треками
 settings-crossfade-songs-desc = Плавно смешивает конец трека с началом следующего.
 settings-crossfade-length = Длительность перехода
+settings-crossfade-style = Стиль перехода
+settings-crossfade-style-desc = Равномерный переход, плавное начало и конец или смена баса около середины.
+settings-crossfade-linear = Линейный
+settings-crossfade-smooth = Плавный
+settings-crossfade-bass-swap = Смена баса
 settings-crossfade-when-skipping = Плавный переход при пропуске
 settings-crossfade-when-skipping-desc = Включает плавный переход и при пропуске вперёд. При переходе назад или выборе другого трека переключение происходит сразу.
 settings-skip-silence = Пропускать тишину в конце
@@ -105,6 +130,8 @@ settings-sound = Звук
 settings-volume-normalization = Нормализация громкости
 settings-logarithmic-volume = Логарифмическая шкала громкости
 settings-logarithmic-volume-desc = Настраивает шкалу по восприятию слуха, выделяя больше места для регулировки тихого звука.
+settings-volume-step = Шаг громкости
+settings-volume-step-desc = Насколько меняет громкость один щелчок колеса мыши или клавиши Громче / Тише.
 settings-fade-when-pausing = Плавное затухание при паузе
 settings-fade-when-pausing-desc = За пятую долю секунды плавно уменьшает громкость при паузе и повышает её при возобновлении. Если выключить, воспроизведение останавливается и возобновляется сразу.
 settings-high-quality-audio = Высокое качество звука
@@ -188,6 +215,8 @@ settings-show-music-videos = Показывать музыкальные кли�
 settings-show-music-videos-desc = Клипы показываются в движении со своим звуком и без текста песни. Если выключить показ и выбрать приоритет аудиоверсий, переключатель «Трек / Видео» останется на экране воспроизведения только у клипов.
 settings-video-quality = Качество видео
 settings-video-quality-desc = Клипы воспроизводятся в этом или ближайшем доступном разрешении ниже него. 1080p требует примерно втрое больше ресурсов, чем 720p, и может перегружать медленные компьютеры.
+settings-mini-video = Показывать клип в мини-плеере
+settings-mini-video-desc = Заменяет обложку альбома в мини-плеере на воспроизводимый клип.
 settings-ambient-light = Фоновая подсветка
 settings-ambient-light-desc = Подсвечивает экран воспроизведения цветами видео.
 settings-animated-covers = Анимированные обложки
@@ -318,6 +347,8 @@ settings-mini-cover-bg = Фон с обложкой
 settings-mini-cover-bg-desc = Обложка трека заполняет карточку мини-плеера, приглушённая за текстом и управлением.
 settings-mini-cover-blur = Степень размытия обложки
 settings-mini-cover-opacity = Непрозрачность обложки
+settings-mini-pill-opacity = Непрозрачность капсулы
+settings-mini-pill-opacity-desc = Насколько плотный фон у капсулы и у карточки без обложки. Текст, обложка и кнопки остаются непрозрачными.
 settings-keep-on-top = Поверх других окон
 settings-keep-on-top-desc = Мини-плеер остаётся поверх остальных окон.
 settings-pill-mini-player-restart-desc = Вид мини-плеера изменится при следующем запуске.
@@ -390,6 +421,13 @@ settings-song-info-language = Язык данных о песнях
 settings-song-info-language-desc = Язык названий песен, исполнителей, альбомов и разделов YouTube Music, если для них доступен перевод.
 settings-song-info-country = Страна для чартов и рекомендаций
 settings-song-info-country-desc = Страна, для которой YouTube Music подбирает чарты и рекомендации.
+
+settings-sharing = Отправка ссылок
+settings-youtube-links = Копировать как ссылки YouTube
+settings-youtube-links-desc = Скопированные ссылки и ссылки для отправки ведут на youtube.com, а не на music.youtube.com.
+settings-hidden-home = Скрыто на главной
+settings-hidden-home-none = Ничего не скрыто. Чтобы скрыть раздел на главной, нажмите ⋮ рядом с его названием.
+settings-hidden-home-show = Показать
 
 ## Window
 
@@ -524,7 +562,10 @@ settings-next-previous-song = Следующий / предыдущий трек
 settings-ctrl = Ctrl
 settings-volume-up-down = Громче / тише
 settings-shortcut-seek = На 5 секунд назад / вперёд в треке
+settings-shortcut-like = Поставить лайк текущему треку или убрать его
 settings-shortcut-command-palette = Палитра команд (страницы, настройки, плейлисты и действия)
+settings-shortcut-open-settings = Открыть настройки
+settings-other-keyboard-shortcuts = Другие сочетания клавиш в приложении
 settings-search = Поиск
 settings-shortcut-find-in-list = Найти в списке треков
 settings-shift = Shift
@@ -588,6 +629,9 @@ settings-copy-version-tip = Дважды нажмите, чтобы скопир
 settings-version-copied = Версия скопирована
 settings-log-files = Файлы журнала
 settings-log-files-desc = z4-fm.log этого запуска и z4-fm.prev.log предыдущего — чтобы приложить к сообщению об ошибке.
+settings-export-logs = Экспортировать журналы в ZIP
+settings-low-power = Режим энергосбережения
+settings-low-power-desc = Снижает частоту обновления изображения во время воспроизведения и приостанавливает анимированные обложки, реагирующие фоны, визуализатор и фоновые эффекты. Качество звука не меняется.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou и Better Lyrics TTML
 settings-about-themes-credit = Адаптировано из магазина тем Better Lyrics. Авторы указаны на карточках тем.
 settings-background = Фон
@@ -602,3 +646,14 @@ settings-downloads-and-counting = { $count ->
    *[other] Уже { $shown } скачивания
 }
 settings-counting-downloads = Подсчёт загрузок…
+
+settings-profile-export = Экспорт профиля (ZIP)
+settings-profile-export-desc = Сохраняет последние записанные настройки, офлайн-плейлисты, список загрузок и свою тему. Без учётных данных и медиафайлов. ZIP-архив не зашифрован.
+settings-profile-restore = Восстановить профиль (ZIP)
+settings-profile-restore-desc = Восстанавливает резервную копию Z4 FM при следующем запуске. Текущие файлы сначала сохраняются.
+settings-profile-exported = Резервная копия профиля сохранена.
+settings-profile-restore-confirm = Заменить настройки и локальные файлы профиля из архива при следующем запуске? Текущие файлы будут сначала сохранены.
+settings-profile-restore-staged = Восстановление запланировано. Полностью закройте Z4 FM и откройте снова.
+
+settings-hardware-video = Аппаратное декодирование видео (экспериментально)
+settings-hardware-video-desc = Использует FFmpeg из PATH с D3D11VA, VA-API или VideoToolbox. Если это недоступно, возвращается к декодированию на процессоре. Нужны совместимые видеокарта и драйвер.

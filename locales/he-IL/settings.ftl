@@ -38,6 +38,14 @@ settings-restart-to-apply = הפעלה מחדש להחלה
 
 settings-signed-in-desc = התחברות בוצעה באמצעות Google. דף הבית, הספרייה והלייקים שלך מגיעים מהחשבון הזה. נשמר מוצפן ב-Windows Credential Manager.
 settings-signed-in-desc-system = התחברות בוצעה באמצעות Google. דף הבית, הספרייה והלייקים שלך מגיעים מהחשבון הזה. נשמר ב-keyring של המערכת, ואם אי אפשר להשתמש בו, בקובץ שרק לך יש הרשאה לקרוא.
+settings-account-connected = חשבון Google מחובר
+settings-account-profile = פרופיל Google
+settings-account-active-channel = ערוץ פעיל: { $name }
+settings-account-channel-count = { $count ->
+    [one] ערוץ אחד זמין
+    [two] שני ערוצים זמינים
+   *[other] { $count } ערוצים זמינים
+}
 settings-sign-out = התנתקות
 settings-channel = ערוץ
 settings-channel-desc = לחשבון Google שלך ולכל ערוץ YouTube שהוא מנהל יש ספרייה, לייקים, היסטוריה והמלצות משלהם.
@@ -48,6 +56,8 @@ settings-sign-in-finish = יש להשלים את ההתחברות בחלון ש�
 settings-sign-in-with-cookies = התחברות עם עוגיות
 settings-sign-in-with-cookies-desc = יש להדביק את כותרת Cookie מ-music.youtube.com בדפדפן.
 settings-paste-cookies = הדבקת עוגיות
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = הדבקה
 settings-open-in-browser = פתיחה בדפדפן
 settings-cookie-instructions = יש להתחבר ל-music.youtube.com בחלון גלישה פרטית ולפתוח את כלי הפיתוח (F12, או ⌥⌘I ב-Mac). תחת Network יש לטעון מחדש את הדף, ללחוץ על בקשה כלשהי ולהעתיק את כותרת Cookie שלה. לאחר מכן יש לסגור את חלון הגלישה הפרטית בלי להתנתק, כדי שהדפדפן יפסיק להשתמש בהתחברות הזו.
 settings-cookie-hint = כותרת Cookie (SAPISID=…; SID=…)
@@ -204,6 +214,8 @@ settings-show-music-videos = הצגת קליפים
 settings-show-music-videos-desc = קליפים מתנגנים כווידאו נע, עם השמע שלהם וללא מילים. כשהאפשרות כבויה והשירים מתנגנים במקומם, לשירים אין מתג שיר וסרטון במסך מתנגן עכשיו; לקליפים המתג נשאר.
 settings-video-quality = איכות וידאו
 settings-video-quality-desc = קליפים מתנגנים בחדות הזו, או הקרובה לה מלמטה שהסרטון מציע. 1080p דורש בערך פי שלושה עבודה מ-720p, ומחשב איטי יותר עלול לא לעמוד בזה.
+settings-mini-video = הצגת הקליפ בנגן המוקטן
+settings-mini-video-desc = החלפת עטיפת האלבום בנגן המוקטן בקליפ שמתנגן.
 settings-ambient-light = תאורת אווירה
 settings-ambient-light-desc = מסך מתנגן עכשיו זוהר בצבעי הסרטון סביבו.
 settings-animated-covers = עטיפות מונפשות
@@ -414,6 +426,9 @@ settings-song-info-country-desc = המדינה שעבורה מוצגים המצ�
 settings-sharing = שיתוף
 settings-youtube-links = העתקה כקישורי YouTube
 settings-youtube-links-desc = קישורים שמועתקים ומשותפים מובילים ל-youtube.com במקום ל-music.youtube.com.
+settings-hidden-home = מוסתרים בדף הבית
+settings-hidden-home-none = שום דבר לא מוסתר. כדי להסתיר מקטע בדף הבית, יש להשתמש ב-⋮ שליד הכותרת שלו.
+settings-hidden-home-show = הצגה
 
 ## Window
 
@@ -614,6 +629,9 @@ settings-copy-version-tip = לחיצה כפולה להעתקת הגרסה
 settings-version-copied = הגרסה הועתקה
 settings-log-files = קובצי יומן
 settings-log-files-desc = z4-fm.log של ההפעלה הזו ו-z4-fm.prev.log של ההפעלה הקודמת, לצירוף לדיווח על באג.
+settings-export-logs = ייצוא יומנים כ-ZIP
+settings-low-power = מצב חיסכון בסוללה
+settings-low-power-desc = מפחית את רענון התצוגה בזמן ניגון מוזיקה ומשהה עטיפות מונפשות, רקעים מגיבים, את המחשה החזותית ואפקטי אווירה. איכות השמע לא משתנה.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou ו-Better Lyrics TTML
 settings-about-themes-credit = הותאם מחנות ערכות הנושא של Better Lyrics; כל כרטיס נותן קרדיט ליוצריו
 settings-background = רקע
@@ -627,3 +645,14 @@ settings-downloads-and-counting = { $count ->
    *[other] { $shown } הורדות ועוד נספרות
 }
 settings-counting-downloads = סופר הורדות…
+
+settings-profile-export = ייצוא פרופיל (ZIP)
+settings-profile-export-desc = שומר את ההגדרות האחרונות שנשמרו, פלייליסטים לא מקוונים, את רשימת ההורדות ואת ערכת הנושא המותאמת. ללא פרטי התחברות וללא מדיה. קובץ ה-ZIP אינו מוצפן.
+settings-profile-restore = שחזור פרופיל (ZIP)
+settings-profile-restore-desc = משחזר גיבוי של Z4 FM בהפעלה הבאה. הקבצים הקיימים מגובים קודם.
+settings-profile-exported = גיבוי הפרופיל נשמר.
+settings-profile-restore-confirm = להחליף את ההגדרות ואת קובצי הפרופיל המקומיים שבגיבוי בהפעלה הבאה? הקבצים הנוכחיים שלך יגובו קודם.
+settings-profile-restore-staged = השחזור תוזמן. יש לסגור את Z4 FM לגמרי ולפתוח אותו מחדש.
+
+settings-hardware-video = פענוח וידאו בחומרה (ניסיוני)
+settings-hardware-video-desc = משתמש ב-FFmpeg מתוך PATH עם D3D11VA,‏ VA-API או VideoToolbox. חוזר לפענוח במעבד כשאין תמיכה. נדרשים כרטיס מסך ומנהל התקן תואמים.

@@ -12,6 +12,7 @@ login-youtube = YouTube Music'de oturum açın
 login-lyrics = Şarkı sözü erişimi doğrulanıyor
 login-failed = Oturum açma penceresi başarısız oldu: { $error }
 login-spotify-failed = Spotify oturum açma penceresi başarısız oldu: { $error }
+login-spotify-unavailable = Spotify ile oturum açma henüz Android'de kullanılamıyor.
 backend-error = { $operation } başarısız oldu: { $error }
 backend-unexpected-reply = YouTube düzgün yanıt vermedi
 backend-offline = YouTube Music'e ulaşılamıyor. İndirilen şarkılar çalmaya devam eder, Kitaplık › İndirilenler konumundan.

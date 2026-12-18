@@ -38,6 +38,13 @@ settings-restart-to-apply = Riavvia per applicare
 
 settings-signed-in-desc = Hai effettuato l’accesso con Google. Il feed della home, la raccolta e i «Mi piace» provengono da questo account. I dati di accesso sono cifrati in Gestione credenziali di Windows.
 settings-signed-in-desc-system = Hai effettuato l’accesso con Google. Il feed della home, la raccolta e i «Mi piace» provengono da questo account. I dati di accesso sono nel portachiavi di sistema o, se non si può usare, in un file che solo tu puoi leggere.
+settings-account-connected = Account Google collegato
+settings-account-profile = Profilo Google
+settings-account-active-channel = Canale attivo: { $name }
+settings-account-channel-count = { $count ->
+    [one] 1 canale disponibile
+   *[other] { $count } canali disponibili
+}
 settings-sign-out = Esci
 settings-channel = Canale
 settings-channel-desc = Il tuo account Google e ogni canale YouTube che gestisce hanno raccolta, «Mi piace», cronologia e suggerimenti propri.
@@ -45,6 +52,15 @@ settings-not-signed-in = Accesso non eseguito
 settings-not-signed-in-desc = Accedi per ritrovare il feed della home, la raccolta e i «Mi piace».
 settings-sign-in-with-google = Accedi con Google
 settings-sign-in-finish = Completa l’accesso nella finestra che si è aperta.
+settings-sign-in-with-cookies = Accedi con i cookie
+settings-sign-in-with-cookies-desc = Incolla l’intestazione Cookie di music.youtube.com dal tuo browser.
+settings-paste-cookies = Incolla i cookie
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = Incolla
+settings-open-in-browser = Apri nel browser
+settings-cookie-instructions = Accedi a music.youtube.com in una finestra privata del browser e apri gli strumenti per sviluppatori (F12, o ⌥⌘I su Mac). In Rete, ricarica la pagina, fai clic su una richiesta qualsiasi e copia la sua intestazione Cookie. Poi chiudi la finestra privata senza uscire, così il browser smette di usare quell’accesso.
+settings-cookie-hint = Intestazione Cookie (SAPISID=…; SID=…)
+settings-sign-in = Accedi
 settings-no-channel = { $name } (nessun canale)
 settings-another-channel = Altro canale
 settings-channel-not-during-transfer = Non disponibile durante il trasferimento
@@ -67,6 +83,11 @@ settings-gapless-playback-desc = Riproduce i brani di seguito senza pausa, per a
 settings-crossfade-songs = Dissolvenza tra brani
 settings-crossfade-songs-desc = Sovrappone la fine di ogni brano all’inizio del successivo.
 settings-crossfade-length = Durata della dissolvenza
+settings-crossfade-style = Stile della dissolvenza
+settings-crossfade-style-desc = Dissolvi a ritmo costante, ammorbidisci l’inizio e la fine, oppure scambia i bassi verso metà.
+settings-crossfade-linear = Lineare
+settings-crossfade-smooth = Morbida
+settings-crossfade-bass-swap = Scambio dei bassi
 settings-crossfade-when-skipping = Dissolvenza quando salti un brano
 settings-crossfade-when-skipping-desc = Applica la dissolvenza anche quando salti al brano successivo. Tornando indietro o scegliendo un brano, il cambio è immediato.
 settings-skip-silence = Salta il silenzio finale
@@ -107,6 +128,8 @@ settings-sound = Audio
 settings-volume-normalization = Normalizzazione del volume
 settings-logarithmic-volume = Volume logaritmico
 settings-logarithmic-volume-desc = Adatta il cursore alla percezione dell’orecchio, lasciando più spazio ai volumi bassi.
+settings-volume-step = Passo del volume
+settings-volume-step-desc = Di quanto uno scatto della rotellina del mouse, o Volume su / giù, cambia il volume.
 settings-fade-when-pausing = Dissolvenza audio durante la pausa
 settings-fade-when-pausing-desc = Abbassa gradualmente il volume quando metti in pausa e lo ripristina quando riprendi, in 0,2 secondi. Se disattivato, la riproduzione si ferma e riparte subito.
 settings-high-quality-audio = Audio di alta qualità
@@ -190,6 +213,8 @@ settings-show-music-videos = Mostra i video musicali
 settings-show-music-videos-desc = I video musicali si vedono in movimento con audio proprio e senza testi. Se l’opzione è disattivata e si preferiscono i brani, il selettore Brano / Video in In riproduzione resta disponibile solo per i video.
 settings-video-quality = Qualità video
 settings-video-quality-desc = I video usano questa risoluzione o la più vicina disponibile fra quelle inferiori. Il 1080p richiede circa il triplo delle risorse del 720p e può mettere in difficoltà i computer più lenti.
+settings-mini-video = Mostra il video musicale nel mini player
+settings-mini-video-desc = Sostituisce la copertina dell’album nel mini player con il video musicale in riproduzione.
 settings-ambient-light = Illuminazione ambientale
 settings-ambient-light-desc = Illumina i bordi di In riproduzione con i colori del video.
 settings-animated-covers = Copertine animate
@@ -320,6 +345,8 @@ settings-mini-cover-bg = Sfondo con la copertina
 settings-mini-cover-bg-desc = La copertina del brano riempie la scheda del mini lettore, attenuata dietro i testi e i controlli.
 settings-mini-cover-blur = Indice di sfocatura della copertina
 settings-mini-cover-opacity = Opacità della copertina
+settings-mini-pill-opacity = Opacità della capsula
+settings-mini-pill-opacity-desc = Quanto è opaco lo sfondo della capsula, e quello della scheda senza copertina. Testo, copertina e pulsanti restano opachi.
 settings-keep-on-top = Sempre in primo piano
 settings-keep-on-top-desc = Il mini lettore resta in primo piano sulle altre finestre.
 settings-pill-mini-player-restart-desc = Lo stile del mini lettore cambierà al prossimo avvio.
@@ -392,6 +419,13 @@ settings-song-info-language = Lingua delle informazioni sui brani
 settings-song-info-language-desc = Lingua dei titoli dei brani, nomi degli artisti e degli album e sezioni di YouTube Music, quando è disponibile una traduzione.
 settings-song-info-country = Paese per classifiche e consigli
 settings-song-info-country-desc = Il paese a cui si riferiscono classifiche e consigli.
+
+settings-sharing = Condivisione
+settings-youtube-links = Copia come link di YouTube
+settings-youtube-links-desc = I link copiati e condivisi puntano a youtube.com invece che a music.youtube.com.
+settings-hidden-home = Nascoste nella Home
+settings-hidden-home-none = Non c’è niente di nascosto. Per nascondere una sezione della Home, usa il ⋮ accanto al suo titolo.
+settings-hidden-home-show = Mostra
 
 ## Window
 
@@ -526,7 +560,10 @@ settings-next-previous-song = Brano successivo / precedente
 settings-ctrl = Ctrl
 settings-volume-up-down = Alza / abbassa il volume
 settings-shortcut-seek = Indietro / avanti di 5 secondi nel brano
+settings-shortcut-like = Metti Mi piace al brano in riproduzione, o toglilo
 settings-shortcut-command-palette = Tavolozza dei comandi (pagine, impostazioni, playlist e azioni)
+settings-shortcut-open-settings = Apri Impostazioni
+settings-other-keyboard-shortcuts = Altre scorciatoie da tastiera dell’app
 settings-search = Cerca
 settings-shortcut-find-in-list = Cerca in un elenco di brani
 settings-shift = Maiusc
@@ -588,6 +625,9 @@ settings-copy-version-tip = Fai doppio clic per copiare la versione
 settings-version-copied = Versione copiata
 settings-log-files = File di log
 settings-log-files-desc = z4-fm.log di questa sessione e z4-fm.prev.log della precedente, da allegare a una segnalazione di bug.
+settings-export-logs = Esporta i log in ZIP
+settings-low-power = Modalità risparmio energetico
+settings-low-power-desc = Riduce l’aggiornamento grafico durante la riproduzione e sospende copertine animate, sfondi reattivi, visualizzatore ed effetti ambientali. La qualità audio non cambia.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou e Better Lyrics TTML
 settings-about-themes-credit = Adattati dal catalogo di temi di Better Lyrics. Ogni scheda indica i suoi autori.
 settings-background = Sfondo
@@ -597,3 +637,14 @@ settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrum
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = Già { $shown } download
 settings-counting-downloads = Conteggio dei download…
+
+settings-profile-export = Esporta profilo (ZIP)
+settings-profile-export-desc = Salva le ultime impostazioni salvate, le playlist offline, l’indice dei download e il tema personalizzato. Nessuna credenziale e nessun contenuto multimediale. Lo ZIP non è cifrato.
+settings-profile-restore = Ripristina profilo (ZIP)
+settings-profile-restore-desc = Ripristina un backup di Z4 FM al prossimo avvio. I file esistenti vengono salvati prima.
+settings-profile-exported = Backup del profilo salvato.
+settings-profile-restore-confirm = Sostituire le impostazioni incluse e i file locali del profilo al prossimo avvio? I tuoi file attuali verranno salvati prima.
+settings-profile-restore-staged = Ripristino programmato. Chiudi completamente Z4 FM e riaprilo.
+
+settings-hardware-video = Decodifica video hardware (sperimentale)
+settings-hardware-video-desc = Usa FFmpeg dal PATH con D3D11VA, VA-API o VideoToolbox. Se non è disponibile, torna alla decodifica su CPU. Richiede una GPU e un driver compatibili.

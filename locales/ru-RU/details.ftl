@@ -12,6 +12,7 @@ login-youtube = Войти в YouTube Music
 login-lyrics = Проверка доступа к текстам
 login-failed = Ошибка окна входа: { $error }
 login-spotify-failed = Ошибка окна входа в Spotify: { $error }
+login-spotify-unavailable = Вход в Spotify на Android пока недоступен.
 backend-error = Ошибка ({ $operation }): { $error }
 backend-unexpected-reply = Неожиданный ответ от YouTube
 backend-offline = Не удаётся связаться с YouTube Music. Скачанные треки продолжают играть, из Медиатека › Загрузки.

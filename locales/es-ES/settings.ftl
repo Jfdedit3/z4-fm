@@ -38,6 +38,13 @@ settings-restart-to-apply = Reinicia para aplicar
 
 settings-signed-in-desc = Sesión iniciada con Google. Tu feed de inicio, biblioteca y Me gusta vienen de esta cuenta. Guardados cifrados en el Administrador de credenciales de Windows.
 settings-signed-in-desc-system = Sesión iniciada con Google. Tu feed de inicio, biblioteca y Me gusta vienen de esta cuenta. Guardados en el llavero del sistema o, si no se puede usar, en un archivo que solo tú puedes leer.
+settings-account-connected = Cuenta de Google conectada
+settings-account-profile = Perfil de Google
+settings-account-active-channel = Canal activo: { $name }
+settings-account-channel-count = { $count ->
+    [one] 1 canal disponible
+   *[other] { $count } canales disponibles
+}
 settings-sign-out = Cerrar sesión
 settings-channel = Canal
 settings-channel-desc = Tu cuenta de Google y cada canal de YouTube que gestiona tienen su propia biblioteca, Me gusta, historial y recomendaciones.
@@ -45,6 +52,15 @@ settings-not-signed-in = Sin iniciar sesión
 settings-not-signed-in-desc = Inicia sesión para obtener tu feed de inicio, biblioteca y Me gusta.
 settings-sign-in-with-google = Iniciar sesión con Google
 settings-sign-in-finish = Termina de iniciar sesión en la ventana que se abrió.
+settings-sign-in-with-cookies = Iniciar sesión con cookies
+settings-sign-in-with-cookies-desc = Pega el encabezado Cookie de music.youtube.com desde tu navegador.
+settings-paste-cookies = Pegar cookies
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = Pegar
+settings-open-in-browser = Abrir en el navegador
+settings-cookie-instructions = Inicia sesión en music.youtube.com en una ventana privada del navegador y abre las herramientas para desarrolladores (F12, o ⌥⌘I en Mac). En Red, recarga la página, haz clic en cualquier solicitud y copia su encabezado Cookie. Después cierra la ventana privada sin cerrar sesión, para que el navegador deje de usar ese inicio de sesión.
+settings-cookie-hint = Encabezado Cookie (SAPISID=…; SID=…)
+settings-sign-in = Iniciar sesión
 settings-no-channel = { $name } (Sin canal)
 settings-another-channel = Otro canal
 settings-channel-not-during-transfer = No mientras hay una transferencia
@@ -58,6 +74,8 @@ settings-pick-up-queue = Recuperar la cola de otros dispositivos
 settings-pick-up-queue-desc = Cuando aquí no se reproduce nada, trae la cola que reproduciste por última vez en el teléfono o en otro sitio, en pausa. Requiere Premium.
 settings-resume-on-open = Reanudar la reproducción al abrir la aplicación
 settings-resume-on-open-desc = Reproduce la última canción desde donde la dejaste, también cuando la aplicación se inicia en la bandeja al iniciar sesión.
+settings-shuffle-unplayed-albums = Mezclar solo las canciones del álbum no reproducidas
+settings-shuffle-unplayed-albums-desc = Al activar el modo aleatorio durante un álbum, solo se mezclan las canciones que aún no han empezado a sonar en esta cola.
 settings-smart-shuffle = Aleatorio inteligente
 settings-smart-shuffle-desc = En aleatorio se intercalan canciones parecidas a la que suena, una cada tres. Vuelven a quitarse al desactivar el aleatorio.
 settings-gapless-playback = Reproducción sin pausas
@@ -65,6 +83,11 @@ settings-gapless-playback-desc = Reproduce canciones seguidas sin pausa entre el
 settings-crossfade-songs = Crossfade entre canciones
 settings-crossfade-songs-desc = Mezcla el final de cada canción con el inicio de la siguiente.
 settings-crossfade-length = Duración del crossfade
+settings-crossfade-style = Estilo del fundido
+settings-crossfade-style-desc = Fundir a ritmo constante, suavizar la entrada y la salida, o cambiar los graves hacia la mitad.
+settings-crossfade-linear = Lineal
+settings-crossfade-smooth = Suave
+settings-crossfade-bass-swap = Cambio de graves
 settings-crossfade-when-skipping = Crossfade al saltar
 settings-crossfade-when-skipping-desc = También hace crossfade a la siguiente canción al saltar. Volver o elegir una canción sigue cambiando al instante.
 settings-skip-silence = Saltar el silencio del final
@@ -105,6 +128,8 @@ settings-sound = Sonido
 settings-volume-normalization = Normalización de volumen
 settings-logarithmic-volume = Volumen logarítmico
 settings-logarithmic-volume-desc = Espacia el control de volumen como el oído percibe la intensidad, para que los niveles bajos no queden comprimidos en los primeros píxeles.
+settings-volume-step = Paso de volumen
+settings-volume-step-desc = Cuánto cambia el volumen un paso de la rueda del ratón, o Subir / Bajar volumen.
 settings-fade-when-pausing = Atenuar el sonido al pausar
 settings-fade-when-pausing-desc = Reduce el volumen gradualmente al pausar y lo restablece al reanudar, en 0,2 segundos. Si se desactiva, la música se detiene y se reanuda al instante.
 settings-high-quality-audio = Audio de alta calidad
@@ -188,6 +213,8 @@ settings-show-music-videos = Mostrar videoclips
 settings-show-music-videos-desc = Los videoclips se reproducen como vídeo en movimiento, con su propio sonido y sin letras. Desactivado mientras las canciones suenan en su lugar, las canciones no tienen interruptor Canción y Vídeo en Reproduciendo ahora; los videoclips conservan el suyo.
 settings-video-quality = Calidad de vídeo
 settings-video-quality-desc = Los videoclips se reproducen con esta nitidez, o lo más cerca por debajo que tenga el vídeo. 1080p exige unas tres veces el trabajo de 720p, que un PC más lento puede no seguir.
+settings-mini-video = Mostrar el videoclip en el minirreproductor
+settings-mini-video-desc = Sustituye la portada del álbum en el minirreproductor por el videoclip que suena.
 settings-ambient-light = Luz ambiental
 settings-ambient-light-desc = Reproduciendo ahora brilla con los colores del vídeo a su alrededor.
 settings-animated-covers = Portadas animadas
@@ -318,6 +345,8 @@ settings-mini-cover-bg = Fondo con la portada
 settings-mini-cover-bg-desc = La portada de la canción llena la tarjeta del mini reproductor, atenuada detrás de las letras y los controles.
 settings-mini-cover-blur = Índice de desenfoque de la portada
 settings-mini-cover-opacity = Opacidad de la portada
+settings-mini-pill-opacity = Opacidad de la pastilla
+settings-mini-pill-opacity-desc = Lo opaco que es el fondo de la pastilla, y el de la tarjeta sin portada. El texto, la portada y los botones siguen opacos.
 settings-keep-on-top = Mantener encima
 settings-keep-on-top-desc = El mini reproductor se queda por encima de otras ventanas.
 settings-pill-mini-player-restart-desc = El mini reproductor cambia de estilo en el próximo inicio.
@@ -390,6 +419,13 @@ settings-song-info-language = Idioma de la información de las canciones
 settings-song-info-language-desc = Idioma de los títulos de canciones, nombres de artistas y álbumes y secciones de YouTube Music, cuando hay traducciones disponibles.
 settings-song-info-country = País para listas y recomendaciones
 settings-song-info-country-desc = País para el que se muestran las listas de éxitos y las recomendaciones.
+
+settings-sharing = Compartir
+settings-youtube-links = Copiar como enlaces de YouTube
+settings-youtube-links-desc = Los enlaces copiados y compartidos apuntan a youtube.com en lugar de music.youtube.com.
+settings-hidden-home = Ocultas en Inicio
+settings-hidden-home-none = No hay nada oculto. Para ocultar una sección de Inicio, usa el ⋮ junto a su título.
+settings-hidden-home-show = Mostrar
 
 ## Window
 
@@ -524,7 +560,10 @@ settings-next-previous-song = Siguiente / canción anterior
 settings-ctrl = Ctrl
 settings-volume-up-down = Volumen + / −
 settings-shortcut-seek = Retroceder / avanzar 5 segundos en la canción
+settings-shortcut-like = Dar Me gusta a la canción que suena, o quitarlo
 settings-shortcut-command-palette = Paleta de comandos: páginas, ajustes, listas y acciones
+settings-shortcut-open-settings = Abrir Ajustes
+settings-other-keyboard-shortcuts = Otros atajos de teclado de la app
 settings-search = Buscar
 settings-shortcut-find-in-list = Buscar en una lista de canciones
 settings-shift = Shift
@@ -586,6 +625,9 @@ settings-copy-version-tip = Haz doble clic para copiar la versión
 settings-version-copied = Versión copiada
 settings-log-files = Archivos de registro
 settings-log-files-desc = El z4-fm.log de esta sesión y el z4-fm.prev.log de la anterior, para adjuntar a un informe de error.
+settings-export-logs = Exportar registros en ZIP
+settings-low-power = Modo de bajo consumo
+settings-low-power-desc = Reduce el refresco visual durante la reproducción y pausa las portadas animadas, los fondos reactivos, el visualizador y los efectos ambientales. La calidad del audio no cambia.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou y Better Lyrics TTML
 settings-about-themes-credit = Adaptado de la tienda de temas Better Lyrics; cada tarjeta acredita a sus creadores
 settings-background = Fondo
@@ -598,3 +640,14 @@ settings-downloads-and-counting = { $count ->
    *[other] { $shown } descargas y contando
 }
 settings-counting-downloads = Contando descargas…
+
+settings-profile-export = Exportar perfil (ZIP)
+settings-profile-export-desc = Guarda los últimos ajustes guardados, las listas sin conexión, el índice de descargas y el tema personalizado. Sin credenciales ni contenido multimedia. El ZIP no está cifrado.
+settings-profile-restore = Restaurar perfil (ZIP)
+settings-profile-restore-desc = Restaura una copia de seguridad de Z4 FM en el próximo inicio. Antes se hace una copia de los archivos actuales.
+settings-profile-exported = Copia de seguridad del perfil guardada.
+settings-profile-restore-confirm = ¿Sustituir los ajustes incluidos y los archivos locales del perfil en el próximo inicio? Antes se hará una copia de tus archivos actuales.
+settings-profile-restore-staged = Restauración programada. Cierra Z4 FM por completo y vuelve a abrirlo.
+
+settings-hardware-video = Decodificación de vídeo por hardware (experimental)
+settings-hardware-video-desc = Usa FFmpeg del PATH con D3D11VA, VA-API o VideoToolbox. Si no está disponible, vuelve a la decodificación por CPU. Requiere una GPU y un controlador compatibles.

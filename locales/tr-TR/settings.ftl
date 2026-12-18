@@ -38,6 +38,13 @@ settings-restart-to-apply = Değişikliği uygulamak için yeniden başlat
 
 settings-signed-in-desc = Google ile oturum açıldı. Ana sayfa akışınız, kitaplığınız ve beğenileriniz bu hesaptan gelir. Windows Kimlik Bilgisi Yöneticisi'nde şifrelenmiş olarak kaydedildi.
 settings-signed-in-desc-system = Google ile oturum açıldı. Ana sayfa akışınız, kitaplığınız ve beğenileriniz bu hesaptan gelir. Sistemin anahtarlığında saklanır; kullanılamazsa yalnızca sizin okuyabileceğiniz bir dosyada.
+settings-account-connected = Google hesabı bağlandı
+settings-account-profile = Google profili
+settings-account-active-channel = Etkin kanal: { $name }
+settings-account-channel-count = { $count ->
+    [one] 1 kullanılabilir kanal
+   *[other] { $count } kullanılabilir kanal
+}
 settings-sign-out = Oturumu kapat
 settings-channel = Kanal
 settings-channel-desc = Google hesabınız ve yönettiği her YouTube kanalının kendi kitaplığı, beğenileri, geçmişi ve önerileri vardır.
@@ -45,6 +52,15 @@ settings-not-signed-in = Oturum açılmadı
 settings-not-signed-in-desc = Ana sayfa akışınızı, kitaplığınızı ve beğenilerinizi almak için oturum açın.
 settings-sign-in-with-google = Google ile oturum açın
 settings-sign-in-finish = Açılan pencerede oturum açmayı tamamlayın.
+settings-sign-in-with-cookies = Çerezlerle oturum aç
+settings-sign-in-with-cookies-desc = Tarayıcınızdan music.youtube.com'un Cookie başlığını yapıştırın.
+settings-paste-cookies = Çerezleri yapıştır
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = Yapıştır
+settings-open-in-browser = Tarayıcıda aç
+settings-cookie-instructions = Tarayıcınızın gizli penceresinde music.youtube.com'da oturum açın ve geliştirici araçlarını açın (F12 ya da Mac'te ⌥⌘I). Ağ sekmesinde sayfayı yenileyin, herhangi bir isteğe tıklayın ve Cookie başlığını kopyalayın. Ardından tarayıcı bu oturumu kullanmayı bıraksın diye gizli pencereyi oturumu kapatmadan kapatın.
+settings-cookie-hint = Cookie başlığı (SAPISID=…; SID=…)
+settings-sign-in = Oturum aç
 settings-no-channel = { $name } (Kanal yok)
 settings-another-channel = Başka bir kanal
 settings-channel-not-during-transfer = Aktarım yürütülürken olmaz
@@ -58,6 +74,8 @@ settings-pick-up-queue = Sırayı diğer cihazlardan al
 settings-pick-up-queue-desc = Burada bir şey çalmıyorken, telefonda veya başka bir yerde en son çaldığınız sırayı duraklatılmış olarak getirir. Premium gerekir.
 settings-resume-on-open = Uygulama açıldığında oynatmayı sürdür
 settings-resume-on-open-desc = Son şarkıyı bıraktığınız yerden çalmaya devam eder; uygulama oturum açılışında sistem tepsisinde başladığında da.
+settings-shuffle-unplayed-albums = Yalnızca çalınmamış albüm parçalarını karıştır
+settings-shuffle-unplayed-albums-desc = Bir albüm sırasında karıştırmayı açtığınızda, yalnızca bu kuyrukta henüz çalmaya başlamamış parçalar karıştırılır.
 settings-smart-shuffle = Akıllı karıştırma
 settings-smart-shuffle-desc = Karışık çalarken, çalan şarkıya benzeyen şarkılar araya girer; her üç şarkıda bir. Karıştırma kapanınca onlar da gider.
 settings-gapless-playback = Arasız oynatma
@@ -65,6 +83,11 @@ settings-gapless-playback-desc = Albümler ve birbirine bağlanan canlı kayıtl
 settings-crossfade-songs = Crossfade şarkıları
 settings-crossfade-songs-desc = Her şarkının sonunu bir sonrakinin başlangıcıyla harmanlayın.
 settings-crossfade-length = Çapraz geçiş uzunluğu
+settings-crossfade-style = Geçiş stili
+settings-crossfade-style-desc = Sabit hızda geçiş yap, geçişe yumuşak gir ve çık ya da basları ortaya yakın değiştir.
+settings-crossfade-linear = Doğrusal
+settings-crossfade-smooth = Yumuşak
+settings-crossfade-bass-swap = Bas değişimi
 settings-crossfade-when-skipping = Atlarken çapraz geçiş
 settings-crossfade-when-skipping-desc = Ayrıca ileri atladığınızda bir sonraki şarkıya geçiş yapın. Geri dönmek veya bir şarkı seçmek yine de hemen değişiyor.
 settings-skip-silence = Sondaki sessizliği atla
@@ -105,6 +128,8 @@ settings-sound = Ses
 settings-volume-normalization = Hacim normalizasyonu
 settings-logarithmic-volume = Logaritmik hacim
 settings-logarithmic-volume-desc = Sessizlik düzeylerinin ilk birkaç piksele sıkıştırılmaması için ses düzeyi kaydırıcısını kulakların yüksek sesi duyacağı şekilde boşluk bırakın.
+settings-volume-step = Ses adımı
+settings-volume-step-desc = Fare tekerleğinin bir tık dönmesinin ya da Sesi aç / kıs tuşunun sesi ne kadar değiştireceği.
 settings-fade-when-pausing = Duraklatırken sesi yavaşça kıs
 settings-fade-when-pausing-desc = Duraklatırken sesi 0,2 saniyede azaltır, devam ederken eski düzeyine getirir. Kapalıyken müzik hemen durur ve başlar.
 settings-high-quality-audio = Yüksek kaliteli ses
@@ -188,6 +213,8 @@ settings-show-music-videos = Müzik videolarını göster
 settings-show-music-videos-desc = Müzik videoları hareketli video olarak, kendi sesleriyle ve şarkı sözleri olmadan oynatılıyor. Şarkılar yerinde çalınırken kapatılır; şarkıların Şimdi yürütülüyor'da Şarkı ve Video anahtarı yoktur; müzik videoları kendilerine ait olmaya devam ediyor.
 settings-video-quality = Video kalitesi
 settings-video-quality-desc = Müzik videoları bu kadar keskin veya video yaklaştıkça bu keskinliğin altında oynatılıyor. 1080p, 720p'nin yaklaşık üç katı iş gerektirir; daha yavaş bir bilgisayar buna yetişemeyebilir.
+settings-mini-video = Mini oynatıcıda müzik videosunu göster
+settings-mini-video-desc = Mini oynatıcıdaki albüm kapağının yerine çalan müzik videosunu gösterir.
 settings-ambient-light = Ortam ışığı
 settings-ambient-light-desc = Artık oynatılıyor ve çevresindeki video renkleri parlıyor.
 settings-animated-covers = Animasyonlu kapaklar
@@ -318,6 +345,8 @@ settings-mini-cover-bg = Kapak resmi arka planı
 settings-mini-cover-bg-desc = Şarkının kapağı mini oynatıcı kartını doldurur, sözlerin ve denetimlerin arkasında karartılmış.
 settings-mini-cover-blur = Kapak bulanıklık dizini
 settings-mini-cover-opacity = Kapak opaklığı
+settings-mini-pill-opacity = Hap opaklığı
+settings-mini-pill-opacity-desc = Hapın ve kapaksız kartın arka planının ne kadar opak olduğu. Metin, kapak ve düğmeler opak kalır.
 settings-keep-on-top = Zirvede kalın
 settings-keep-on-top-desc = Mini oynatıcı diğer pencerelerin üzerinde kalır.
 settings-pill-mini-player-restart-desc = Mini oynatıcı bir sonraki başlangıçtan itibaren stili değiştirir.
@@ -390,6 +419,13 @@ settings-song-info-language = Şarkı bilgilerinin dili
 settings-song-info-language-desc = Çeviri mevcutsa şarkı adlarının, sanatçı ve albüm adlarının ve YouTube Music bölümlerinin gösterileceği dil.
 settings-song-info-country = Listeler ve öneriler için ülke
 settings-song-info-country-desc = Listelerin ve önerilerin hazırlanacağı ülke.
+
+settings-sharing = Paylaşım
+settings-youtube-links = YouTube bağlantısı olarak kopyala
+settings-youtube-links-desc = Kopyalanan ve paylaşılan bağlantılar music.youtube.com yerine youtube.com'a gider.
+settings-hidden-home = Ana sayfada gizli
+settings-hidden-home-none = Gizli bir şey yok. Ana sayfadaki bir bölümü gizlemek için başlığının yanındaki ⋮ simgesini kullanın.
+settings-hidden-home-show = Göster
 
 ## Window
 
@@ -524,7 +560,10 @@ settings-next-previous-song = Sonraki / önceki şarkı
 settings-ctrl = Ctrl
 settings-volume-up-down = Sesi artırma/azaltma
 settings-shortcut-seek = Şarkıda 5 saniye geri / ileri
+settings-shortcut-like = Çalan şarkıyı beğen veya beğeniyi kaldır
 settings-shortcut-command-palette = Komut paleti: sayfalar, ayarlar, oynatma listeleri ve eylemler
+settings-shortcut-open-settings = Ayarları aç
+settings-other-keyboard-shortcuts = Uygulama içindeki diğer klavye kısayolları
 settings-search = Ara
 settings-shortcut-find-in-list = Şarkı listesinde bul
 settings-shift = Shift
@@ -583,6 +622,9 @@ settings-copy-version-tip = Sürümü kopyalamak için çift tıklayın
 settings-version-copied = Sürüm kopyalandı
 settings-log-files = Günlük dosyaları
 settings-log-files-desc = Bir hata raporuna eklemek için bu oturumun z4-fm.log ve önceki oturumun z4-fm.prev.log dosyaları.
+settings-export-logs = Günlükleri ZIP olarak dışa aktar
+settings-low-power = Düşük güç modu
+settings-low-power-desc = Müzik çalarken görüntü yenilemesini azaltır; hareketli kapakları, tepkili arka planları, görselleştiriciyi ve ortam efektlerini duraklatır. Ses kalitesi değişmez.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou ve Better Lyrics TTML
 settings-about-themes-credit = Better Lyrics tema mağazasından uyarlanmıştır; her kart yaratıcılarına kredi verir
 settings-background = Arkaplan
@@ -592,3 +634,14 @@ settings-about-fonts-credit = Inter, DM Sans, Google Sans Flex, Figtree, Instrum
 # { $shown } is { $count } written with its thousands separators.
 settings-downloads-and-counting = Şu ana kadar { $shown } indirme
 settings-counting-downloads = İndirmeler sayılıyor…
+
+settings-profile-export = Profili dışa aktar (ZIP)
+settings-profile-export-desc = Son kaydedilen ayarları, çevrimdışı çalma listelerini, indirme dizinini ve özel temayı kaydeder. Oturum bilgisi veya medya içermez. ZIP dosyası şifrelenmez.
+settings-profile-restore = Profili geri yükle (ZIP)
+settings-profile-restore-desc = Bir Z4 FM yedeğini sonraki açılışta geri yükler. Mevcut dosyalar önce yedeklenir.
+settings-profile-exported = Profil yedeği kaydedildi.
+settings-profile-restore-confirm = Yedekteki ayarlar ve yerel profil dosyaları sonraki açılışta değiştirilsin mi? Mevcut dosyalarınız önce yedeklenecek.
+settings-profile-restore-staged = Geri yükleme planlandı. Z4 FM'i tamamen kapatıp yeniden açın.
+
+settings-hardware-video = Donanımsal video çözme (deneysel)
+settings-hardware-video-desc = PATH'teki FFmpeg'i D3D11VA, VA-API veya VideoToolbox ile kullanır. Kullanılamadığında CPU ile çözmeye geri döner. Uyumlu bir GPU ve sürücü gerekir.

@@ -19,3 +19,5 @@ extra-shortcuts-blocked = Het systeem liet Z4 FM geen sneltoetsen instellen.
 extra-unavailable-here = Hier niet beschikbaar
 extra-shortcut-app-conflict = Mogelijk in gebruik door een andere app
 extra-reset = Herstellen
+extra-shortcut-clear = Wissen
+extra-shortcuts-on = Systeembrede sneltoetsen gebruiken

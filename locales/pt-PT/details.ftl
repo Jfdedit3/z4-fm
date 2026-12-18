@@ -12,6 +12,7 @@ login-youtube = Entrar no YouTube Music
 login-lyrics = A verificar acesso às letras
 login-failed = Falha na janela de início de sessão: { $error }
 login-spotify-failed = Falha no início de sessão do Spotify: { $error }
+login-spotify-unavailable = O início de sessão no Spotify ainda não está disponível no Android.
 backend-error = Falha em { $operation }: { $error }
 backend-unexpected-reply = Resposta inesperada do YouTube
 backend-offline = Não foi possível aceder ao YouTube Music. As músicas transferidas continuam a tocar, em Biblioteca › Transferências.

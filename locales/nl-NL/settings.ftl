@@ -38,6 +38,13 @@ settings-restart-to-apply = Herstart om toe te passen
 
 settings-signed-in-desc = Ingelogd met Google. Je startfeed, bibliotheek en likes komen van dit account. Je aanmeldgegevens worden versleuteld opgeslagen in Windows Referentiebeheer.
 settings-signed-in-desc-system = Ingelogd met Google. Je startfeed, bibliotheek en likes komen van dit account. Je aanmeldgegevens staan in de sleutelbos van het systeem of, als die niet te gebruiken is, in een bestand dat alleen jij kunt lezen.
+settings-account-connected = Google-account gekoppeld
+settings-account-profile = Google-profiel
+settings-account-active-channel = Actief kanaal: { $name }
+settings-account-channel-count = { $count ->
+    [one] 1 beschikbaar kanaal
+   *[other] { $count } beschikbare kanalen
+}
 settings-sign-out = Uitloggen
 settings-channel = Kanaal
 settings-channel-desc = Je Google-account en elk YouTube-kanaal dat het beheert, hebben een eigen bibliotheek, likes, geschiedenis en aanbevelingen.
@@ -45,6 +52,15 @@ settings-not-signed-in = Niet ingelogd
 settings-not-signed-in-desc = Log in om je startfeed, bibliotheek en likes te zien.
 settings-sign-in-with-google = Inloggen met Google
 settings-sign-in-finish = Rond het inloggen af in het geopende venster.
+settings-sign-in-with-cookies = Inloggen met cookies
+settings-sign-in-with-cookies-desc = Plak de Cookie-header van music.youtube.com uit je browser.
+settings-paste-cookies = Cookies plakken
+# The button that fills a cookie box from the clipboard, on a touch screen.
+settings-paste = Plakken
+settings-open-in-browser = Openen in browser
+settings-cookie-instructions = Log in op music.youtube.com in een privévenster van je browser en open de ontwikkelaarstools (F12, of ⌥⌘I op een Mac). Laad onder Netwerk de pagina opnieuw, klik op een willekeurig verzoek en kopieer de Cookie-header. Sluit daarna het privévenster zonder uit te loggen, zodat de browser die inlog niet meer gebruikt.
+settings-cookie-hint = Cookie-header (SAPISID=…; SID=…)
+settings-sign-in = Inloggen
 settings-no-channel = { $name } (geen kanaal)
 settings-another-channel = Ander kanaal
 settings-channel-not-during-transfer = Niet beschikbaar tijdens een overdracht
@@ -58,6 +74,8 @@ settings-pick-up-queue = Wachtrij van andere apparaten overnemen
 settings-pick-up-queue-desc = Als hier niets speelt, de wachtrij ophalen die je het laatst op je telefoon of ergens anders hebt afgespeeld, gepauzeerd. Vereist Premium.
 settings-resume-on-open = Afspelen hervatten wanneer de app opent
 settings-resume-on-open-desc = Speelt het laatste nummer verder waar je gebleven was, ook wanneer de app bij het aanmelden in het systeemvak start.
+settings-shuffle-unplayed-albums = Alleen niet-gespeelde albumnummers shufflen
+settings-shuffle-unplayed-albums-desc = Als je willekeurig afspelen aanzet tijdens een album, worden alleen nummers geshuffeld die in deze wachtrij nog niet zijn begonnen.
 settings-smart-shuffle = Slim willekeurig
 settings-smart-shuffle-desc = Bij willekeurig afspelen worden nummers zoals het huidige tussengevoegd, één na elke drie. Ze verdwijnen weer als willekeurig uitgaat.
 settings-gapless-playback = Naadloos afspelen
@@ -65,6 +83,11 @@ settings-gapless-playback-desc = Speelt opeenvolgende nummers zonder pauze ertus
 settings-crossfade-songs = Nummers laten overvloeien
 settings-crossfade-songs-desc = Laat het einde van elk nummer overvloeien in het begin van het volgende.
 settings-crossfade-length = Duur van de overgang
+settings-crossfade-style = Stijl van overvloeien
+settings-crossfade-style-desc = Overvloeien in een gelijkmatig tempo, zacht in- en uitfaden, of de bas rond het midden wisselen.
+settings-crossfade-linear = Lineair
+settings-crossfade-smooth = Zacht
+settings-crossfade-bass-swap = Baswissel
 settings-crossfade-when-skipping = Overvloeien bij overslaan
 settings-crossfade-when-skipping-desc = Laat nummers ook bij het overslaan overvloeien. Teruggaan en een nummer kiezen gebeurt meteen.
 settings-skip-silence = Stilte aan het einde overslaan
@@ -105,6 +128,8 @@ settings-sound = Geluid
 settings-volume-normalization = Volumenormalisatie
 settings-logarithmic-volume = Logaritmisch volume
 settings-logarithmic-volume-desc = Stemt de schuifregelaar af op het gehoor en geeft lage volumes meer ruimte.
+settings-volume-step = Volumestap
+settings-volume-step-desc = Hoeveel één klik van het muiswiel, of Volume omhoog / omlaag, het volume verandert.
 settings-fade-when-pausing = Geluid geleidelijk dempen bij pauzeren
 settings-fade-when-pausing-desc = Dempt de muziek bij pauzeren en herstelt het volume bij hervatten, in 0,2 seconden. Uitgeschakeld stopt en start de muziek meteen.
 settings-high-quality-audio = Audio van hoge kwaliteit
@@ -188,6 +213,8 @@ settings-show-music-videos = Muziekvideo’s tonen
 settings-show-music-videos-desc = Muziekvideo’s spelen als bewegend beeld met hun eigen geluid en zonder songtekst. Staat dit uit en geef je nummers voorrang, dan hebben alleen muziekvideo’s in Speelt nu nog een schakelaar Nummer / Video.
 settings-video-quality = Videokwaliteit
 settings-video-quality-desc = Video’s gebruiken deze resolutie of de hoogste daaronder die beschikbaar is. 1080p vraagt ongeveer drie keer zoveel rekenwerk als 720p. Een langzamere computer kan dat mogelijk niet bijhouden.
+settings-mini-video = Muziekvideo tonen in de minispeler
+settings-mini-video-desc = Vervangt de albumhoes in de minispeler door de muziekvideo die speelt.
 settings-ambient-light = Sfeerverlichting
 settings-ambient-light-desc = Laat de omgeving van Speelt nu oplichten in de kleuren van de video.
 settings-animated-covers = Geanimeerde hoezen
@@ -318,6 +345,8 @@ settings-mini-cover-bg = Achtergrond met de hoes
 settings-mini-cover-bg-desc = De hoes van het nummer vult de kaart van de minispeler, gedimd achter songtekst en bediening.
 settings-mini-cover-blur = Vervagingsindex van de hoes
 settings-mini-cover-opacity = Dekking van de hoes
+settings-mini-pill-opacity = Dekking van de pil
+settings-mini-pill-opacity-desc = Hoe dekkend de achtergrond van de pil is, en die van de kaart zonder hoes. Tekst, hoes en knoppen blijven dekkend.
 settings-keep-on-top = Altijd op de voorgrond
 settings-keep-on-top-desc = De minispeler blijft boven andere vensters.
 settings-pill-mini-player-restart-desc = De stijl van de minispeler verandert bij de volgende start.
@@ -390,6 +419,13 @@ settings-song-info-language = Taal van de nummerinformatie
 settings-song-info-language-desc = Taal voor titels van nummers, namen van artiesten en albums en secties van YouTube Music, voor zover vertalingen beschikbaar zijn.
 settings-song-info-country = Land voor hitlijsten en aanbevelingen
 settings-song-info-country-desc = Het land waarop de hitlijsten en aanbevelingen zijn gebaseerd.
+
+settings-sharing = Delen
+settings-youtube-links = Kopiëren als YouTube-links
+settings-youtube-links-desc = Gekopieerde en gedeelde links verwijzen naar youtube.com in plaats van music.youtube.com.
+settings-hidden-home = Verborgen op Home
+settings-hidden-home-none = Er is niets verborgen. Gebruik de ⋮ naast de titel om een onderdeel op Home te verbergen.
+settings-hidden-home-show = Tonen
 
 ## Window
 
@@ -524,7 +560,10 @@ settings-next-previous-song = Volgend / vorig nummer
 settings-ctrl = Ctrl
 settings-volume-up-down = Volume hoger / lager
 settings-shortcut-seek = 5 seconden terug / vooruit in het nummer
+settings-shortcut-like = Het nummer dat speelt liken, of de like weghalen
 settings-shortcut-command-palette = Opdrachtenpalet (pagina’s, instellingen, afspeellijsten en acties)
+settings-shortcut-open-settings = Instellingen openen
+settings-other-keyboard-shortcuts = Andere sneltoetsen in de app
 settings-search = Zoeken
 settings-shortcut-find-in-list = Zoeken in een nummerlijst
 settings-shift = Shift
@@ -586,6 +625,9 @@ settings-copy-version-tip = Dubbelklik om de versie te kopiëren
 settings-version-copied = Versie gekopieerd
 settings-log-files = Logbestanden
 settings-log-files-desc = z4-fm.log van deze sessie en z4-fm.prev.log van de vorige sessie, om bij een bugrapport te voegen.
+settings-export-logs = Logboeken exporteren als ZIP
+settings-low-power = Energiebesparende modus
+settings-low-power-desc = Vermindert het verversen van het beeld tijdens het afspelen en pauzeert geanimeerde hoezen, reagerende achtergronden, de visualizer en sfeereffecten. De geluidskwaliteit blijft gelijk.
 settings-about-lyrics-sources = Better Lyrics API: LRCLIB, QQ, KuGou en Better Lyrics TTML
 settings-about-themes-credit = Aangepast uit de Better Lyrics-themawinkel. Op elke kaart staan de makers.
 settings-background = Achtergrond
@@ -598,3 +640,14 @@ settings-downloads-and-counting = { $count ->
    *[other] Al { $shown } downloads
 }
 settings-counting-downloads = Downloads tellen…
+
+settings-profile-export = Profiel exporteren (ZIP)
+settings-profile-export-desc = Bewaart de laatst opgeslagen instellingen, offline afspeellijsten, de downloadindex en het eigen thema. Geen inloggegevens of media. Het ZIP-bestand is niet versleuteld.
+settings-profile-restore = Profiel herstellen (ZIP)
+settings-profile-restore-desc = Herstelt een Z4 FM-back-up bij de volgende start. Bestaande bestanden worden eerst bewaard.
+settings-profile-exported = Profielback-up opgeslagen.
+settings-profile-restore-confirm = De meegeleverde instellingen en lokale profielbestanden vervangen bij de volgende start? Je huidige bestanden worden eerst bewaard.
+settings-profile-restore-staged = Herstel gepland. Sluit Z4 FM helemaal af en open het opnieuw.
+
+settings-hardware-video = Videodecodering via hardware (experimenteel)
+settings-hardware-video-desc = Gebruikt FFmpeg uit PATH met D3D11VA, VA-API of VideoToolbox. Valt terug op decodering via de CPU als dat niet beschikbaar is. Vereist een compatibele GPU en driver.

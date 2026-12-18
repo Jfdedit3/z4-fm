@@ -19,6 +19,10 @@ window-system-titlebar = ระบบ
 window-app-titlebar = ของ Z4 FM
 window-minimize = ย่อเล็กสุด
 window-maximize = ขยายใหญ่สุด
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = การตั้งค่า…
+window-mac-window = หน้าต่าง
+window-mac-close = ปิด
 window-restore = คืนค่า
 window-tray-hide = ซ่อนเพลง YT
 window-tray-show = แสดง YT Music

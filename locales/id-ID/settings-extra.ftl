@@ -19,3 +19,5 @@ extra-shortcuts-blocked = Sistem tidak mengizinkan Z4 FM memasang pintasan.
 extra-unavailable-here = Tidak tersedia di sini
 extra-shortcut-app-conflict = Mungkin digunakan oleh aplikasi lain
 extra-reset = Atur ulang
+extra-shortcut-clear = Hapus
+extra-shortcuts-on = Gunakan pintasan seluruh sistem

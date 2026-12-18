@@ -69,7 +69,7 @@ Conflicts: ytm-rs
 Replaces: ytm-rs
 Version: $epoch$debver
 Architecture: $arch
-Maintainer: grapedjuice <82706397+grapedjuice@users.noreply.github.com>
+Maintainer: Jfdedit3 <168921810+Jfdedit3@users.noreply.github.com>
 Installed-Size: $(du -sk "$pkg/usr" | cut -f1)
 Depends: $depends
 Recommends: pulseaudio-utils

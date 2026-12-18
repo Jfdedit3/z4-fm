@@ -8,6 +8,7 @@ discord-hide-details-desc = 音楽の再生中であることだけを表示し�
 discord-status = Discord のステータス
 discord-status-text = ステータスのテキスト
 discord-status-text-desc = メンバー一覧で名前の下に表示する最初の行を選びます。プロフィールカードには常にアプリ名が表示されます。
+discord-status-both-desc = 名前の下に 2 行を「1 行目 - 2 行目」の形で表示します。プロフィール カードの 1 行目にも両方が表示されます。
 discord-app-name = アプリ名
 discord-app-name-desc = Discord に表示される「{ $name }」を置き換えます。空欄で元の名前を使います。
 discord-card = Discord のカード

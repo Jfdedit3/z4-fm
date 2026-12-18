@@ -19,6 +19,10 @@ window-system-titlebar = Bawaan sistem
 window-app-titlebar = Bawaan Z4 FM
 window-minimize = Minimalkan
 window-maximize = Maksimalkan
+# macOS menu bar: the app menu's item that opens Settings, the Window menu and its Close.
+window-mac-settings = Pengaturan…
+window-mac-window = Jendela
+window-mac-close = Tutup
 window-restore = Pulihkan
 window-tray-hide = Sembunyikan YT Music
 window-tray-show = Tampilkan YT Music
