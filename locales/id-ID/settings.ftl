@@ -375,15 +375,6 @@ settings-app-icon-warp = Warp
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = Izinkan plugin Stream Deck di komputer ini untuk mengontrol pemutaran.
-settings-lastfm-connected = Lagu yang kamu putar di-scrobble ke profil { $name }.
-settings-lastfm-allow = Izinkan Z4 FM di halaman Last.fm yang kebuka di browsermu.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = izin Last.fm melewati batas waktu
-settings-lastfm-desc = Scrobble lagu yang kamu putar ke profil Last.fm kamu.
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm tidak tersedia di build Z4 FM ini.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm mengeluarkan Anda. Hubungkan lagi di Pengaturan agar scrobbling tetap berjalan.
 settings-disconnect = Putuskan
 settings-connect = Sambungkan
 settings-listenbrainz-connected = Lagu yang kamu putar dikirim ke profil { $name }.

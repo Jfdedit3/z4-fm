@@ -376,15 +376,6 @@ settings-app-icon-warp = Warp
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = Consente a un plugin Stream Deck su questo computer di controllare la riproduzione.
-settings-lastfm-connected = Le riproduzioni vengono registrate nel profilo di { $name }.
-settings-lastfm-allow = Autorizza Z4 FM nella pagina Last.fm che si è aperta nel browser.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm non è stato autorizzato in tempo
-settings-lastfm-desc = Registra i tuoi ascolti nel profilo Last.fm tramite scrobbling.
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm non è disponibile in questa build di Z4 FM.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm ti ha disconnesso. Ricollegalo in Impostazioni per continuare a fare scrobbling.
 settings-disconnect = Disconnetti
 settings-connect = Connetti
 settings-listenbrainz-connected = Gli ascolti vengono inviati al profilo di { $name }.

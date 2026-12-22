@@ -79,7 +79,7 @@ Most YouTube Music desktop apps are the website running in a hidden browser. z4-
 **Together and across services**
 - **Listen together:** start a jam, share the code or link, and up to 16 people hear the same song at the same moment. The host decides whether guests can add songs or control playback.
 - **Transfer from Spotify:** bring playlists and Liked Songs over to YouTube Music in the background. z4-fm asks you when it isn't sure about a match and picks up where it left off if interrupted.
-- **Last.fm, ListenBrainz and Discord:** scrobbling and Rich Presence.
+- **ListenBrainz and Discord:** scrobbling and Rich Presence.
 
 **Desktop**
 - System media controls with a seekable timeline, taskbar thumbnail buttons, close to tray (Wayland too) with a setting for a click on the tray icon to play or pause (Windows and macOS), opening when you sign in (in a window, minimized or in the tray), song notifications while the window is in the background, a choice of page to open on, a collapsible sidebar and screen-reader-accessible controls.
@@ -99,7 +99,7 @@ Most YouTube Music desktop apps are the website running in a hidden browser. z4-
 </p>
 
 <p align="center">
-  <img src="docs/readme/v2/features.jpg" alt="Light mode on the Home page, Listen together, the 10-band equalizer, the mini player, and the Last.fm and Discord connections in Settings" width="100%">
+  <img src="docs/readme/v2/features.jpg" alt="Light mode on the Home page, Listen together, the 10-band equalizer, the mini player, and the connections in Settings" width="100%">
 </p>
 
 ## Platform coverage
@@ -187,7 +187,6 @@ Sign-ins are still kept by the system (Credential Manager, Keychain or your keyr
 | **Transfer from Spotify** | **Settings › Connections › Transfer from Spotify**, then sign in to Spotify to pick a playlist or Liked Songs, or paste a public playlist link without signing in. Matches z4-fm isn't sure about come to you for review before it creates a private playlist. |
 | **Upload music** | **Library › Uploads › Upload music**, or drop MP3, M4A, FLAC, OGG or WMA files on the window. Title, artist, album and cover come from the file's tags. |
 | **Download songs** | Open a song's menu and click **Download**. Files go to `Music\z4-fm`; change this, the lyrics saved in the file and per-album or per-playlist folders in **Settings › Downloads**. |
-| **Scrobble to Last.fm** | **Settings › Connections**, click **Connect** next to Last.fm, then allow z4-fm in your browser. Songs scrobble after half their length or four minutes. |
 | **Send listens to ListenBrainz** | Copy your user token from [listenbrainz.org/settings](https://listenbrainz.org/settings/), then in **Settings › Connections** paste it under ListenBrainz and click **Connect**. For another ListenBrainz-compatible server, also enter its API address under **Server**. Songs count after half their length or four minutes. |
 | **Change the theme** | **Settings › Themes**, click a theme card. Mode switches between light and dark, and Accent colour sets the highlight colour. |
 | **Shape the sound** | **Settings › Equalizer** has the equalizer, **Settings › Sound** volume normalization and where the music plays, and **Settings › Playback** crossfade, gapless playback and the speed. |
@@ -242,8 +241,6 @@ sh macos/bundle.sh target/release/z4-fm "$(grep -m1 '^version' Cargo.toml | cut 
 The app is at `target/release/z4-fm.app`.
 
 </details>
-
-Last.fm needs `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` set at build time; without them it's off. Get a key at [last.fm/api](https://www.last.fm/api/account/create).
 
 ### Listen together relay
 

@@ -32,7 +32,6 @@ mod images;
 mod jam;
 mod innertube;
 mod jsc;
-mod lastfm;
 mod scrobble_store;
 #[cfg(test)]
 mod scrobble_tests;

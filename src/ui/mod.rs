@@ -474,10 +474,6 @@ pub struct App {
     /// Local WebSocket for a Stream Deck plugin. Off until Connections enables it.
     remote: crate::remote::Remote,
     remote_enabled: bool,
-    /// The Last.fm account scrobbles go to; a sign-in in progress and its outcome.
-    lastfm_user: Option<String>,
-    lastfm_busy: Arc<AtomicBool>,
-    lastfm_result: Arc<std::sync::Mutex<Option<Result<String, String>>>>,
     /// The ListenBrainz account listens go to; the token being typed, a check of it in
     /// progress and its outcome.
     listenbrainz_user: Option<String>,
@@ -486,7 +482,7 @@ pub struct App {
     listenbrainz_server: String,
     listenbrainz_busy: Arc<AtomicBool>,
     listenbrainz_result: Arc<std::sync::Mutex<Option<Result<String, String>>>>,
-    /// The play generation Last.fm and ListenBrainz last heard about, and whether it was
+    /// The play generation ListenBrainz last heard about, and whether it was
     /// scrobbled.
     scrobble: Option<(u64, bool)>,
     /// Last session's song, restored paused: Play starts it from here.
@@ -1084,7 +1080,9 @@ impl App {
             crate::downloads::FileFormat::from_key(&get("download_format").unwrap_or_default()),
             get("download_opus_only").is_some_and(|v| v == "1"),
         );
-        crate::lastfm::init(backend.data_dir());
+        // Last.fm is gone: forget the sign-in and unsent plays earlier versions kept.
+        crate::vault::delete("lastfm", backend.data_dir());
+        let _ = std::fs::remove_file(backend.data_dir().join("lastfm_queue.json"));
         let logged_in = backend.is_logged_in();
         saved::reset(logged_in);
         // Before any request: a song started at launch (dev hooks) must see this setting.
@@ -1136,9 +1134,6 @@ impl App {
             artist_pics: HashMap::new(),
             remote: crate::remote::Remote::new(),
             remote_enabled,
-            lastfm_user: crate::lastfm::user(),
-            lastfm_busy: Default::default(),
-            lastfm_result: Default::default(),
             scrobble: None,
             resume_at: None,
             resume_counts: false,

@@ -376,15 +376,6 @@ settings-app-icon-warp = Distorsion
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = Autorise un module Stream Deck de cet ordinateur à contrôler la lecture.
-settings-lastfm-connected = Les écoutes sont scrobblées sur le profil de { $name }.
-settings-lastfm-allow = Autorisez Z4 FM sur la page Last.fm ouverte dans votre navigateur.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm n’a pas été autorisé à temps
-settings-lastfm-desc = Scrobblez vos écoutes sur votre profil Last.fm.
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm n’est pas disponible dans cette version de Z4 FM.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm vous a déconnecté. Reconnectez-le dans Paramètres pour continuer à scrobbler.
 settings-disconnect = Déconnecter
 settings-connect = Connecter
 settings-listenbrainz-connected = Les écoutes sont envoyées au profil de { $name }.

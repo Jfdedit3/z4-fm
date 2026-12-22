@@ -375,15 +375,6 @@ settings-app-icon-warp = 穿梭
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = 讓這部電腦上的 Stream Deck 外掛控制播放。
-settings-lastfm-connected = 正在把你聽的歌記錄到 { $name } 的個人檔案。
-settings-lastfm-allow = 在瀏覽器開啟的 Last.fm 頁面上允許 Z4 FM。
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = 來不及在那頁允許
-settings-lastfm-desc = 把你聽的歌記錄到你的 Last.fm 個人檔案。
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = 這個版本的 Z4 FM 無法使用 Last.fm。
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm 已將你登出，請在設定中重新連線以繼續記錄。
 settings-disconnect = 中斷連線
 settings-connect = 連線
 settings-listenbrainz-connected = 正在把你聽的歌傳到 { $name } 的個人檔案。

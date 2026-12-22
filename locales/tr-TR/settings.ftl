@@ -376,15 +376,6 @@ settings-app-icon-warp = Warp
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = Bu bilgisayardaki bir Stream Deck eklentisinin oynatmayı kontrol etmesine izin verin.
-settings-lastfm-connected = Oynadığınız içerik { $name }'nin profiline aktarılıyor.
-settings-lastfm-allow = Tarayıcınızda açılan Last.fm sayfasında Z4 FM'ye izin verin.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm için zamanında izin verilmedi
-settings-lastfm-desc = Oynattığınız şeyi Last.fm profilinize scrobble yapın.
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm bu Z4 FM derlemesinde kullanılamıyor.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm oturumunuzu kapattı. Scrobble’a devam etmek için Ayarlar’dan yeniden bağlayın.
 settings-disconnect = Bağlantıyı kes
 settings-connect = Bağlan
 settings-listenbrainz-connected = Oynadığınız içerik { $name }'nin profiline gönderiliyor.

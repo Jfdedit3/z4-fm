@@ -375,15 +375,6 @@ settings-app-icon-warp = Warp
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = Cho phép plugin Stream Deck trên máy tính này điều khiển quá trình phát lại.
-settings-lastfm-connected = Ghi lại những gì bạn chơi vào hồ sơ của { $name }.
-settings-lastfm-allow = Cho phép Z4 FM trên trang Last.fm đã mở trong trình duyệt của bạn.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm chưa được cấp phép kịp thời
-settings-lastfm-desc = Ghi nhanh nội dung bạn chơi vào hồ sơ Last.fm của bạn.
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm không khả dụng trong bản dựng Z4 FM này.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm đã đăng xuất bạn. Hãy kết nối lại trong Cài đặt để tiếp tục scrobble.
 settings-disconnect = Ngắt kết nối
 settings-connect = Kết nối
 settings-listenbrainz-connected = Gửi những gì bạn chơi tới hồ sơ của { $name }.

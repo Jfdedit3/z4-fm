@@ -375,15 +375,6 @@ settings-app-icon-warp = ワープ
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = この PC の Stream Deck プラグインから再生を操作できるようにします。
-settings-lastfm-connected = 再生履歴を { $name } のプロフィールに Scrobble しています。
-settings-lastfm-allow = ブラウザーで開いた Last.fm のページで Z4 FM を許可してください。
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm の承認が時間内に完了しませんでした
-settings-lastfm-desc = 再生履歴を Last.fm のプロフィールに Scrobble します。
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = この Z4 FM のビルドでは Last.fm を利用できません。
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm からサインアウトされました。スクロブルを続けるには、設定でもう一度接続してください。
 settings-disconnect = 接続を解除
 settings-connect = 接続
 settings-listenbrainz-connected = 再生履歴を { $name } のプロフィールに送信しています。

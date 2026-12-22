@@ -375,15 +375,6 @@ settings-app-icon-warp = 워프
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = 이 컴퓨터의 Stream Deck 플러그인으로 재생을 제어할 수 있습니다.
-settings-lastfm-connected = 플레이하는 내용을 { $name }의 프로필로 스크롤합니다.
-settings-lastfm-allow = 브라우저에서 열린 Last.fm 페이지에서 Z4 FM를 허용합니다.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = 시간 내에 Last.fm 권한이 허용되지 않았습니다
-settings-lastfm-desc = 연주하는 내용을 Last.fm 프로필로 스크롤하세요.
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = 이 Z4 FM 빌드에서는 Last.fm을 사용할 수 없습니다.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm에서 로그아웃되었습니다. 스크로블을 계속하려면 설정에서 다시 연결하세요.
 settings-disconnect = 연결 끊기
 settings-connect = 연결하다
 settings-listenbrainz-connected = 플레이한 내용을 { $name }의 프로필로 보냅니다.

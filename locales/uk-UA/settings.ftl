@@ -378,15 +378,6 @@ settings-app-icon-warp = Викривлення
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = Дозволяє плагіну Stream Deck на цьому комп’ютері керувати відтворенням.
-settings-lastfm-connected = Прослуховування записуються до профілю { $name }.
-settings-lastfm-allow = Дозвольте доступ для Z4 FM на сторінці Last.fm, що відкрилася в браузері.
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm не отримав дозвіл вчасно
-settings-lastfm-desc = Записує прослуховування до вашого профілю Last.fm.
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = Last.fm недоступний у цій збірці Z4 FM.
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm завершив ваш сеанс. Підключіть його знову в налаштуваннях, щоб продовжити скроблінг.
 settings-disconnect = Від’єднати
 settings-connect = Під’єднати
 settings-listenbrainz-connected = Прослуховування надсилаються до профілю { $name }.
