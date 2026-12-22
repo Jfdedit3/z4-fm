@@ -99,7 +99,7 @@ Most YouTube Music desktop apps are the website running in a hidden browser. z4-
 </p>
 
 <p align="center">
-  <img src="docs/readme/v2/features.jpg" alt="Light mode on the Home page, Listen together, the 10-band equalizer, the mini player, and the connections in Settings" width="100%">
+  <img src="docs/readme/v2/features.jpg" alt="Light mode on the Home page, Listen together, the 10-band equalizer, the mini player, and the Discord connection in Settings" width="100%">
 </p>
 
 ## Platform coverage
