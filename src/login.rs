@@ -344,9 +344,24 @@ pub fn child_main(site: Site, profile_dir: PathBuf) {
     match run(site, profile_dir) {
         Ok(Outcome::Cookie(c)) => println!("cookie {c}"),
         Ok(Outcome::Cancelled) => println!("cancelled"),
-        Ok(Outcome::Failed(e)) => println!("failed {e}"),
-        Err(e) => println!("failed {e:#}"),
+        Ok(Outcome::Failed(e)) => println!("failed {}", explain_sign_in_error(&e)),
+        Err(e) => println!("failed {}", explain_sign_in_error(&format!("{e:#}"))),
     }
+}
+
+/// Windows sign-in needs the WebView2 Runtime. A missing runtime comes back as a
+/// bare "file not found" HRESULT, which doesn't say what to install.
+fn explain_sign_in_error(err: &str) -> String {
+    if missing_webview2(err) {
+        crate::tr!("login-webview2-missing").to_owned()
+    } else {
+        err.to_owned()
+    }
+}
+
+fn missing_webview2(err: &str) -> bool {
+    let err = err.to_ascii_lowercase();
+    err.contains("webview2") && (err.contains("0x80070002") || err.contains("cannot find the file specified"))
 }
 
 /// Put the webview in its window. On Linux it goes in the GTK box tao made for it:
@@ -496,7 +511,7 @@ fn run(site: Site, profile_dir: PathBuf) -> anyhow::Result<Outcome> {
 
 #[cfg(test)]
 mod tests {
-    use super::domain_matches;
+    use super::{domain_matches, missing_webview2};
 
     #[test]
     fn only_known_window_errors_reach_the_log_and_in_our_words() {
@@ -543,5 +558,14 @@ mod tests {
         assert!(!domain_matches("music.youtube.com", "accounts.google.com"));
         assert!(!domain_matches("music.youtube.com", "tube.com"));
         assert!(!domain_matches("evilyoutube.com", ".youtube.com"));
+    }
+
+    #[test]
+    fn a_missing_webview2_runtime_is_recognized() {
+        assert!(missing_webview2(
+            "WebView2 error: WindowsError(Error { code: HRESULT(0x80070002), message: \"The system cannot find the file specified.\" })"
+        ));
+        assert!(!missing_webview2("could not read cookies: timeout"));
+        assert!(!missing_webview2("WebView2 error: timeout"));
     }
 }
