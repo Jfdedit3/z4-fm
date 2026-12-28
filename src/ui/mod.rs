@@ -2979,6 +2979,12 @@ fn fit_window_to_monitor(ctx: &egui::Context) {
     }
     let (outer, monitor, maximized) = ctx.input(|i| (i.viewport().outer_rect, i.viewport().monitor_size, i.viewport().maximized));
     let (Some(outer), Some(monitor)) = (outer, monitor) else { return };
+    // The handle is set before the first frame, but wait for the work area rather than
+    // fitting against the full monitor and never checking again.
+    #[cfg(windows)]
+    if crate::fullscreen::work_area().is_none() {
+        return;
+    }
     ctx.data_mut(|d| d.insert_temp(done, true));
     // A saved size below the minimum (closed while minimized saves a tiny one, which
     // eframe restores as-is) would open a window too small to see: start over centred.
@@ -3003,10 +3009,23 @@ fn fit_window_to_monitor(ctx: &egui::Context) {
         ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(size));
         return;
     }
-    if maximized != Some(true) && too_big(outer.size(), monitor) {
-        log::info!("window {outer:?} exceeds monitor {monitor:?}; maximizing");
+    // The taskbar sits outside the work area. A window as tall as the monitor still
+    // hides the player bar behind it, so fit against the work area when Windows gives it.
+    let limit = work_area_size(ctx).unwrap_or(monitor);
+    if maximized != Some(true) && too_big(outer.size(), limit) {
+        log::info!("window {outer:?} exceeds the usable screen {limit:?}; maximizing");
         ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
     }
+}
+
+/// The window's monitor work area, in points, without the taskbar. `None` where the
+/// app can't ask (not Windows, or the window handle isn't ready yet).
+fn work_area_size(ctx: &egui::Context) -> Option<egui::Vec2> {
+    let ppp = ctx.pixels_per_point();
+    if ppp <= 0.0 {
+        return None;
+    }
+    crate::fullscreen::work_area().map(|r| r.size() / ppp)
 }
 
 /// The size a too-small window starts over at on a monitor's work `area`, or `None` when
@@ -3296,6 +3315,11 @@ mod window_tests {
         // Saved on a bigger monitor.
         assert!(too_big(vec2(2576.0, 1408.0), monitor));
         assert!(too_big(vec2(1200.0, 1200.0), monitor));
+        // A 1024x768 screen with a taskbar: a window as tall as the monitor still
+        // covers the player bar, while one that fits the work area does not.
+        let work = vec2(1024.0, 728.0);
+        assert!(too_big(vec2(1024.0, 768.0), work));
+        assert!(!too_big(vec2(1000.0, 700.0), work));
     }
 }
 
