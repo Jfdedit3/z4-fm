@@ -11,6 +11,7 @@ nav-your-mixes = Your mixes
 login-youtube = Sign in to YouTube Music
 login-lyrics = Verifying lyrics access
 login-failed = Sign-in window failed: { $error }
+login-webview2-missing = WebView2 isn't installed. Install the Microsoft Edge WebView2 Runtime, then sign in again.
 login-spotify-failed = Spotify sign-in window failed: { $error }
 login-spotify-unavailable = Spotify sign-in is not available on Android yet.
 backend-error = { $operation } failed: { $error }
