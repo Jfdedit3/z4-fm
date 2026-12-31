@@ -125,6 +125,8 @@ settings-ratings-hold-to-remove = 長押しで高評価を取り消す
 
 settings-sound = サウンド
 settings-volume-normalization = 音量の正規化
+settings-audio-boost = オーディオブースト
+settings-audio-boost-desc = 音量を100%より大きくします。音割れしないようピークは抑えられますが、音の大きい曲は抑揚が少し失われます。大音量は聴覚を傷めるおそれがあります。
 settings-logarithmic-volume = 対数スケールの音量
 settings-logarithmic-volume-desc = 人の聴覚に合わせて音量スライダーの目盛りを配分し、小さい音量を細かく調整できるようにします。
 settings-volume-step = 音量の刻み

@@ -128,6 +128,8 @@ settings-ratings-hold-to-remove = Удерживайте, чтобы снять 
 
 settings-sound = Звук
 settings-volume-normalization = Нормализация громкости
+settings-audio-boost = Усиление звука
+settings-audio-boost-desc = Делает звук громче 100 %. Пики сдерживаются, чтобы не было искажений, но громкие песни теряют часть динамики. Высокий уровень может повредить слух.
 settings-logarithmic-volume = Логарифмическая шкала громкости
 settings-logarithmic-volume-desc = Настраивает шкалу по восприятию слуха, выделяя больше места для регулировки тихого звука.
 settings-volume-step = Шаг громкости

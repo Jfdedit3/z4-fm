@@ -127,6 +127,8 @@ settings-ratings-hold-to-remove = החזקה להסרת לייק
 
 settings-sound = שמע
 settings-volume-normalization = איזון עוצמת שמע
+settings-audio-boost = הגברת שמע
+settings-audio-boost-desc = מגביר את הצליל מעבר ל-100% עוצמה. השיאים מוגבלים כדי שלא יהיה עיוות, אבל שירים חזקים מאבדים מעט מהדינמיקה. רמות גבוהות עלולות לפגוע בשמיעה.
 settings-logarithmic-volume = עוצמת שמע לוגריתמית
 settings-logarithmic-volume-desc = מפזר את מחוון עוצמת השמע לפי האופן שבו האוזן שומעת עוצמה, כך שרמות שקטות לא נדחסות בכמה הפיקסלים הראשונים.
 settings-volume-step = צעד עוצמת שמע

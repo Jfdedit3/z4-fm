@@ -126,6 +126,8 @@ settings-ratings-hold-to-remove = Houd ingedrukt om de like te verwijderen
 
 settings-sound = Geluid
 settings-volume-normalization = Volumenormalisatie
+settings-audio-boost = Audioversterking
+settings-audio-boost-desc = Zet alles harder dan 100% volume. Pieken worden begrensd zodat ze niet vervormen, maar luide nummers verliezen wat dynamiek. Hoge niveaus kunnen je gehoor beschadigen.
 settings-logarithmic-volume = Logaritmisch volume
 settings-logarithmic-volume-desc = Stemt de schuifregelaar af op het gehoor en geeft lage volumes meer ruimte.
 settings-volume-step = Volumestap

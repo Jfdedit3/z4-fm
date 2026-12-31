@@ -125,6 +125,8 @@ settings-ratings-hold-to-remove = 좋아요를 삭제하려면 길게 누르세�
 
 settings-sound = 소리
 settings-volume-normalization = 볼륨 정규화
+settings-audio-boost = 오디오 부스트
+settings-audio-boost-desc = 볼륨을 100%보다 크게 높입니다. 소리가 깨지지 않도록 피크를 억제하지만, 큰 소리의 곡은 다이내믹이 조금 줄어듭니다. 높은 단계는 청력을 해칠 수 있습니다.
 settings-logarithmic-volume = 로그 볼륨
 settings-logarithmic-volume-desc = 귀가 큰 소리를 들을 수 있도록 볼륨 슬라이더의 간격을 조정하여 조용한 레벨이 처음 몇 픽셀에 압축되지 않도록 합니다.
 settings-volume-step = 볼륨 단계

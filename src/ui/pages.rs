@@ -2835,6 +2835,19 @@ fn settings_content(app: &mut App, ui: &mut Ui) {
     });
 }
 
+/// The audio boost's levels, in its menus here and in the player bar.
+pub(super) fn boost_options(app: &mut App, ui: &mut Ui) {
+    use crate::audio::boost;
+    widgets::menu_body(ui, 120.0);
+    for db in boost::LEVELS {
+        if option_row(ui, &boost::label(db), db == app.audio_boost).clicked() {
+            app.audio_boost = db;
+            app.audio.set_boost(db);
+            ui.close();
+        }
+    }
+}
+
 /// Settings › Sound.
 fn settings_sound(app: &mut App, ui: &mut Ui) {
     settings_section(ui, tr!("settings-sound"), None, None, |ui| {
@@ -2852,6 +2865,11 @@ fn settings_sound(app: &mut App, ui: &mut Ui) {
                     }
                 }
             });
+        });
+        divider(ui);
+        setting_row(ui, tr!("settings-audio-boost"), Some(tr!("settings-audio-boost-desc")), |ui| {
+            let btn = dropdown_button(ui, &crate::audio::boost::label(app.audio_boost), 120.0, tr!("settings-audio-boost"));
+            widgets::menu_popup(&btn).show(|ui| boost_options(app, ui));
         });
         divider(ui);
         setting_row(ui, tr!("settings-logarithmic-volume"), Some(tr!("settings-logarithmic-volume-desc")), |ui| {

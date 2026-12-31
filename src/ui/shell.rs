@@ -1795,6 +1795,31 @@ fn tempo_parts(speed: f32, transpose: i32, reverb: u8) -> impl Iterator<Item = S
     ].into_iter().flatten()
 }
 
+/// The narrowest player bar with room for the audio boost's button.
+const BOOST_MIN_W: f32 = 1000.0;
+
+/// The player bar's audio boost, its levels in a menu; lit while it's on.
+fn boost_button(app: &mut App, ui: &mut Ui, r: Rect, size: f32, rest: f32, accent: Color32, dot_floor: f32) {
+    let on = app.audio_boost != 0;
+    let name = crate::tr!("settings-audio-boost");
+    let tip = format!("{name}: {}", crate::audio::boost::label(app.audio_boost));
+    let resp = named(ui.interact(r, ui.scope_id().with("boost"), Sense::click()), &tip)
+        .on_hover_text(&tip)
+        .on_hover_cursor(egui::CursorIcon::PointingHand);
+    let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.15);
+    if h > 0.0 {
+        ui.painter().rect_filled(r, r.height() / 2.0, theme::glass(0.10 * h));
+    }
+    widgets::focus_ring(ui, &resp, r, r.height() / 2.0);
+    let color = theme::with_alpha(if on { theme::text() } else { theme::lerp_color(theme::text_dim(), theme::text(), h) }, rest);
+    super::vector::lucide(ui, super::vector::ZAP, r.center(), size, color);
+    if on {
+        ui.painter().circle_filled(pos2(r.center().x, (r.bottom() + 3.0).min(dot_floor)), 2.0, accent);
+    }
+    let popup = widgets::menu_popup(&resp).align(egui::RectAlign::TOP_END).align_alternatives(&[egui::RectAlign::BOTTOM_END]);
+    popup.show(|ui| super::pages::boost_options(app, ui));
+}
+
 /// The player bar's speed button: an icon, lit (with the dot under it) when the speed,
 /// pitch or reverb isn't normal, and its tooltip says what's set. Opens sliders for them.
 fn tempo_button(app: &mut App, ui: &mut Ui, r: Rect, size: f32, rest: f32, accent: Color32, dot_floor: f32) {
@@ -2168,7 +2193,9 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
         (plain, album)
     });
     let right_button_step = 40.0;
-    let speed_w = if app.tempo_on { right_button_step } else { 0.0 };
+    // A narrow window's bar leaves the audio boost to Settings › Sound.
+    let show_boost = row.width() >= BOOST_MIN_W;
+    let extra_w = right_button_step * (u8::from(app.tempo_on) + u8::from(show_boost)) as f32;
     // Where the song goes with its text `song_text` wide: (art's middle, text's left, room for
     // it with the song in the middle, where its buttons end).
     let place = |song_text: f32| {
@@ -2183,15 +2210,15 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
         // A record peeking out of the thumbnail takes room before the title.
         let song_x = art_x + art_side / 2.0 + 14.0 + chrome.disc_secs.map_or(0.0, |_| art_side * 0.46);
         // Leave room for the right-hand controls even when volume has folded into its icon.
-        let middle_room = row.right() - 240.0 - speed_w - song_tail - song_x;
+        let middle_room = row.right() - 240.0 - extra_w - song_tail - song_x;
         let song_end = song_x + if track.is_some() { song_text.min(title_w(middle_room)) + song_tail } else { 0.0 };
         (art_x, song_x, middle_room, song_end)
     };
-    // Room between the repeat button's edge (plus a gap) and the speed/output/lyrics/queue/expand/
+    // Room between the repeat button's edge (plus a gap) and the boost/speed/output/lyrics/queue/expand/
     // mini player buttons. The volume with its slider takes 140 px plus the time; the icon alone, 36.
     // (Transport tightened, volume folded into its icon, room for the time.)
     let fits = |song_end: f32| {
-        let free = |half: f32| row.right() - 200.0 - speed_w - if song_middle { song_end } else { row.center().x + half + 12.0 };
+        let free = |half: f32| row.right() - 200.0 - extra_w - if song_middle { song_end } else { row.center().x + half + 12.0 };
         let tight = free(141.0) < 140.0 + time_w;
         let half = if tight { 125.0 } else { 141.0 };
         let compact_vol = free(half) < 140.0 + time_w || chrome.volume_on_hover || chrome.hide_volume;
@@ -2608,6 +2635,10 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
     super::pages::play_on_menu(app, opened, popup, 320.0);
     if app.tempo_on {
         tempo_button(app, ui, button_rect(rx), size, bar_rest, accent, dot_floor);
+        rx -= right_button_step;
+    }
+    if show_boost {
+        boost_button(app, ui, button_rect(rx), size, bar_rest, accent, dot_floor);
         rx -= right_button_step;
     }
     // Volume: a slider beside its icon, or in a narrow window the icon alone with the

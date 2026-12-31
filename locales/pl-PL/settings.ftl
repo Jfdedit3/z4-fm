@@ -128,6 +128,8 @@ settings-ratings-hold-to-remove = Przytrzymaj, aby cofnąć polubienie
 
 settings-sound = Dźwięk
 settings-volume-normalization = Normalizacja głośności
+settings-audio-boost = Wzmocnienie dźwięku
+settings-audio-boost-desc = Podgłaśnia dźwięk powyżej 100% głośności. Szczyty są ograniczane, aby nie było przesterowania, ale głośne utwory tracą nieco dynamiki. Wysoki poziom może uszkodzić słuch.
 settings-logarithmic-volume = Logarytmiczna regulacja głośności
 settings-logarithmic-volume-desc = Dopasowuje suwak do ludzkiego słuchu i daje więcej miejsca na ustawienie niskiej głośności.
 settings-volume-step = Krok głośności

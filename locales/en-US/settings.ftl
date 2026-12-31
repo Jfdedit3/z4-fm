@@ -126,6 +126,8 @@ settings-ratings-hold-to-remove = Hold to remove like
 
 settings-sound = Sound
 settings-volume-normalization = Volume normalization
+settings-audio-boost = Audio boost
+settings-audio-boost-desc = Turns everything up past 100% volume. Peaks are held so they don't clip, but loud songs lose some of their punch. High levels can harm your hearing.
 settings-logarithmic-volume = Logarithmic volume
 settings-logarithmic-volume-desc = Space the volume slider out the way ears hear loudness, so quiet levels aren't squeezed into its first few pixels.
 settings-volume-step = Volume step

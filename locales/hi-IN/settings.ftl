@@ -126,6 +126,8 @@ settings-ratings-hold-to-remove = लाइक हटाने के लिए 
 
 settings-sound = ध्वनि
 settings-volume-normalization = वॉल्यूम सामान्यीकरण
+settings-audio-boost = ऑडियो बूस्ट
+settings-audio-boost-desc = आवाज़ को 100% वॉल्यूम से ऊपर बढ़ाता है। आवाज़ न फटे, इसलिए पीक सीमित किए जाते हैं, लेकिन तेज़ गानों की डायनामिक्स कुछ कम हो जाती है। ऊँचा स्तर सुनने की क्षमता को नुकसान पहुँचा सकता है।
 settings-logarithmic-volume = लघुगणकीय आयतन
 settings-logarithmic-volume-desc = वॉल्यूम स्लाइडर को उस तरह से बाहर रखें जिस तरह से कान तेज़ आवाज़ सुनते हैं, ताकि शांत स्तर इसके पहले कुछ पिक्सेल में न दबें।
 settings-volume-step = वॉल्यूम स्टेप

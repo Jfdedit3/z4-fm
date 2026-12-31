@@ -125,6 +125,8 @@ settings-ratings-hold-to-remove = 按住可删除类似
 
 settings-sound = 声音
 settings-volume-normalization = 音量标准化
+settings-audio-boost = 音频增强
+settings-audio-boost-desc = 将声音提高到 100% 音量以上。峰值会受到限制以免破音，但较响的歌曲会损失一些动态。音量过高可能损伤听力。
 settings-logarithmic-volume = 对数体积
 settings-logarithmic-volume-desc = 将音量滑块放置在耳朵听到响度的位置，这样安静的水平就不会被挤压到前几个像素中。
 settings-volume-step = 音量步长

@@ -126,6 +126,8 @@ settings-ratings-hold-to-remove = Beğeniyi kaldırmak için basılı tutun
 
 settings-sound = Ses
 settings-volume-normalization = Hacim normalizasyonu
+settings-audio-boost = Ses güçlendirme
+settings-audio-boost-desc = Sesi %100'ün üzerine çıkarır. Tepeler bozulmasın diye sınırlanır, ancak yüksek sesli şarkılar dinamiğinin bir kısmını kaybeder. Yüksek seviyeler işitmenize zarar verebilir.
 settings-logarithmic-volume = Logaritmik hacim
 settings-logarithmic-volume-desc = Sessizlik düzeylerinin ilk birkaç piksele sıkıştırılmaması için ses düzeyi kaydırıcısını kulakların yüksek sesi duyacağı şekilde boşluk bırakın.
 settings-volume-step = Ses adımı

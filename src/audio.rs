@@ -17,6 +17,7 @@ use crate::stream::{self, Shared};
 
 pub use crate::stream::TrackDecoder;
 
+pub mod boost;
 pub mod eq;
 pub mod limiter;
 pub mod reverb;
@@ -126,6 +127,8 @@ pub struct AudioStatus {
     normalize: AtomicU8,
     /// The limiter's on, for songs normalization turns up.
     limit: Arc<AtomicBool>,
+    /// The audio boost, in dB (see `boost`); 0 = off.
+    boost_db: Arc<AtomicU8>,
     /// What normalization does to the playing song, in dB (f32 bits); NaN when it does
     /// nothing (off, or YouTube gave no loudness for it).
     norm_db: AtomicU32,
@@ -739,6 +742,11 @@ impl AudioHandle {
     /// curve's highest boost, leaving room for it in loud songs.
     pub fn set_eq(&self, on: bool, gains: &eq::Gains, no_clip: bool) {
         self.status.eq.set(on, gains, no_clip);
+    }
+
+    /// The audio boost, one of `boost::LEVELS`. Takes effect at once, gliding there.
+    pub fn set_boost(&self, db: u8) {
+        self.status.boost_db.store(db, Ordering::Relaxed);
     }
 
     /// Takes effect at once, gliding there.
@@ -1769,6 +1777,7 @@ struct Bridge {
     reverb: reverb::Reverb,
     /// None on a mono device.
     stereo: Option<stereo::Stereo>,
+    boost: boost::Boost,
     /// Last, after the volume, so it only acts on what would really clip.
     limiter: limiter::Limiter,
 }
@@ -1780,8 +1789,9 @@ impl Bridge {
         let eq = eq::Eq::new(status.eq.clone(), rate, channels);
         let reverb = reverb::Reverb::new(status.reverb.clone(), rate);
         let stereo = stereo.then(|| stereo::Stereo::new(status.stereo.clone(), rate));
+        let boost = boost::Boost::new(status.boost_db.clone(), rate);
         let limiter = limiter::Limiter::new(status.limit.clone(), rate, channels);
-        Self { inner: Some(source), slot, frame: vec![0.0; channels.max(1) as usize], at: 0, eq, reverb, stereo, limiter }
+        Self { inner: Some(source), slot, frame: vec![0.0; channels.max(1) as usize], at: 0, eq, reverb, stereo, boost, limiter }
     }
 }
 
@@ -1803,6 +1813,9 @@ impl Iterator for Bridge {
                 if st.boosts() {
                     self.limiter.boost();
                 }
+            }
+            if self.boost.process(&mut self.frame) {
+                self.limiter.boost();
             }
         }
         Some(self.limiter.process(self.frame[channel], channel))
@@ -3371,7 +3384,7 @@ mod tests {
         let slot = Arc::new(std::sync::Mutex::new(None));
         let (eq, stereo, limiter) = (eq::Eq::new(status.eq.clone(), 48_000, 2), Some(stereo::Stereo::new(status.stereo.clone(), 48_000)), limiter::Limiter::new(status.limit.clone(), 48_000, 2));
         let reverb = reverb::Reverb::new(status.reverb.clone(), 48_000);
-        let bridge = Bridge { inner: Some(source), slot: slot.clone(), frame: vec![0.0; 2], at: 0, eq, reverb, stereo, limiter };
+        let bridge = Bridge { inner: Some(source), slot: slot.clone(), frame: vec![0.0; 2], at: 0, eq, reverb, stereo, boost: boost::Boost::new(Arc::default(), 48_000), limiter };
         let (mut eq, mut limiter) = (eq::Eq::new(status.eq.clone(), 48_000, 2), limiter::Limiter::new(status.limit.clone(), 48_000, 2));
         let want = samples.iter().enumerate().map(|(n, s)| limiter.process(eq.process(*s, n % 2), n % 2));
         assert!(bridge.take(samples.len()).map(f32::to_bits).eq(want.map(f32::to_bits)));

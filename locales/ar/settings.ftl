@@ -130,6 +130,8 @@ settings-ratings-hold-to-remove = استمر بالضغط لإزالة الإع�
 
 settings-sound = الصوت
 settings-volume-normalization = موازنة مستوى الصوت
+settings-audio-boost = تعزيز الصوت
+settings-audio-boost-desc = يرفع الصوت إلى ما فوق 100%. يتم تقييد الذروات حتى لا يتشوه الصوت، لكن الأغاني الصاخبة تفقد بعضًا من ديناميكيتها. قد تضر المستويات العالية بالسمع.
 settings-logarithmic-volume = الصوت اللوغاريتمي
 settings-logarithmic-volume-desc = توزيع شريط مستوى الصوت بالطريقة التي تدرك بها الأذن علوّ الصوت، بحيث لا تُضغط المستويات المنخفضة في بضعة بكسل الأولى.
 settings-volume-step = خطوة مستوى الصوت

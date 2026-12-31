@@ -126,6 +126,8 @@ settings-ratings-hold-to-remove = Tieni premuto per rimuovere il «Mi piace»
 
 settings-sound = Audio
 settings-volume-normalization = Normalizzazione del volume
+settings-audio-boost = Potenziamento audio
+settings-audio-boost-desc = Alza l'audio oltre il 100% del volume. I picchi vengono contenuti per evitare distorsioni, ma i brani forti perdono un po' di dinamica. Livelli alti possono danneggiare l'udito.
 settings-logarithmic-volume = Volume logaritmico
 settings-logarithmic-volume-desc = Adatta il cursore alla percezione dell’orecchio, lasciando più spazio ai volumi bassi.
 settings-volume-step = Passo del volume

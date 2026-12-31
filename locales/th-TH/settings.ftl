@@ -125,6 +125,8 @@ settings-ratings-hold-to-remove = กดค้างไว้เพื่อล�
 
 settings-sound = เสียง
 settings-volume-normalization = การปรับระดับเสียงให้เป็นมาตรฐาน
+settings-audio-boost = เพิ่มพลังเสียง
+settings-audio-boost-desc = เพิ่มเสียงให้ดังเกิน 100% ระบบจะคุมยอดเสียงไม่ให้แตก แต่เพลงที่ดังอยู่แล้วจะเสียไดนามิกไปบ้าง ระดับสูงอาจเป็นอันตรายต่อการได้ยิน
 settings-logarithmic-volume = ปริมาตรลอการิทึม
 settings-logarithmic-volume-desc = เว้นระยะห่างของแถบเลื่อนระดับเสียงออกไปจนหูได้ยินเสียงดัง ระดับความเงียบจึงไม่ถูกบีบลงในพิกเซลสองสามพิกเซลแรก
 settings-volume-step = ระดับการปรับเสียง

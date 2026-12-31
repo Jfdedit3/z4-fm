@@ -125,6 +125,8 @@ settings-ratings-hold-to-remove = Giữ để xóa lượt thích
 
 settings-sound = Âm thanh
 settings-volume-normalization = Chuẩn hóa âm lượng
+settings-audio-boost = Tăng cường âm thanh
+settings-audio-boost-desc = Tăng âm thanh vượt mức 100%. Các đỉnh được giữ lại để không bị vỡ tiếng, nhưng bài hát lớn sẽ giảm bớt độ động. Mức cao có thể gây hại cho thính giác.
 settings-logarithmic-volume = Khối lượng logarit
 settings-logarithmic-volume-desc = Đặt thanh trượt âm lượng ra xa sao cho tai nghe được âm lượng lớn, sao cho mức độ yên tĩnh không bị dồn nén vào vài pixel đầu tiên.
 settings-volume-step = Bước âm lượng

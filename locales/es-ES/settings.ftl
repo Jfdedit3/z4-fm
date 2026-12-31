@@ -126,6 +126,8 @@ settings-ratings-hold-to-remove = Mantén pulsado para quitar Me gusta
 
 settings-sound = Sonido
 settings-volume-normalization = Normalización de volumen
+settings-audio-boost = Refuerzo de audio
+settings-audio-boost-desc = Sube el sonido por encima del 100 % de volumen. Los picos se contienen para que no saturen, pero las canciones fuertes pierden algo de dinámica. Los niveles altos pueden dañar el oído.
 settings-logarithmic-volume = Volumen logarítmico
 settings-logarithmic-volume-desc = Espacia el control de volumen como el oído percibe la intensidad, para que los niveles bajos no queden comprimidos en los primeros píxeles.
 settings-volume-step = Paso de volumen

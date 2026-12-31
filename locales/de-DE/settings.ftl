@@ -126,6 +126,8 @@ settings-ratings-hold-to-remove = Zum Entfernen des Likes gedrückt halten
 
 settings-sound = Ton
 settings-volume-normalization = Lautstärke normalisieren
+settings-audio-boost = Audio-Boost
+settings-audio-boost-desc = Macht alles lauter als 100 % Lautstärke. Spitzen werden begrenzt, damit nichts übersteuert, laute Songs verlieren aber etwas Dynamik. Hohe Pegel können dem Gehör schaden.
 settings-logarithmic-volume = Logarithmische Lautstärke
 settings-logarithmic-volume-desc = Passt den Lautstärkeregler dem menschlichen Gehör an und gibt leisen Stufen mehr Platz.
 settings-volume-step = Lautstärkeschritt

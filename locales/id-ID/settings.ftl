@@ -125,6 +125,8 @@ settings-ratings-hold-to-remove = Tahan untuk menghapus suka
 
 settings-sound = Suara
 settings-volume-normalization = Normalisasi volume
+settings-audio-boost = Penguat audio
+settings-audio-boost-desc = Mengeraskan suara melebihi volume 100%. Puncak ditahan agar tidak pecah, tetapi lagu yang keras kehilangan sedikit dinamikanya. Tingkat tinggi dapat merusak pendengaran.
 settings-logarithmic-volume = Volume logaritmik
 settings-logarithmic-volume-desc = Kurva penggeser volume disesuaikan dengan persepsi pendengaran manusia terhadap kenyaringan suara, sehingga tingkat volume rendah tidak menumpuk di beberapa piksel pertama.
 settings-volume-step = Langkah volume
