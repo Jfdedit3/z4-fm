@@ -1,5 +1,5 @@
 //! ListenBrainz: "playing now" when a song starts, and a listen once it has played half
-//! its length or 4 minutes (the same rule as Last.fm; songs under 30 s don't count).
+//! its length or 4 minutes (songs under 30 s don't count).
 //!
 //! There's no browser sign-in: the user pastes the token from listenbrainz.org/settings
 //! (or from another server that speaks the ListenBrainz API, with its address), which is

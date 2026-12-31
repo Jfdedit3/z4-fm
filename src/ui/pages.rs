@@ -3926,31 +3926,6 @@ fn settings_connections(app: &mut App, ui: &mut Ui) {
             toggle(ui, &mut remote_enabled, tr!("settings-stream-deck"));
         });
         divider(ui);
-        let busy = app.lastfm_busy.load(Ordering::Relaxed);
-        let available = crate::lastfm::available();
-        let desc = match &app.lastfm_user {
-            Some(name) => tr!("settings-lastfm-connected", name = name.as_str()),
-            None if !available => tr!("settings-lastfm-unavailable").to_owned(),
-            None if busy => tr!("settings-lastfm-allow").to_owned(),
-            None => tr!("settings-lastfm-desc").to_owned(),
-        };
-        let (mut connect, mut disconnect) = (false, false);
-        setting_row(ui, "Last.fm", Some(&desc), |ui| {
-            if app.lastfm_user.is_some() {
-                disconnect = pill(ui, tr!("settings-disconnect"), None, false).clicked();
-            } else if busy {
-                widgets::loader(ui);
-            } else if available {
-                connect = pill(ui, tr!("settings-connect"), None, false).clicked();
-            }
-        });
-        if connect {
-            app.lastfm_sign_in();
-        }
-        if disconnect {
-            app.lastfm_sign_out();
-        }
-        divider(ui);
         let busy = app.listenbrainz_busy.load(Ordering::Relaxed);
         let desc = match (&app.listenbrainz_user, crate::listenbrainz::server_host()) {
             (Some(name), Some(server)) => tr!("settings-listenbrainz-connected-server", name = name.as_str(), server = server),

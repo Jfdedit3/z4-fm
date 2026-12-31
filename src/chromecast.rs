@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 use std::io::{ErrorKind, Read, Write};
-use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::thread::JoinHandle;
@@ -141,7 +141,7 @@ pub fn discover() {
                 mdns_sd::ServiceEvent::ServiceResolved(s) => {
                     let props = &s.txt_properties;
                     let txt = |k| props.get_property_val_str(k);
-                    let Some(ip) = s.get_addresses_v4().into_iter().min() else { continue };
+                    let Some(ip) = s.get_addresses_v4().into_iter().filter(|ip| on_local_network(*ip)).min() else { continue };
                     let Some(id) = txt("id").map(|id| id.replace('-', "").to_lowercase()) else { continue };
                     let name = txt("fn").unwrap_or("Chromecast").to_owned();
                     let sp = Speaker { id, name, addr: SocketAddr::new(IpAddr::V4(ip), s.port) };
@@ -174,6 +174,13 @@ pub fn discover() {
         log::warn!("cast: can't look for speakers: {e}");
         BROWSING.store(false, Ordering::Relaxed);
     }
+}
+
+/// Whether `ip` is an address of a home or office network. Anything on the network can
+/// announce a speaker, and a speaker's certificate isn't checked (see `Channel::open`), so
+/// an announcement can't point the app at a server on the internet.
+fn on_local_network(ip: Ipv4Addr) -> bool {
+    ip.is_private() || ip.is_link_local()
 }
 
 /// Lists `sp` if it would play: a speaker in a stereo pair (or one that can't play audio
@@ -291,7 +298,8 @@ impl Channel {
         tcp.set_write_timeout(Some(TIMEOUT))?;
         tcp.set_nodelay(true)?;
         // Cast devices present certificates of their own, signed by Google's device CA
-        // rather than a web one: there's no name to check them against.
+        // rather than a web one: there's no name to check them against. Only addresses on
+        // the local network get here (`on_local_network`).
         let tls = native_tls::TlsConnector::builder().danger_accept_invalid_certs(true).danger_accept_invalid_hostnames(true).build()?;
         let tls = tls.connect("cast", tcp).map_err(|e| anyhow!("TLS: {e}"))?;
         let mut ch = Self { tls, pending: Vec::new(), next_id: 0, pinged: Instant::now() };
@@ -855,6 +863,16 @@ mod tests {
 
         playback.update([Ctl::TrackReady, Ctl::TrackReady]);
         assert_eq!(playback, Playback::Reload);
+    }
+
+    #[test]
+    fn only_local_addresses_are_speakers() {
+        for ip in [[192, 168, 1, 20], [10, 0, 0, 5], [172, 16, 4, 2], [169, 254, 3, 4]] {
+            assert!(on_local_network(ip.into()), "{ip:?}");
+        }
+        for ip in [[8, 8, 8, 8], [172, 32, 0, 1], [127, 0, 0, 1], [0, 0, 0, 0]] {
+            assert!(!on_local_network(ip.into()), "{ip:?}");
+        }
     }
 
     #[test]

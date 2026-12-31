@@ -376,15 +376,6 @@ settings-app-icon-warp = वार्प
 
 settings-stream-deck = Stream Deck
 settings-stream-deck-desc = इस कंप्यूटर पर एक Stream Deck प्लगइन को प्लेबैक नियंत्रित करने दें।
-settings-lastfm-connected = आप जो भी खेलते हैं उसे { $name } की प्रोफ़ाइल पर स्क्रॉल करें।
-settings-lastfm-allow = अपने ब्राउज़र में खुले Last.fm पेज पर Z4 FM को अनुमति दें।
-# After "Last.fm: ", when signing in wasn't allowed on that page in time.
-settings-lastfm-not-allowed = Last.fm को समय पर अनुमति नहीं मिली
-settings-lastfm-desc = आप अपनी Last.fm प्रोफ़ाइल पर जो भी खेलते हैं उसे स्क्रोबल करें।
-# When this copy of Z4 FM was built without a Last.fm API key, as builds from source are.
-settings-lastfm-unavailable = इस Z4 FM बिल्ड में Last.fm उपलब्ध नहीं है।
-# A notice when Last.fm no longer accepts the saved sign-in, for example after an update.
-settings-lastfm-signed-out = Last.fm ने आपको साइन आउट कर दिया। स्क्रॉबल जारी रखने के लिए सेटिंग्स में इसे फिर से कनेक्ट करें।
 settings-disconnect = डिस्कनेक्ट करें
 settings-connect = कनेक्ट करें
 settings-listenbrainz-connected = आप जो भी खेलते हैं उसे { $name } की प्रोफ़ाइल पर भेजा जा रहा है।

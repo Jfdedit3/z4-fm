@@ -1,4 +1,4 @@
-//! Discord, Last.fm, ListenBrainz, remote control, the system media controls, the app icon, updates and the tray.
+//! Discord, ListenBrainz, remote control, the system media controls, the app icon, updates and the tray.
 
 use std::sync::atomic::Ordering;
 use std::time::Duration;
@@ -199,44 +199,23 @@ impl App {
         }
     }
 
-    /// Tell Last.fm and ListenBrainz what's playing, and scrobble it once it has played
+    /// Tell ListenBrainz what's playing, and scrobble it once it has played
     /// half its length or 4 minutes (songs under 30 s don't count). Runs every frame, like
     /// Discord's.
     pub(super) fn sync_scrobbles(&mut self) {
-        let result = self.lastfm_result.lock().unwrap().take();
-        if let Some(r) = result {
-            match r {
-                Ok(name) => {
-                    self.toast(crate::tr!("settings-lastfm-connected", name = name.as_str()));
-                    // Only when nothing was listening already, so this play isn't sent twice.
-                    if self.listenbrainz_user.is_none() {
-                        self.scrobble = None;
-                    }
-                    self.lastfm_user = Some(name);
-                }
-                Err(e) => self.toast(crate::tr!("backend-error", operation = "Last.fm", error = e.to_string())),
-            }
-        }
-        // Wait until the window shows, so the notice isn't spent in the tray.
-        if !self.window_hidden && crate::lastfm::take_revoked() && self.lastfm_user.take().is_some() {
-            self.toast(crate::tr!("settings-lastfm-signed-out"));
-        }
         let result = self.listenbrainz_result.lock().unwrap().take();
         if let Some(r) = result {
             match r {
                 Ok(name) => {
                     self.toast(crate::tr!("settings-listenbrainz-connected", name = name.as_str()));
-                    if self.lastfm_user.is_none() {
-                        self.scrobble = None;
-                    }
+                    self.scrobble = None;
                     self.listenbrainz_user = Some(name);
                     self.listenbrainz_token.clear();
                 }
                 Err(e) => self.toast(crate::tr!("backend-error", operation = "ListenBrainz", error = e.to_string())),
             }
         }
-        let (lastfm, listenbrainz) = (self.lastfm_user.is_some(), self.listenbrainz_user.is_some());
-        if !lastfm && !listenbrainz {
+        if self.listenbrainz_user.is_none() {
             return;
         }
         // A song's music video picked on its switch is still that song.
@@ -244,23 +223,16 @@ impl App {
         let pos = self.audio.status.position();
         let dur = Duration::from_millis(self.audio.status.duration_ms.load(Ordering::Relaxed));
         let now = crate::unix_secs() as i64;
-        let play = crate::lastfm::Scrobble {
-            artist: t.artists.first().map(|a| a.name.clone()).unwrap_or_default(),
+        if t.artists.first().is_none_or(|a| a.name.is_empty()) {
+            return;
+        }
+        let listen = crate::listenbrainz::Listen {
+            artist: t.artist_line(),
             track: t.title.clone(),
             album: t.album.as_ref().map(|a| a.name.clone()),
             duration: (!dur.is_zero()).then_some(dur.as_secs() as u32),
             // When it started, in real time.
             timestamp: now - (pos.as_secs_f64() / self.audio.status.speed() as f64) as i64,
-        };
-        if play.artist.is_empty() {
-            return;
-        }
-        let listen = crate::listenbrainz::Listen {
-            artist: t.artist_line(),
-            track: play.track.clone(),
-            album: play.album.clone(),
-            duration: play.duration,
-            timestamp: play.timestamp,
             video_id: t.id.clone(),
         };
         let http = self.backend.http();
@@ -269,43 +241,12 @@ impl App {
             // A play that starts past the mark (last session's song picked up, a long track
             // where it was left) was counted when it got there before.
             self.scrobble = Some((self.generation, due));
-            if lastfm {
-                self.backend.spawn(crate::lastfm::now_playing(&http, &play));
-            }
-            if listenbrainz {
-                self.backend.spawn(crate::listenbrainz::now_playing(&http, &listen));
-            }
+            self.backend.spawn(crate::listenbrainz::now_playing(&http, &listen));
             return;
         }
         if due && self.scrobble.is_some_and(|(_, done)| !done) {
             self.scrobble = Some((self.generation, true));
-            if lastfm {
-                self.backend.spawn(crate::lastfm::scrobble(&http, play));
-            }
-            if listenbrainz {
-                self.backend.spawn(crate::listenbrainz::listen(&http, listen));
-            }
-        }
-    }
-
-    pub(super) fn lastfm_sign_in(&mut self) {
-        if self.lastfm_busy.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let (busy, result, http, backend) = (self.lastfm_busy.clone(), self.lastfm_result.clone(), self.backend.http(), self.backend.clone());
-        self.backend.spawn(async move {
-            let r = crate::lastfm::sign_in(&http).await.map_err(|e| format!("{e:#}"));
-            *result.lock().unwrap() = Some(r);
-            busy.store(false, Ordering::Relaxed);
-            backend.wake();
-        });
-    }
-
-    pub(super) fn lastfm_sign_out(&mut self) {
-        crate::lastfm::sign_out();
-        self.lastfm_user = None;
-        if self.listenbrainz_user.is_none() {
-            self.scrobble = None;
+            self.backend.spawn(crate::listenbrainz::listen(&http, listen));
         }
     }
 
@@ -327,9 +268,7 @@ impl App {
     pub(super) fn listenbrainz_sign_out(&mut self) {
         crate::listenbrainz::sign_out();
         self.listenbrainz_user = None;
-        if self.lastfm_user.is_none() {
-            self.scrobble = None;
-        }
+        self.scrobble = None;
     }
 
     /// Switch the window, tray and shortcuts to another icon.

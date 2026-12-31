@@ -27,8 +27,6 @@ cargo test --locked
 
 Then run the app and try what you changed. Mention what you tried in the pull request.
 
-Your own builds have Last.fm off, since the API key isn't in the source. To work on it, set `YTM_LASTFM_API_KEY` and `YTM_LASTFM_API_SECRET` to a key of your own from [last.fm/api](https://www.last.fm/api/account/create) before you build. Never commit a key. Cargo keeps a plain copy of both values in its build records under `target/`, so don't share that folder.
-
 ### Manual release smoke check
 
 Before publishing, install or run a release artifact on each target platform and architecture when test hardware is available. If a target is only build-checked, record that in the release notes.

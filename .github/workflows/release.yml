@@ -114,8 +114,6 @@ jobs:
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_VERSION: ${{ needs.prepare.outputs.version }}
-      YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
     steps:
       - uses: actions/checkout@v5
 
@@ -207,8 +205,6 @@ jobs:
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_VERSION: ${{ needs.prepare.outputs.version }}
-      YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
     steps:
       - uses: actions/checkout@v5
 
@@ -315,8 +311,6 @@ jobs:
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_VERSION: ${{ needs.prepare.outputs.version }}
-      YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
     steps:
       - uses: actions/checkout@v5
 
@@ -330,7 +324,6 @@ jobs:
           docker run --rm \
             -v "$PWD:/src" -w /src \
             -e YTM_VERSION \
-            -e YTM_LASTFM_API_KEY -e YTM_LASTFM_API_SECRET \
             archlinux:latest bash linux/arch.sh "$VERSION"
 
       - uses: actions/upload-artifact@v5
@@ -347,8 +340,6 @@ jobs:
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_VERSION: ${{ needs.prepare.outputs.version }}
-      YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@master
@@ -384,8 +375,6 @@ jobs:
     env:
       VERSION: ${{ needs.prepare.outputs.version }}
       YTM_VERSION: ${{ needs.prepare.outputs.version }}
-      YTM_LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      YTM_LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@master
