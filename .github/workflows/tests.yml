@@ -3,15 +3,13 @@ name: Tests
 env:
   RUST_VERSION: "1.100.1"
 
-# Runs the tests and clippy on every pull request and on main, on Windows and Linux.
+# Runs the tests and clippy on every pull request and before a release or nightly, on
+# Windows and Linux. A push to main doesn't start it, as it takes long: run it by hand.
 # The macOS release job builds and packages the app, but does not run its tests.
 # Not for changes only to the README and its screenshots, which the code doesn't use.
 on:
   workflow_call:
   pull_request:
-    paths-ignore: [README.md, docs/readme/**]
-  push:
-    branches: [main]
     paths-ignore: [README.md, docs/readme/**]
   workflow_dispatch:
 
