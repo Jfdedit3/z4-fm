@@ -25,6 +25,7 @@ ui-artist = Виконавець
 ui-album = Альбом
 ui-title = Назва
 ui-duration = Тривалість
+ui-hours-minutes = { $hours } год { $minutes } хв
 ui-now-playing = Зараз грає
 ui-open-now-playing = Відкрити екран відтворення
 ui-close-now-playing = Закрити екран відтворення

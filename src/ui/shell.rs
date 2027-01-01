@@ -1198,6 +1198,11 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) -> Rect {
     }
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
+        // The search box's height from the start, so the buttons before it are centered on it.
+        // On macOS they stay level with the traffic lights.
+        if !cfg!(target_os = "macos") {
+            ui.set_min_height(search_h.max(30.0));
+        }
         // Clear of macOS's traffic lights, should the row start under them.
         let gap = super::titlebar::left_gap(ui.ctx(), ui.max_rect(), 0.0);
         if gap > 0.0 {
@@ -3018,7 +3023,13 @@ pub fn queue_list(app: &mut App, ui: &mut Ui, salt: &str) {
     let q = app.look().app.queue_look;
     let differs = q.thumb_radius.is_some() || q.radius.is_some() || q.pad.is_some() || q.hover_border.is_some() || q.image_zoom.is_some() || q.image_dim.is_some();
     if app.queue.entries.is_empty() {
-        ui.label(egui::RichText::new(crate::tr!("ui-empty-queue")).color(theme::text_dim()));
+        ui.add_space((ui.available_height() * 0.3).min(160.0));
+        ui.vertical_centered(|ui| {
+            let (r, _) = ui.allocate_exact_size(vec2(36.0, 36.0), Sense::hover());
+            widgets::icon_at(ui, r.center(), icon::LIST_MUSIC, 32.0, theme::text_faint());
+            ui.add_space(14.0);
+            ui.label(egui::RichText::new(crate::tr!("ui-empty-queue")).font(theme::semibold(15.0)).color(theme::text_dim()));
+        });
         return;
     }
     let start = app.queue.index.unwrap_or(0);

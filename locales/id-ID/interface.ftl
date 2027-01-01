@@ -25,6 +25,7 @@ ui-artist = Artis
 ui-album = Album
 ui-title = Judul
 ui-duration = Durasi
+ui-hours-minutes = { $hours } jam { $minutes } menit
 ui-now-playing = Sedang diputar
 ui-open-now-playing = Buka Sedang diputar
 ui-close-now-playing = Tutup Sedang diputar

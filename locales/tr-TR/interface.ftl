@@ -25,6 +25,7 @@ ui-artist = Sanatçı
 ui-album = Albüm
 ui-title = Başlık
 ui-duration = Süre
+ui-hours-minutes = { $hours } sa. { $minutes } dk.
 ui-now-playing = Şimdi oynatılıyor
 ui-open-now-playing = Açık şu anda oynatılıyor
 ui-close-now-playing = Şimdi oynatılıyor kapat

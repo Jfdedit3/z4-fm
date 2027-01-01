@@ -25,6 +25,7 @@ ui-artist = 아티스트
 ui-album = 앨범
 ui-title = 제목
 ui-duration = 지속시간
+ui-hours-minutes = { $hours } 시간 { $minutes } 분
 ui-now-playing = 지금 재생 중
 ui-open-now-playing = 열기 지금 재생 중
 ui-close-now-playing = 닫기 지금 재생 중

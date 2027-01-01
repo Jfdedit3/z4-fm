@@ -17,6 +17,14 @@ use crate::theme::{self, icon};
 use crate::music::Scope;
 
 const CARD: f32 = 180.0;
+const CARD_GAP: f32 = 18.0;
+
+/// How wide cards are in a row `room` wide, `gap` apart: about [`CARD`], so that whole
+/// ones fill it to its end. Whole points, so a wrapped row isn't pushed over by rounding.
+fn card_w(room: f32, gap: f32) -> f32 {
+    let cols = ((room + gap) / (CARD + gap)).round().max(1.0);
+    ((room + gap) / cols - gap).floor().max(1.0)
+}
 
 pub fn page(app: &mut App, ui: &mut Ui, now: f64) {
     arrive::page(ui.ctx(), app.page_changed);
@@ -162,6 +170,8 @@ fn placeholder(app: &mut App, ui: &mut Ui, now: f64, rows: usize, card: f32) {
             app.refresh();
         }
     } else {
+        // Shelves' cards come in as wide as they'll be.
+        let card = if card == CARD { card_w(ui.available_width(), CARD_GAP) } else { card };
         widgets::skeleton(ui, now, rows, card);
     }
 }
@@ -245,10 +255,11 @@ fn release_card_row(ui: &mut Ui, id: &str, title: &str, cards: &[Card], acts: &m
     let g = arrive::group(ui, id);
     let (l, r) = arrive::item(ui, g, 0, 10.0, |ui| shelf_header(ui, title, None, None, Some(shelf_arrows(ui, id, more))));
     let nudge = r as i32 - l as i32;
-    h_scroll(ui, id, nudge, cards.len(), CARD, 18.0, |ui| {
-        ui.spacing_mut().item_spacing.x = 18.0;
+    let w = card_w(ui.available_width(), CARD_GAP);
+    h_scroll(ui, id, nudge, cards.len(), w, CARD_GAP, |ui| {
+        ui.spacing_mut().item_spacing.x = CARD_GAP;
         for (i, c) in cards.iter().enumerate() {
-            arrive::item(ui, g, 1 + i, 16.0, |ui| card(ui, c, CARD, false, None, acts));
+            arrive::item(ui, g, 1 + i, 16.0, |ui| card(ui, c, w, false, None, acts));
         }
     }).1
 }
@@ -659,7 +670,8 @@ fn home(app: &mut App, ui: &mut Ui, now: f64) {
         app.backend.request(crate::backend::Req::MoreQuickPicks(seed));
     }
     if loading_more {
-        widgets::skeleton(ui, now, 1, CARD);
+        let w = card_w(ui.available_width(), CARD_GAP);
+        widgets::skeleton(ui, now, 1, w);
     }
 }
 
@@ -679,11 +691,12 @@ fn cards_shelf(ui: &mut Ui, liked: &HashSet<String>, acts: &mut Vec<Action>, id:
     let g = arrive::group(ui, id);
     let (l, r) = arrive::item(ui, g, 0, 10.0, |ui| widgets::shelf_header_menu(ui, title, strap, thumb, Some(shelf_arrows(ui, id, false)), hide));
     let nudge = r as i32 - l as i32;
-    h_scroll(ui, id, nudge, cards.len(), CARD, 18.0, |ui| {
-        ui.spacing_mut().item_spacing.x = 18.0;
+    let w = card_w(ui.available_width(), CARD_GAP);
+    h_scroll(ui, id, nudge, cards.len(), w, CARD_GAP, |ui| {
+        ui.spacing_mut().item_spacing.x = CARD_GAP;
         for (i, c) in cards.iter().enumerate() {
             let is_liked = matches!(&c.target, Target::Song(t) if liked.contains(&t.id));
-            arrive::item(ui, g, 1 + i, 16.0, |ui| card(ui, c, CARD, is_liked, None, acts));
+            arrive::item(ui, g, 1 + i, 16.0, |ui| card(ui, c, w, is_liked, None, acts));
         }
     });
 }
@@ -900,11 +913,11 @@ fn search(app: &mut App, ui: &mut Ui, q: &str, now: f64) {
     let mut songs = |ui: &mut Ui, acts: &mut Vec<Action>| {
         ui.vertical(|ui| {
             ui.horizontal(|ui| {
-                // The pill's height from the start, so the heading is centred beside it.
-                if !pick && !tracks.is_empty() {
-                    ui.set_min_height(38.0);
-                }
+                // The pill's height from the start, so the heading is centered beside it,
+                // and level with Top result's.
+                ui.set_min_height(SEARCH_HEAD_H);
                 ui.label(RichText::new(crate::tr!("nav-songs")).font(theme::bold(24.0)));
+                ui.add_space(8.0);
                 // A song played alone starts its radio; this plays the songs found, in order
                 // (these and More songs), as a list does.
                 if !pick && !tracks.is_empty() && pill(ui, crate::tr!("ui-play"), Some(icon::PLAY), true).clicked() {
@@ -1152,6 +1165,8 @@ fn shown_results<'a>(search: &'a Option<SearchResults>, scoped: &'a [SearchResul
     }
 }
 
+/// Top result's and Songs' headings are as tall as the Play pill, side by side or not.
+const SEARCH_HEAD_H: f32 = 38.0;
 /// The Top result card's width, and the gap after it when Songs are beside it.
 const TOP_RESULT_W: f32 = 420.0;
 const TOP_RESULT_GAP: f32 = 24.0;
@@ -1161,7 +1176,10 @@ const SONGS_MIN_W: f32 = 320.0;
 /// `pick`: choosing a transfer match, so clicking a song picks it.
 fn top_result(ui: &mut Ui, c: &Card, liked: bool, pick: bool, acts: &mut Vec<Action>) {
     ui.vertical(|ui| {
-        ui.label(RichText::new(crate::tr!("nav-top-result")).font(theme::bold(24.0)));
+        ui.horizontal(|ui| {
+            ui.set_min_height(SEARCH_HEAD_H);
+            ui.label(RichText::new(crate::tr!("nav-top-result")).font(theme::bold(24.0)));
+        });
         ui.add_space(8.0);
         // Narrower in a window too narrow for it.
         let w = ui.available_width().clamp(260.0, TOP_RESULT_W);
@@ -1182,7 +1200,7 @@ fn top_result(ui: &mut Ui, c: &Card, liked: bool, pick: bool, acts: &mut Vec<Act
         let playing = active == Some(true);
         let label = if playing { tr!("player-pause-item", title = c.title.as_str()) } else { tr!("player-play-item", title = c.title.as_str()) };
         let p = named(ui.interact(pr, resp.id.with("play"), Sense::click()), &label).on_hover_cursor(egui::CursorIcon::PointingHand);
-        ui.painter().circle_filled(pc, 26.0, theme::with_alpha(Color32::WHITE, 0.4 + 0.6 * h));
+        ui.painter().circle_filled(pc, 26.0, theme::with_alpha(Color32::WHITE, 0.85 + 0.15 * h));
         widgets::play_pause_glyph(ui, pc, 10.0, Color32::from_gray(15), playing);
         let behavior = if matches!(c.target, Target::Song(_)) { egui::PopupCloseBehavior::CloseOnClickOutside } else { egui::PopupCloseBehavior::CloseOnClick };
         // Right-click anywhere on the card opens its menu, even over the play button or a linked name.
@@ -1292,9 +1310,10 @@ fn collection(app: &mut App, ui: &mut Ui, id: &str, now: f64) {
                 widgets::linked_text(ui, r.min, &c.byline(), &c.artists, theme::regular(15.0), theme::text_dim(), r.width(), acts);
                 let total: u32 = tracks.iter().filter_map(|t| t.duration).sum();
                 if total > 0 {
-                    ui.label(
-                        RichText::new(format!("{} • {}", c.item_count(tracks.len() as u64), tr!("transfer-minutes", count = total / 60))).font(theme::regular(13.5)).color(theme::text_faint()),
-                    );
+                    let n = tracks.len() as u64;
+                    // Not the count again when the line above ends in it.
+                    let line = if c.count == Some(n) { list_length(total) } else { format!("{} • {}", c.item_count(n), list_length(total)) };
+                    ui.label(RichText::new(line).font(theme::regular(13.5)).color(theme::text_faint()));
                 }
                 if let Some(d) = c.description.as_deref().filter(|d| !d.trim().is_empty()) {
                     ui.add_space(6.0);
@@ -1354,6 +1373,16 @@ fn collection(app: &mut App, ui: &mut Ui, id: &str, now: f64) {
                             && pill(ui, if saved { crate::tr!("ui-remove-library") } else { crate::tr!("ui-save-library") }, None, false).clicked() {
                                 acts.push(Action::SaveToLibrary(Target::Playlist(save_id), !saved));
                             }
+                    }
+                    // On to the next line together when ⋮ would end up there alone.
+                    let download = match run {
+                        Some((.., true)) => widgets::pill_width(ui, crate::tr!("ui-stopping"), None),
+                        Some((done, total, _)) => widgets::pill_width(ui, &tr!("ui-download-progress", done = done, total = total), Some(icon::X)),
+                        None if downloaded => widgets::pill_width(ui, crate::tr!("ui-downloaded"), Some(icon::CHECK)),
+                        None => widgets::pill_width(ui, crate::tr!("settings-download"), Some(icon::DOWNLOAD)),
+                    };
+                    if !tracks.is_empty() && ui.available_size_before_wrap().x < download + 10.0 + widgets::MORE_PILL_W {
+                        ui.end_row();
                     }
                     if let Some((.., true)) = run {
                         // Cancelled: the songs on their way finish first.
@@ -1422,6 +1451,20 @@ fn collection(app: &mut App, ui: &mut Ui, id: &str, now: f64) {
     if more {
         widgets::skeleton_rows(ui, now, 3);
     }
+}
+
+/// How long a list plays for, to the minute: "45 min", or "2 hr 55 min" from an hour up.
+fn list_length(secs: u32) -> String {
+    match hours_minutes(secs) {
+        (0, m) => tr!("transfer-minutes", count = m),
+        (h, m) => tr!("ui-hours-minutes", hours = h, minutes = m),
+    }
+}
+
+/// Whole hours and minutes, rounded, and a minute at the least.
+fn hours_minutes(secs: u32) -> (u32, u32) {
+    let m = ((secs + 30) / 60).max(1);
+    (m / 60, m % 60)
 }
 
 /// Whether every song of a fully loaded album or playlist is downloaded; worked out once
@@ -1735,11 +1778,12 @@ fn library(app: &mut App, ui: &mut Ui, tab: LibTab, now: f64) {
     // `pinned`: on Library › Playlists, where playlists are pinned.
     let grid = |ui: &mut Ui, cards: &[Card], order: &[usize], pinned: Option<&[String]>, acts: &mut Vec<Action>| {
         let g = arrive::group(ui, "library-grid");
+        let w = card_w(ui.available_width(), 20.0);
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = vec2(20.0, 22.0);
             for (k, &i) in order.iter().enumerate() {
                 let pin = pinned.map(|p| matches!(&cards[i].target, Target::Playlist(id) if p.contains(id)));
-                arrive::item(ui, g, k, 16.0, |ui| card(ui, &cards[i], CARD, false, pin, acts));
+                arrive::item(ui, g, k, 16.0, |ui| card(ui, &cards[i], w, false, pin, acts));
             }
         });
     };
@@ -2131,6 +2175,8 @@ const SETTINGS_NARROW: f32 = 860.0;
 /// The sheet's largest size, for a big monitor.
 const SETTINGS_MAX: Vec2 = vec2(1180.0, 860.0);
 const SETTINGS_NAV: f32 = 236.0;
+/// Above and below the categories beside the page.
+const SETTINGS_NAV_PAD: f32 = 14.0;
 const SETTINGS_HEAD: f32 = 56.0;
 const SETTINGS_COLUMN: f32 = 760.0;
 const SETTINGS_SEARCH_H: f32 = 34.0;
@@ -2195,7 +2241,7 @@ pub(super) fn settings_sheet(app: &mut App, ctx: &egui::Context, region: Rect) {
             let rr = egui::CornerRadius { nw: radius.nw, sw: radius.sw, ne: 0, se: 0 };
             ui.painter().rect_filled(nav, rr, theme::glass(0.03));
             ui.painter().vline(nav.right(), nav.y_range(), line);
-            let mut side = ui.new_child(egui::UiBuilder::new().max_rect(nav.shrink2(vec2(12.0, 14.0))).layout(egui::Layout::top_down(egui::Align::Min)));
+            let mut side = ui.new_child(egui::UiBuilder::new().max_rect(nav.shrink2(vec2(12.0, SETTINGS_NAV_PAD))).layout(egui::Layout::top_down(egui::Align::Min)));
             settings_search(app, &mut side);
             side.add_space(6.0);
             settings_nav(app, &mut side, false);
@@ -2432,7 +2478,14 @@ fn settings_tab(app: &mut App, ui: &mut Ui, tab: SettingsTab) {
 fn settings_nav(app: &mut App, ui: &mut Ui, chevrons: bool) {
     let accent = app.accent_color();
     let mut pick = None;
+    // On into the margins beside and under it: the scroll bar keeps off the rows, and the
+    // list runs to the sheet's edge rather than being cut off above it.
+    const BAR: f32 = 9.0;
+    let room = ui.available_rect_before_wrap();
+    let room = room.with_max_x(room.right() + BAR).with_max_y(room.bottom() + if chevrons { 0.0 } else { SETTINGS_NAV_PAD });
+    let ui = &mut ui.new_child(egui::UiBuilder::new().max_rect(room).layout(egui::Layout::top_down(egui::Align::Min)));
     egui::ScrollArea::vertical().id_salt("settings-nav").auto_shrink(false).show(ui, |ui| {
+        ui.set_max_width(ui.available_width() - BAR);
         ui.spacing_mut().item_spacing.y = 2.0;
         for (i, (group, tabs)) in SettingsTab::groups().into_iter().enumerate() {
             let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), if i == 0 { 24.0 } else { 34.0 }), Sense::hover());
@@ -5353,6 +5406,28 @@ mod settings_search_tests {
         assert!(words_match(&words("color"), "Appearance", "Accent colour"));
         // Half typed, as it's spelt there.
         assert!(words_match(&words("colou"), "Themes", "Album-art colours"));
+    }
+
+    #[test]
+    fn whole_cards_fill_the_row() {
+        for room in (150..2600).map(|w| w as f32 + 0.4) {
+            for gap in [18.0, 20.0] {
+                let w = super::card_w(room, gap);
+                let cols = ((room + gap) / (w + gap)).floor();
+                let left = room - (cols * (w + gap) - gap);
+                // No room left for more than the rounding, which is under a point a card.
+                assert!((0.0..=cols).contains(&left), "{room} {gap}: {w} leaves {left}");
+                assert!(room < 320.0 || (130.0..=260.0).contains(&w), "{room} {gap}: {w}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_lists_length_is_in_hours_from_an_hour_up() {
+        assert_eq!(super::hours_minutes(5), (0, 1));
+        assert_eq!(super::hours_minutes(45 * 60), (0, 45));
+        assert_eq!(super::hours_minutes(59 * 60 + 40), (1, 0));
+        assert_eq!(super::hours_minutes(175 * 60), (2, 55));
     }
 
     /// "mini" isn't found inside "Minimal" in a theme's description, unless it's the word

@@ -25,6 +25,7 @@ ui-artist = Artista
 ui-album = Álbum
 ui-title = Título
 ui-duration = Duración
+ui-hours-minutes = { $hours } h { $minutes } min
 ui-now-playing = Reproducción en curso
 ui-open-now-playing = Abrir reproducción en curso
 ui-close-now-playing = Cerrar reproducción en curso

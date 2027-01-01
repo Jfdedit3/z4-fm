@@ -25,6 +25,7 @@ ui-artist = アーティスト
 ui-album = アルバム
 ui-title = タイトル
 ui-duration = 長さ
+ui-hours-minutes = { $hours } 時間 { $minutes } 分
 ui-now-playing = 再生中
 ui-open-now-playing = 再生中の画面を開く
 ui-close-now-playing = 再生中の画面を閉じる

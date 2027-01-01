@@ -624,9 +624,12 @@ fn pill_button(ui: &mut Ui, label: &str, glyph: Option<char>, primary: bool, lab
     (resp, activated)
 }
 
+/// [`more_pill`]'s width, and height.
+pub const MORE_PILL_W: f32 = 38.0;
+
 /// A round button the height of a [`pill`], for a menu of what doesn't need a button of its own.
 pub fn more_pill(ui: &mut Ui, name: &str) -> Response {
-    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(38.0), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(Vec2::splat(MORE_PILL_W), Sense::click());
     let resp = named(resp, name).on_hover_cursor(egui::CursorIcon::PointingHand);
     let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp));
     let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered() || open, 0.15);
@@ -2238,7 +2241,14 @@ pub fn h_scroll<R>(ui: &mut Ui, id: &str, nudge: i32, count: usize, item_width: 
             ShelfDrag::Idle => {}
         }
     }
+    // Items resized with the window keep the one at the left edge there.
+    let was_step = ui.ctx().data_mut(|d| std::mem::replace(d.get_temp_mut_or(sid.with("step"), step), step));
+    let resized = (current > 0.0 && (was_step - step).abs() > 0.01).then(|| (current / was_step * step).min(max_scroll));
     if let Some(x) = held {
+        area = area.horizontal_scroll_offset(x);
+    } else if let Some(x) = resized {
+        target = None;
+        stop_glide(ui.ctx());
         area = area.horizontal_scroll_offset(x);
     } else if let Some(t) = target.or(coast) {
         let v = ui.ctx().animate_value_with_time(anim_id, t, 0.35 * theme::speed());
@@ -2445,7 +2455,11 @@ pub fn skeleton(ui: &mut Ui, time: f64, rows: usize, card: f32) {
         shimmer(ui, t, 6.0);
         ui.add_space(14.0);
         ui.horizontal(|ui| {
-            for _ in 0..8 {
+            const GAP: f32 = 18.0;
+            ui.spacing_mut().item_spacing.x = GAP;
+            // Whole ones, as the shelves show.
+            let n = ((ui.available_width() + GAP) / (card + GAP) + 1e-3).floor().clamp(1.0, 12.0) as usize;
+            for _ in 0..n {
                 let (r, _) = ui.allocate_exact_size(vec2(card, card + 50.0), Sense::hover());
                 shimmer(ui, Rect::from_min_size(r.min, Vec2::splat(card)), 8.0);
                 shimmer(ui, Rect::from_min_size(r.min + vec2(0.0, card + 12.0), vec2(card * 0.8, 12.0)), 4.0);

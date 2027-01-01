@@ -25,6 +25,7 @@ ui-artist = Nghệ sĩ
 ui-album = Album
 ui-title = Tiêu đề
 ui-duration = Thời lượng
+ui-hours-minutes = { $hours } giờ { $minutes } phút
 ui-now-playing = Đang phát
 ui-open-now-playing = Đang mở đang phát
 ui-close-now-playing = Đóng đang phát

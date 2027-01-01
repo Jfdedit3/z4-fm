@@ -25,6 +25,7 @@ ui-artist = אומן
 ui-album = אלבום
 ui-title = כותרת
 ui-duration = משך
+ui-hours-minutes = { $hours } שע׳ { $minutes } דק׳
 ui-now-playing = מתנגן עכשיו
 ui-open-now-playing = פתיחת מתנגן עכשיו
 ui-close-now-playing = סגירת מתנגן עכשיו

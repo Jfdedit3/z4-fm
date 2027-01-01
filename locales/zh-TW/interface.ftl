@@ -25,6 +25,7 @@ ui-artist = 藝人
 ui-album = 專輯
 ui-title = 標題
 ui-duration = 長度
+ui-hours-minutes = { $hours } 小時 { $minutes } 分鐘
 ui-now-playing = 正在播放
 ui-open-now-playing = 開啟正在播放
 ui-close-now-playing = 關閉正在播放

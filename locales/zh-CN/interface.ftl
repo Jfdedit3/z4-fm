@@ -25,6 +25,7 @@ ui-artist = 艺术家
 ui-album = 相册
 ui-title = 标题
 ui-duration = 持续时间
+ui-hours-minutes = { $hours } 小时 { $minutes } 分钟
 ui-now-playing = 正在播放
 ui-open-now-playing = 正在播放
 ui-close-now-playing = 正在播放中关闭
